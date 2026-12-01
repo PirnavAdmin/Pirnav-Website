@@ -10,9 +10,8 @@ import "./Dashboard.css";
 
 const navLinks = [
   { label: "Who We Are", to: "/about" },
-  { label: "What We Do", to: "/services" },
+  { label: "Services", to: "/services" },
   { label: "Our Products", to: "/products" },
-  { label: "Events", to: "/events" },
   { label: "Careers", to: "/careers" },
   { label: "Get In Touch", to: "/contact#get-in-touch" },
 ];
@@ -100,7 +99,19 @@ const Footer = () => {
             <span className="footer-label">Contact</span>
             <div className="footer-contact-links">
               <a href="mailto:contact@pirnav.com">contact@pirnav.com</a>
-              {/* <p>Hyderabad, Vijayawada, Tirupati, Bengaluru.</p> */}
+              <div className="footer-sales-office">
+                <span className="footer-sales-badge">Sales Office</span>
+                <Link
+                  to="/contact?office=sales"
+                  className="footer-sales-address"
+                  onClick={() => handleLinkClick("/contact?office=sales")}
+                >
+                  Herndon, Virginia 20171, United States
+                </Link>
+                <a href="tel:9949160464" className="footer-sales-phone">
+                  9949160464
+                </a>
+              </div>
               <p>Reach out for project discussions, support needs and business enquiries.</p>
             </div>
 

@@ -8,6 +8,8 @@ public partial class Job
 
     public string JobTitle { get; set; } = null!;
 
+    public string? Department { get; set; }
+
     public string? WorkLocation { get; set; }
 
     public string? JobType { get; set; }
@@ -25,6 +27,8 @@ public partial class Job
     public string? KeyResponsibilities { get; set; }
 
     public string? MandatorySkills { get; set; }
+
+    public DateTime? ApplicationDeadline { get; set; }
 
     public DateTime? CreatedDate { get; set; }
 

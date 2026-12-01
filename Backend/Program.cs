@@ -299,4 +299,56 @@ app.MapGet("/", () => Results.Redirect("/swagger"));
 
 app.MapControllers();
 
+EnsureJobsSchemaColumns(app.Services, app.Logger);
+
 app.Run();
+
+static void EnsureJobsSchemaColumns(IServiceProvider services, ILogger logger)
+{
+    try
+    {
+        using var scope = services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var conn = db.Database.GetDbConnection();
+        if (conn.State != System.Data.ConnectionState.Open)
+        {
+            conn.Open();
+        }
+
+        static bool ColumnExists(System.Data.Common.DbConnection connection, string columnName)
+        {
+            using var checkCmd = connection.CreateCommand();
+            checkCmd.CommandText = @"
+                SELECT COUNT(*)
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE()
+                  AND TABLE_NAME = 'Jobs'
+                  AND COLUMN_NAME = @col;";
+            var param = checkCmd.CreateParameter();
+            param.ParameterName = "@col";
+            param.Value = columnName;
+            checkCmd.Parameters.Add(param);
+            return Convert.ToInt32(checkCmd.ExecuteScalar()) > 0;
+        }
+
+        if (!ColumnExists(conn, "Department"))
+        {
+            using var alterDept = conn.CreateCommand();
+            alterDept.CommandText = "ALTER TABLE Jobs ADD COLUMN Department VARCHAR(150) NULL;";
+            alterDept.ExecuteNonQuery();
+            logger.LogInformation("Added Department column to Jobs table.");
+        }
+
+        if (!ColumnExists(conn, "ApplicationDeadline"))
+        {
+            using var alterDeadline = conn.CreateCommand();
+            alterDeadline.CommandText = "ALTER TABLE Jobs ADD COLUMN ApplicationDeadline DATETIME NULL;";
+            alterDeadline.ExecuteNonQuery();
+            logger.LogInformation("Added ApplicationDeadline column to Jobs table.");
+        }
+    }
+    catch (Exception ex)
+    {
+        logger.LogWarning(ex, "Could not auto-verify optional Jobs columns at startup.");
+    }
+}

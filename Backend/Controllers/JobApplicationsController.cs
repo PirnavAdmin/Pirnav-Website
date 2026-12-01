@@ -19,6 +19,7 @@ namespace Pirnav.API.Controllers
         private readonly FileUploadService _fileUploadService;
         private readonly IConfiguration _config;
         private readonly OutboundEmailGuard _emailGuard;
+        private readonly ILogger<JobApplicationsController> _logger;
 
         public JobApplicationsController(
             AppDbContext context,
@@ -27,7 +28,8 @@ namespace Pirnav.API.Controllers
             JobApplicationService jobApplicationService,
             FileUploadService fileUploadService,
             IConfiguration config,
-            OutboundEmailGuard emailGuard)
+            OutboundEmailGuard emailGuard,
+            ILogger<JobApplicationsController> logger)
         {
             _context = context;
             _environment = environment;
@@ -36,6 +38,7 @@ namespace Pirnav.API.Controllers
             _fileUploadService = fileUploadService;
             _config = config;
             _emailGuard = emailGuard;
+            _logger = logger;
         }
 
         // ================= APPLY JOB =================
@@ -66,12 +69,14 @@ namespace Pirnav.API.Controllers
             if (!request.JobId.HasValue)
                 return BadRequest(new { message = "JobId is required" });
 
-            var jobExists = await _context.Jobs
+            var job = await _context.Jobs
                 .AsNoTracking()
-                .AnyAsync(x => x.Id == request.JobId.Value);
+                .Where(x => x.Id == request.JobId.Value && x.Status == "open" && (x.IsActive ?? true))
+                .Select(x => new { x.Id, x.JobTitle })
+                .FirstOrDefaultAsync();
 
-            if (!jobExists)
-                return BadRequest(new { message = "Invalid Job Id" });
+            if (job == null)
+                return BadRequest(new { message = "Invalid or closed job opening" });
 
             //  CHECK DUPLICATE APPLICATION
             var alreadyApplied = await _context.JobApplications
@@ -107,98 +112,94 @@ namespace Pirnav.API.Controllers
 
             await _jobApplicationService.AddApplication(application);
 
-            // ================= EMAIL LOGIC START =================
+            var referenceNumber = CareersEmailTemplateService.BuildApplicationReference(application);
+            var jobTitle = string.IsNullOrWhiteSpace(job.JobTitle) ? "Open Position" : job.JobTitle.Trim();
+            var baseUrl = (_config["CareersEmailSettings:PublicBaseUrl"]
+                ?? _config["DemoEmailSettings:PublicBaseUrl"]
+                ?? "https://www.pirnav.com").TrimEnd('/');
+            var senderEmail = _config["CareersEmailSettings:SenderEmail"]
+                ?? _config["EmailSettings:SenderEmail"];
+            var senderName = _config["CareersEmailSettings:SenderName"] ?? "PIRNAV Careers";
+            var replyToEmail = _config["CareersEmailSettings:ReplyToEmail"]
+                ?? _config["EmailSettings:CareersEmail"]
+                ?? _config["EmailSettings:ContactEmail"];
+            var hrRecipient = _config["CareersEmailSettings:InternalNotificationEmail"]
+                ?? _config["EmailSettings:CareersEmail"]
+                ?? "varaprasadd15@gmail.com";
 
-            var logoUrl = "https://www.pirnav.com/images/pirnav-logo.png";
+            var webRoot = string.IsNullOrWhiteSpace(_environment.WebRootPath)
+                ? Path.Combine(_environment.ContentRootPath, "wwwroot")
+                : _environment.WebRootPath;
+            var resumePhysicalPath = Path.Combine(
+                webRoot,
+                resumePath.TrimStart('/', '\\').Replace('/', Path.DirectorySeparatorChar));
 
-            var header = $@"
-<div style='padding:25px;text-align:center;background:#ffffff;border-bottom:1px solid #e5e7eb'>
-<img src='{logoUrl}' width='140' style='display:block;margin:auto;'/>
-<h2 style='margin-top:15px;color:#111;font-weight:600'>Pirnav Careers</h2>
-</div>";
-
-            var footer = @"
-<div style='text-align:center;padding:18px;background:#eef2f7;
-font-size:12px;color:#555;line-height:1.6'>
-<b>Pirnav Software Solutions Pvt Ltd</b><br/>
-India, USA, UK, Canada<br/>
-Email: contact@pirnav.com
-</div>";
-
-            // ===== HR EMAIL =====
+            // ===== HR NOTIFICATION EMAIL =====
             try
             {
-                var careersEmail = _config["EmailSettings:CareersEmail"];
-                if (string.IsNullOrWhiteSpace(careersEmail))
-                    careersEmail = "career@pirnav.com";
+                var hrMail = CareersEmailTemplateService.BuildHrNotificationEmail(
+                    application,
+                    jobTitle,
+                    referenceNumber,
+                    request.Resume.FileName,
+                    request.Resume.Length,
+                    baseUrl);
 
                 await _emailService.SendEmailAsync(
-                    careersEmail,
-                    "New Job Application Received",
-                    $@"
-<div style='background:#f4f6f8;padding:30px'>
-<div style='max-width:650px;margin:auto;background:#fff;border-radius:10px'>
-
-{header}
-
-<div style='padding:25px'>
-<h3>New Candidate Application</h3>
-
-<p><b>Name:</b> {application.Name}</p>
-<p><b>Email:</b> {application.Email}</p>
-<p><b>Phone:</b> {application.PhoneNumber}</p>
-
-<p style='margin-top:15px'>Resume is attached in the system.</p>
-</div>
-
-{footer}
-
-</div>
-</div>"
-                );
+                    hrRecipient,
+                    hrMail.Subject,
+                    hrMail.HtmlBody,
+                    customSenderEmail: senderEmail,
+                    customSenderName: senderName,
+                    plainTextBody: hrMail.TextBody,
+                    replyToEmail: application.Email,
+                    attachmentFilePath: resumePhysicalPath,
+                    attachmentDisplayName: request.Resume.FileName);
             }
-            catch { }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Failed to deliver HR notification email for application {ReferenceNumber}.",
+                    referenceNumber);
+            }
 
-            // ===== CANDIDATE EMAIL =====
+            // ===== CANDIDATE CONFIRMATION EMAIL =====
             try
             {
-                if (_config.GetValue("EmailSettings:SendAutoReplies", true) && _emailGuard.TryAllow(application.Email))
-                await _emailService.SendEmailAsync(
-                    application.Email,
-                    "Application Received - Pirnav",
-                    $@"
-<div style='background:#f4f6f8;padding:30px'>
-<div style='max-width:600px;margin:auto;background:#fff;border-radius:10px'>
+                var sendConfirmation = _config.GetValue("CareersEmailSettings:SendCandidateConfirmation", true);
+                if (sendConfirmation && _emailGuard.TryAllow(application.Email))
+                {
+                    var candidateMail = CareersEmailTemplateService.BuildCandidateConfirmationEmail(
+                        application,
+                        jobTitle,
+                        referenceNumber,
+                        baseUrl);
 
-{header}
-
-<div style='padding:25px'>
-
-<p>Dear <b>{System.Net.WebUtility.HtmlEncode(application.Name)}</b>,</p>
-
-<p>Thank you for applying to <b>Pirnav Software Solutions Pvt Ltd</b>.</p>
-
-<p>
-We have received your job application successfully. Our HR team will review your profile and contact you if your qualifications match our requirements.
-</p>
-
-<p>
-We appreciate your interest in joining our team.
-</p>
-
-</div>
-
-{footer}
-
-</div>
-</div>"
-                );
+                    await _emailService.SendEmailAsync(
+                        application.Email,
+                        candidateMail.Subject,
+                        candidateMail.HtmlBody,
+                        customSenderEmail: senderEmail,
+                        customSenderName: senderName,
+                        plainTextBody: candidateMail.TextBody,
+                        replyToEmail: replyToEmail);
+                }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(
+                    ex,
+                    "Failed to deliver candidate confirmation email for application {ReferenceNumber}.",
+                    referenceNumber);
+            }
 
-            // ================= EMAIL LOGIC END =================
-
-            return Ok(new { message = "Application submitted successfully" });
+            return Ok(new
+            {
+                message = "Application submitted successfully",
+                referenceNumber,
+                jobTitle
+            });
         }
 
         // ================= GET APPLICATIONS =================

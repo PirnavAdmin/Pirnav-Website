@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using System.Linq.Expressions;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Pirnav.API.DTOs;
 using Pirnav.API.Models;
@@ -11,10 +12,46 @@ namespace Pirnav.API.Controllers
     {
         private readonly AppDbContext _context;
 
+        private static readonly Expression<Func<Job, JobResponseDto>> ToResponseProjection = j => new JobResponseDto
+        {
+            Id = j.Id,
+            JobTitle = j.JobTitle ?? string.Empty,
+            Department = j.Department ?? string.Empty,
+            WorkLocation = j.WorkLocation ?? string.Empty,
+            JobType = j.JobType ?? string.Empty,
+            Status = j.Status ?? string.Empty,
+            Experience = j.Experience ?? string.Empty,
+            CTC = j.CTC ?? string.Empty,
+            HighestQualification = j.HighestQualification ?? string.Empty,
+            JobDescription = j.JobDescription ?? string.Empty,
+            KeyResponsibilities = j.KeyResponsibilities ?? string.Empty,
+            MandatorySkills = j.MandatorySkills ?? string.Empty,
+            ApplicationDeadline = j.ApplicationDeadline,
+            CreatedDate = j.CreatedDate ?? DateTime.UtcNow
+        };
+
         public JobsController(AppDbContext context)
         {
             _context = context;
         }
+
+        private static JobResponseDto MapToResponse(Job j) => new()
+        {
+            Id = j.Id,
+            JobTitle = j.JobTitle ?? string.Empty,
+            Department = j.Department ?? string.Empty,
+            WorkLocation = j.WorkLocation ?? string.Empty,
+            JobType = j.JobType ?? string.Empty,
+            Status = j.Status ?? string.Empty,
+            Experience = j.Experience ?? string.Empty,
+            CTC = j.CTC ?? string.Empty,
+            HighestQualification = j.HighestQualification ?? string.Empty,
+            JobDescription = j.JobDescription ?? string.Empty,
+            KeyResponsibilities = j.KeyResponsibilities ?? string.Empty,
+            MandatorySkills = j.MandatorySkills ?? string.Empty,
+            ApplicationDeadline = j.ApplicationDeadline,
+            CreatedDate = j.CreatedDate ?? DateTime.UtcNow
+        };
 
         // ================= ADMIN =================
 
@@ -24,49 +61,31 @@ namespace Pirnav.API.Controllers
         {
             var jobs = _context.Jobs
                 .OrderByDescending(j => j.CreatedDate)
-                .Select(j => new JobResponseDto
-                {
-                    Id = j.Id,
-                    JobTitle = j.JobTitle ?? "",
-                    WorkLocation = j.WorkLocation ?? "",
-                    JobType = j.JobType ?? "",
-                    Status = j.Status ?? "",
-                    Experience = j.Experience ?? "",
-                    CTC = j.CTC ?? "",
-                    HighestQualification = j.HighestQualification ?? "",
-                    JobDescription = j.JobDescription ?? "",
-                    KeyResponsibilities = j.KeyResponsibilities ?? "",
-                    MandatorySkills = j.MandatorySkills ?? "",
-                    CreatedDate = j.CreatedDate ?? DateTime.UtcNow
-                })
+                .Select(ToResponseProjection)
                 .ToList();
 
             return Ok(jobs);
         }
 
-
-
-
-
         [Authorize(Roles = "Admin, SuperAdmin")]
         [HttpPost]
         public IActionResult Create(JobCreateDto dto)
         {
-            dto.CTC = dto.CTC?.ToUpper() ?? "";
-            dto.Experience = dto.Experience?.ToLower() ?? "";
-
+            var normalizedStatus = (dto.Status ?? "draft").Trim().ToLowerInvariant();
             var job = new Job
             {
-                JobTitle = dto.JobTitle,
-                WorkLocation = dto.WorkLocation,
-                JobType = dto.JobType,
-                Status = dto.Status,
-                Experience = dto.Experience,
-                CTC = dto.CTC,
-                HighestQualification = dto.HighestQualification,
-                JobDescription = dto.JobDescription,
-                KeyResponsibilities = dto.KeyResponsibilities,
-                MandatorySkills = dto.MandatorySkills,
+                JobTitle = dto.JobTitle.Trim(),
+                Department = dto.Department?.Trim() ?? string.Empty,
+                WorkLocation = dto.WorkLocation.Trim(),
+                JobType = dto.JobType.Trim().ToLowerInvariant(),
+                Status = normalizedStatus,
+                Experience = dto.Experience.Trim(),
+                CTC = dto.CTC?.Trim() ?? string.Empty,
+                HighestQualification = dto.HighestQualification?.Trim() ?? string.Empty,
+                JobDescription = dto.JobDescription.Trim(),
+                KeyResponsibilities = dto.KeyResponsibilities?.Trim() ?? string.Empty,
+                MandatorySkills = dto.MandatorySkills.Trim(),
+                ApplicationDeadline = dto.ApplicationDeadline,
                 CreatedDate = DateTime.UtcNow,
                 IsActive = true
             };
@@ -77,12 +96,10 @@ namespace Pirnav.API.Controllers
             return Ok(new
             {
                 success = true,
-                message = "Job created successfully"
+                message = normalizedStatus == "draft" ? "Job saved as draft" : "Job published successfully",
+                data = MapToResponse(job)
             });
         }
-
-
-
 
         [Authorize(Roles = "Admin, SuperAdmin")]
         [HttpPut("{id}")]
@@ -93,27 +110,30 @@ namespace Pirnav.API.Controllers
             if (job == null)
                 return NotFound(new { message = "Job not found" });
 
-            job.JobTitle = dto.JobTitle;
-            job.WorkLocation = dto.WorkLocation;
-            job.JobType = dto.JobType;
-            job.Status = dto.Status;
-            job.Experience = dto.Experience;
-            job.CTC = dto.CTC;
-            job.HighestQualification = dto.HighestQualification;
-            job.JobDescription = dto.JobDescription;
-            job.KeyResponsibilities = dto.KeyResponsibilities;
-            job.MandatorySkills = dto.MandatorySkills;
+            var normalizedStatus = (dto.Status ?? "open").Trim().ToLowerInvariant();
+            job.JobTitle = dto.JobTitle.Trim();
+            job.Department = dto.Department?.Trim() ?? string.Empty;
+            job.WorkLocation = dto.WorkLocation.Trim();
+            job.JobType = dto.JobType.Trim().ToLowerInvariant();
+            job.Status = normalizedStatus;
+            job.Experience = dto.Experience.Trim();
+            job.CTC = dto.CTC?.Trim() ?? string.Empty;
+            job.HighestQualification = dto.HighestQualification?.Trim() ?? string.Empty;
+            job.JobDescription = dto.JobDescription.Trim();
+            job.KeyResponsibilities = dto.KeyResponsibilities?.Trim() ?? string.Empty;
+            job.MandatorySkills = dto.MandatorySkills.Trim();
+            job.ApplicationDeadline = dto.ApplicationDeadline;
+            job.IsActive = true;
 
             _context.SaveChanges();
 
             return Ok(new
             {
                 success = true,
-                message = "Job updated successfully"
+                message = normalizedStatus == "draft" ? "Job updated as draft" : "Job updated successfully",
+                data = MapToResponse(job)
             });
         }
-
-
 
         [Authorize(Roles = "Admin, SuperAdmin")]
         [HttpDelete("{id}")]
@@ -143,50 +163,19 @@ namespace Pirnav.API.Controllers
             var jobs = _context.Jobs
                 .Where(x => x.Status == "open" && x.IsActive == true)
                 .OrderByDescending(x => x.CreatedDate)
-                .Select(j => new JobResponseDto
-                {
-                    Id = j.Id,
-                    JobTitle = j.JobTitle ?? "",
-                    WorkLocation = j.WorkLocation ?? "",
-                    JobType = j.JobType ?? "",
-                    Status = j.Status ?? "",
-                    Experience = j.Experience ?? "",
-                    CTC = j.CTC ?? "",
-                    HighestQualification = j.HighestQualification ?? "",
-                    JobDescription = j.JobDescription ?? "",
-                    KeyResponsibilities = j.KeyResponsibilities ?? "",
-                    MandatorySkills = j.MandatorySkills ?? "",
-                    CreatedDate = j.CreatedDate ?? DateTime.UtcNow
-                })
+                .Select(ToResponseProjection)
                 .ToList();
 
             return Ok(jobs);
         }
-
-
-
 
         [AllowAnonymous]
         [HttpGet("public/{id}")]
         public IActionResult GetPublicJobById(int id)
         {
             var job = _context.Jobs
-                .Where(x => x.Id == id && x.Status == "open")
-                .Select(j => new JobResponseDto
-                {
-                    Id = j.Id,
-                    JobTitle = j.JobTitle ?? "",
-                    WorkLocation = j.WorkLocation ?? "",
-                    JobType = j.JobType ?? "",
-                    Status = j.Status ?? "",
-                    Experience = j.Experience ?? "",
-                    CTC = j.CTC ?? "",
-                    HighestQualification = j.HighestQualification ?? "",
-                    JobDescription = j.JobDescription ?? "",
-                    KeyResponsibilities = j.KeyResponsibilities ?? "",
-                    MandatorySkills = j.MandatorySkills ?? "",
-                    CreatedDate = j.CreatedDate ?? DateTime.UtcNow
-                })
+                .Where(x => x.Id == id && x.Status == "open" && x.IsActive == true)
+                .Select(ToResponseProjection)
                 .FirstOrDefault();
 
             if (job == null)

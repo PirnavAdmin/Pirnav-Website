@@ -134,6 +134,9 @@ public AppDbContext(DbContextOptions<AppDbContext> options)
             entity.Property(e => e.JobTitle)
                 .HasMaxLength(500);
 
+            entity.Property(e => e.Department)
+                .HasMaxLength(150);
+
             entity.Property(e => e.WorkLocation)
                 .HasMaxLength(300);
 
@@ -155,8 +158,14 @@ public AppDbContext(DbContextOptions<AppDbContext> options)
             entity.Property(e => e.JobDescription)
                 .HasColumnType("longtext");
 
+            entity.Property(e => e.KeyResponsibilities)
+                .HasColumnType("longtext");
+
             entity.Property(e => e.MandatorySkills)
                 .HasColumnType("longtext");
+
+            entity.Property(e => e.ApplicationDeadline)
+                .HasColumnType("datetime");
         });
 
         // =======================

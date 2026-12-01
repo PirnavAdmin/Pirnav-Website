@@ -5,6 +5,13 @@ import "./Careers.css";
 import { buildApiUrl } from "../../config/api";
 import HoneypotField, { getHoneypotValue } from "../Common/HoneypotField";
 import { LIMITS, normalizeEmailInput, validateEmail } from "../../utils/formValidation";
+import {
+  formatDeadlineDate,
+  formatJobTypeLabel,
+  renderSafeFormattedText,
+  splitJobResponsibilities,
+  splitJobSkills,
+} from "./jobUtils";
 
 const JOB_APPLICATIONS_API = buildApiUrl("JobApplications");
 
@@ -12,20 +19,9 @@ const detailItems = [
   { key: "workLocation", label: "Location", fallback: "Flexible" },
   { key: "jobType", label: "Type", fallback: "Full-time" },
   { key: "experience", label: "Experience", fallback: "Based on role fit" },
-  { key: "ctc", label: "CTC", fallback: "Shared during process" },
+  { key: "ctc", label: "Salary / CTC", fallback: "Shared during process" },
   { key: "highestQualification", label: "Qualification", fallback: "Relevant qualification" },
 ];
-
-const splitSkills = (skills) => {
-  if (!skills) {
-    return [];
-  }
-
-  return skills
-    .split(/\r?\n|,|;/)
-    .map((item) => item.trim())
-    .filter(Boolean);
-};
 
 const getSubmissionErrorMessage = (message) => {
   if (!message) {
@@ -313,7 +309,11 @@ const JobDetails = () => {
         throw new Error(text || "Application submission failed");
       }
 
-      setSuccessMessage("Application submitted successfully!");
+      const payload = await response.json().catch(() => null);
+      const refSuffix = payload?.referenceNumber
+        ? ` (Ref: ${payload.referenceNumber})`
+        : "";
+      setSuccessMessage(`Application submitted successfully${refSuffix}!`);
       window.scrollTo({ top: 0, behavior: "smooth" });
 
       setFormData({
@@ -379,28 +379,34 @@ const JobDetails = () => {
               </Link>
 
               <div className="job-hero-topline">
-                <span className="eyebrow">Open position - Apply now</span>
+                <span className="eyebrow">
+                  {job.department ? `${job.department} • Open position` : "Open position - Apply now"}
+                </span>
               </div>
 
               <h1>{job.jobTitle}</h1>
-              <p>{job.jobDescription || "Step into a role built for people who move with clarity, care deeply about craft and like turning momentum into polished work."}</p>
+              <p>
+                {job.jobDescription
+                  ? renderSafeFormattedText(job.jobDescription)
+                  : "Step into a role built for people who move with clarity, care deeply about craft and like turning momentum into polished work."}
+              </p>
 
-              {splitSkills(job.keyResponsibilities || job.responsibilities).length > 0 && (
+              {splitJobResponsibilities(job.keyResponsibilities || job.responsibilities).length > 0 && (
                 <div className="job-inline-responsibilities">
                   <span className="job-inline-label">Key responsibilities</span>
                   <ul>
-                    {splitSkills(job.keyResponsibilities || job.responsibilities).map((item) => (
-                      <li key={item}>{item}</li>
+                    {splitJobResponsibilities(job.keyResponsibilities || job.responsibilities).map((item, idx) => (
+                      <li key={`${idx}-${item}`}>{renderSafeFormattedText(item)}</li>
                     ))}
                   </ul>
                 </div>
               )}
 
-              {splitSkills(job.mandatorySkills).length > 0 && (
+              {splitJobSkills(job.mandatorySkills).length > 0 && (
                 <div className="job-inline-skills">
                   <span className="job-inline-label">Required skills</span>
                   <div className="job-inline-skill-list">
-                    {splitSkills(job.mandatorySkills).map((skill) => (
+                    {splitJobSkills(job.mandatorySkills).map((skill) => (
                       <span key={skill} className="job-inline-skill-pill">{skill}</span>
                     ))}
                   </div>
@@ -410,9 +416,19 @@ const JobDetails = () => {
                 {detailItems.map((item) => (
                   <div key={item.key} className="job-summary-item">
                     <span>{item.label}</span>
-                    <strong>{job[item.key] || item.fallback}</strong>
+                    <strong>
+                      {item.key === "jobType"
+                        ? formatJobTypeLabel(job[item.key] || item.fallback)
+                        : job[item.key] || item.fallback}
+                    </strong>
                   </div>
                 ))}
+                {job.applicationDeadline ? (
+                  <div className="job-summary-item">
+                    <span>Application Deadline</span>
+                    <strong>{formatDeadlineDate(job.applicationDeadline)}</strong>
+                  </div>
+                ) : null}
               </div>
             </div>
           </div>

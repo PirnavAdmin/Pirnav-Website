@@ -2063,6 +2063,44 @@
   padding-bottom:2px;
 }
 
+.footer-sales-office{
+  margin-top:4px;
+  padding:10px 12px;
+  border-radius:10px;
+  background:rgba(11, 114, 134, 0.06);
+  border:1px solid rgba(11, 114, 134, 0.14);
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+
+.footer-sales-badge{
+  display:inline-block;
+  width:fit-content;
+  font-size:10.5px;
+  font-weight:700;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:#0b7286;
+}
+
+.footer-sales-address{
+  font-size:13px;
+  font-weight:600;
+  color:#1e293b !important;
+  line-height:1.4;
+}
+
+.footer-sales-address:hover{
+  color:#0b7286 !important;
+}
+
+.footer-sales-phone{
+  font-size:13px;
+  font-weight:600;
+  color:#0b7286 !important;
+}
+
 .footer-contact{
   display:flex;
   flex-direction:column;

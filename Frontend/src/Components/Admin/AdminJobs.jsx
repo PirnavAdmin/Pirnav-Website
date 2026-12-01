@@ -1,153 +1,179 @@
-import { useState, useEffect } from "react";
-import { Plus, Pencil, Trash2, Search } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BarChart3,
+  Bold,
+  Briefcase,
+  CalendarDays,
+  CheckCircle2,
+  ChevronRight,
+  Code2,
+  Eye,
+  FileText,
+  Home,
+  Info,
+  Italic,
+  List,
+  ListOrdered,
+  MapPin,
+  Monitor,
+  Pencil,
+  Plus,
+  Save,
+  Search,
+  Send,
+  Smartphone,
+  Trash2,
+  Underline,
+  Wallet,
+  X,
+} from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import "./Admin.css";
+import "./AdminJobsWorkspace.css";
+import logo from "../../assets/logo.png";
 import { buildApiUrl } from "../../config/api";
+import {
+  formatDeadlineDate,
+  formatJobTypeLabel,
+  renderSafeFormattedText,
+  splitJobResponsibilities,
+  splitJobSkills,
+  toDateInputValue,
+} from "../Dashboard/jobUtils";
 
 const API_BASE = buildApiUrl("Jobs");
+
+const departmentOptions = [
+  "Engineering",
+  "QA & Testing",
+  "Product & Design",
+  "HR & Operations",
+  "Data & AI",
+  "Sales & Marketing",
+  "Support & Delivery",
+];
+
+const locationOptions = [
+  "Hyderabad",
+  "Vijayawada",
+  "Tirupati",
+  "Bengaluru",
+  "Remote",
+  "Hybrid",
+];
+
 const experienceOptions = [
   "Fresher",
-  "0-1 years",
-  "1-2 years",
-  "2-3 years",
-  "3-5 years",
-  "5-7 years",
-  "7-10 years",
-  "10+ years",
+  "0 – 1 Years",
+  "1 – 3 Years",
+  "2 – 5 Years",
+  "3 – 6 Years",
+  "4 – 8 Years",
+  "5 – 10 Years",
+  "10+ Years",
 ];
 
-const ctcOptions = [
+const salaryOptions = [
   "Negotiable",
-  "1-2 LPA",
-  "2-3 LPA",
-  "3-5 LPA",
-  "5-7 LPA",
-  "7-10 LPA",
-  "10-15 LPA",
-  "15+ LPA",
-];
-
-const qualificationOptions = [
-  "Any Graduate",
-  "B.Tech / B.E",
-  "M.Tech / M.E",
-  "BCA",
-  "MCA",
-  "B.Sc",
-  "M.Sc",
-  "MBA",
-  "Diploma",
-  "PhD",
+  "₹3,00,000 – ₹6,00,000 LPA",
+  "₹6,00,000 – ₹10,00,000 LPA",
+  "₹10,00,000 – ₹15,00,000 LPA",
+  "₹12,00,000 – ₹18,00,000 LPA",
+  "₹18,00,000+ LPA",
 ];
 
 const initialJobForm = {
   jobTitle: "",
-  workLocation: "",
+  department: "Engineering",
+  workLocation: "Hyderabad",
   jobType: "full-time",
   status: "open",
-  experience: "",
-  ctc: "",
-  highestQualification: "",
+  experience: "2 – 5 Years",
+  ctc: "₹6,00,000 – ₹10,00,000 LPA",
+  highestQualification: "Any Graduate",
   jobDescription: "",
   keyResponsibilities: "",
   mandatorySkills: "",
-};
-
-const initialJobErrors = {
-  jobTitle: "",
-  workLocation: "",
-  jobType: "",
-  status: "",
-  experience: "",
-  ctc: "",
-  highestQualification: "",
-  jobDescription: "",
-  keyResponsibilities: "",
-  mandatorySkills: "",
+  applicationDeadline: "",
 };
 
 const textFieldWordLimits = {
   jobDescription: 500,
-  keyResponsibilities: 300,
-  mandatorySkills: 150,
+  keyResponsibilities: 500,
 };
 
 const hasLetters = (value = "") => /[A-Za-z]/.test(value);
-const hasDropdownValue = (value = "") => value.trim().length > 0;
 const getWordCount = (value = "") => {
-  const words = value.trim().match(/\S+/g);
+  const words = String(value || "").trim().match(/\S+/g);
   return words ? words.length : 0;
 };
 
 const getSelectOptions = (options, currentValue) => {
-  const trimmedValue = currentValue.trim();
+  const trimmedValue = String(currentValue || "").trim();
   if (!trimmedValue || options.includes(trimmedValue)) {
     return options;
   }
   return [trimmedValue, ...options];
 };
 
-const validateJobField = (name, value) => {
-  const trimmed = value.trim();
+const validateJobField = (name, value, targetStatus = "open") => {
+  const trimmed = String(value || "").trim();
+  const isDraft = targetStatus === "draft";
 
   switch (name) {
     case "jobTitle":
-      if (!trimmed || trimmed.length < 3 || trimmed.length > 100 || !hasLetters(trimmed)) {
-        return "Enter a valid job title";
+      if (!trimmed || trimmed.length < 3 || trimmed.length > 150 || !hasLetters(trimmed)) {
+        return "Enter a valid job title (3–150 characters)";
       }
       return "";
     case "workLocation":
-      if (!trimmed || trimmed.length < 2 || trimmed.length > 80 || !hasLetters(trimmed)) {
-        return "Enter a valid work location";
+      if (!trimmed || trimmed.length < 2 || trimmed.length > 120 || !hasLetters(trimmed)) {
+        return "Select or enter a valid work location";
       }
       return "";
     case "jobType":
-      if (!["full-time", "part-time", "hybrid", "remote"].includes(trimmed)) {
-        return "Select a valid job type";
-      }
-      return "";
-    case "status":
-      if (!["open", "closed"].includes(trimmed)) {
-        return "Select a valid status";
+      if (
+        !["full-time", "part-time", "hybrid", "remote", "contract", "internship"].includes(
+          trimmed.toLowerCase()
+        )
+      ) {
+        return "Select a valid employment type";
       }
       return "";
     case "experience":
-      if (!hasDropdownValue(trimmed)) {
-        return "Enter a valid experience";
-      }
-      return "";
-    case "ctc":
-      if (!hasDropdownValue(trimmed)) {
-        return "Enter a valid CTC";
-      }
-      return "";
-    case "highestQualification":
-      if (!hasDropdownValue(trimmed)) {
-        return "Enter a valid qualification";
+      if (!trimmed) {
+        return "Select an experience level";
       }
       return "";
     case "jobDescription":
-      if (!trimmed || trimmed.length < 30 || !hasLetters(trimmed)) {
-        return "Enter a valid job description";
+      if (!trimmed || trimmed.length < 20 || !hasLetters(trimmed)) {
+        return "Enter a job description (at least 20 characters)";
       }
-      if (trimmed.length > 3000 || getWordCount(trimmed) > textFieldWordLimits.jobDescription) {
+      if (trimmed.length > 5000 || getWordCount(trimmed) > textFieldWordLimits.jobDescription) {
         return `Job description must be ${textFieldWordLimits.jobDescription} words or less`;
       }
       return "";
     case "keyResponsibilities":
-      if (!trimmed || trimmed.length < 20 || !hasLetters(trimmed)) {
-        return "Enter valid key responsibilities";
+      if (!isDraft && (!trimmed || trimmed.length < 15 || !hasLetters(trimmed))) {
+        return "Enter key responsibilities before publishing";
       }
-      if (trimmed.length > 3000 || getWordCount(trimmed) > textFieldWordLimits.keyResponsibilities) {
+      if (trimmed.length > 5000 || getWordCount(trimmed) > textFieldWordLimits.keyResponsibilities) {
         return `Key responsibilities must be ${textFieldWordLimits.keyResponsibilities} words or less`;
       }
       return "";
     case "mandatorySkills":
-      if (!trimmed || trimmed.length < 10 || !hasLetters(trimmed)) {
-        return "Enter valid mandatory skills";
+      if (!trimmed || splitJobSkills(trimmed).length === 0) {
+        return "Add at least one required skill";
       }
-      if (trimmed.length > 1500 || getWordCount(trimmed) > textFieldWordLimits.mandatorySkills) {
-        return `Mandatory skills must be ${textFieldWordLimits.mandatorySkills} words or less`;
+      if (trimmed.length > 1500) {
+        return "Required skills list is too long";
+      }
+      return "";
+    case "applicationDeadline":
+      if (!isDraft && !trimmed) {
+        return "Select an application deadline to publish";
       }
       return "";
     default:
@@ -155,40 +181,184 @@ const validateJobField = (name, value) => {
   }
 };
 
-const validateJobForm = (values) =>
+const validateJobForm = (values, targetStatus) =>
   Object.fromEntries(
-    Object.entries(values).map(([key, value]) => [key, validateJobField(key, value)])
+    Object.keys(values).map((key) => [key, validateJobField(key, values[key], targetStatus)])
   );
 
-const hasJobFormErrors = (errors) => Object.values(errors).some(Boolean);
+const parseApiErrorMessage = (data) => {
+  if (!data) return "Operation failed. Please check the fields and try again.";
+  if (typeof data.message === "string" && data.message.trim()) return data.message;
+  if (data.errors && typeof data.errors === "object") {
+    const firstMsg = Object.values(data.errors).flat().find(Boolean);
+    if (firstMsg) return String(firstMsg);
+  }
+  return "Operation failed. Please check the highlighted fields.";
+};
 
-const buildJobPayload = (values) => {
-  const payload = Object.fromEntries(
-    Object.entries(values).map(([key, value]) => [key, value.trim()])
+const guidelinesList = [
+  {
+    title: "Clear Job Title & Department",
+    text: "Use recognizable role titles (e.g., React Developer, QA Automation Engineer) and map the right department so candidates filter roles easily.",
+  },
+  {
+    title: "Concise Summary for Cards",
+    text: "Keep the opening two sentences of Job Description crisp — those first 135 characters appear on the Careers listing cards.",
+  },
+  {
+    title: "Bulleted Key Responsibilities",
+    text: "Put one responsibility per line or use the bullet toolbar. Each line renders cleanly as a structured bullet point on the job page.",
+  },
+  {
+    title: "Focused Required Skill Chips",
+    text: "Add 4–6 high-signal technical or domain skills using the chip input. Up to 4 skills show on Careers cards and all show inside Job Details.",
+  },
+];
+
+const JobLivePreviewPanel = ({ form, skillChips, previewDevice, onDeviceChange, expanded = false }) => {
+  const responsibilities = splitJobResponsibilities(form.keyResponsibilities);
+  const formattedDeadline = formatDeadlineDate(form.applicationDeadline);
+
+  return (
+    <aside className={`job-preview-card ${expanded ? "is-expanded" : ""}`}>
+      <div className="job-preview-topbar">
+        <span className="job-preview-title">
+          <Eye size={17} aria-hidden="true" />
+          Live Preview
+        </span>
+
+        <div className="job-device-toggle" role="group" aria-label="Preview viewport">
+          <button
+            type="button"
+            className={`job-device-btn ${previewDevice === "desktop" ? "active" : ""}`}
+            onClick={() => onDeviceChange("desktop")}
+          >
+            <Monitor size={14} aria-hidden="true" />
+            Desktop
+          </button>
+          <button
+            type="button"
+            className={`job-device-btn ${previewDevice === "mobile" ? "active" : ""}`}
+            onClick={() => onDeviceChange("mobile")}
+          >
+            <Smartphone size={14} aria-hidden="true" />
+            Mobile
+          </button>
+        </div>
+      </div>
+
+      <div className={`job-preview-canvas ${previewDevice === "mobile" ? "is-mobile" : ""}`}>
+        <div className="job-preview-hero">
+          <img src={logo} alt="PIRNAV" className="job-preview-logo" />
+        </div>
+
+        <div className="job-preview-body">
+          <div>
+            <h3 className="job-preview-role-title">
+              {form.jobTitle.trim() || "Senior Full Stack Developer"}
+            </h3>
+          </div>
+
+          <div className="job-preview-meta-pills">
+            <span className="job-preview-pill">
+              <MapPin size={12} aria-hidden="true" />
+              {form.workLocation.trim() || "Hyderabad"}
+            </span>
+            <span className="job-preview-pill">
+              <Briefcase size={12} aria-hidden="true" />
+              {formatJobTypeLabel(form.jobType)}
+            </span>
+            <span className="job-preview-pill">
+              <BarChart3 size={12} aria-hidden="true" />
+              {form.experience.trim() || "4 – 8 Years"}
+            </span>
+            {form.ctc?.trim() ? (
+              <span className="job-preview-pill">
+                <Wallet size={12} aria-hidden="true" />
+                {form.ctc.trim()}
+              </span>
+            ) : null}
+          </div>
+
+          <div className="job-preview-section">
+            <h4>About the Role</h4>
+            <p>
+              {form.jobDescription.trim()
+                ? renderSafeFormattedText(form.jobDescription)
+                : "Describe the role purpose, team context, and core engineering impact candidates will drive at PIRNAV."}
+            </p>
+          </div>
+
+          <div className="job-preview-section">
+            <h4>Key Responsibilities</h4>
+            {responsibilities.length > 0 ? (
+              <ul className="job-preview-resp-list">
+                {responsibilities.map((item, idx) => (
+                  <li key={`${idx}-${item}`}>{renderSafeFormattedText(item)}</li>
+                ))}
+              </ul>
+            ) : (
+              <ul className="job-preview-resp-list">
+                <li>Design, develop and maintain scalable web applications.</li>
+                <li>Collaborate with cross-functional product and engineering teams.</li>
+              </ul>
+            )}
+          </div>
+
+          <div className="job-preview-section">
+            <h4>Required Skills</h4>
+            <div className="job-preview-skills">
+              {(skillChips.length > 0 ? skillChips : ["React", "ASP.NET Core", "SQL"]).map((skill) => (
+                <span key={skill}>{skill}</span>
+              ))}
+            </div>
+          </div>
+
+          <div className="job-preview-footer">
+            <div className="job-preview-deadline">
+              <CalendarDays size={18} aria-hidden="true" />
+              <div>
+                <small>Application Deadline</small>
+                <strong>{formattedDeadline || "Select deadline"}</strong>
+              </div>
+            </div>
+            <span className="job-preview-apply-cta">
+              Apply Now <ArrowRight size={14} aria-hidden="true" />
+            </span>
+          </div>
+        </div>
+      </div>
+    </aside>
   );
-
-  return {
-    ...payload,
-    responsibilities: payload.keyResponsibilities,
-  };
 };
 
 const AdminJobs = () => {
   const navigate = useNavigate();
   const [jobs, setJobs] = useState([]);
   const [search, setSearch] = useState("");
-  const [showModal, setShowModal] = useState(false);
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [workspaceMode, setWorkspaceMode] = useState("list");
+  const [activeTab, setActiveTab] = useState("details");
+  const [previewDevice, setPreviewDevice] = useState("desktop");
   const [deleteModal, setDeleteModal] = useState(false);
   const [editingJob, setEditingJob] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [openId, setOpenId] = useState(null);
+  const [serverError, setServerError] = useState("");
 
   const [form, setForm] = useState(initialJobForm);
-  const [formErrors, setFormErrors] = useState(initialJobErrors);
+  const [formErrors, setFormErrors] = useState({});
   const [formTouched, setFormTouched] = useState({});
+  const [skillInput, setSkillInput] = useState("");
 
-  const getHeaders = () => {
+  const descriptionRef = useRef(null);
+  const responsibilitiesRef = useRef(null);
+
+  const skillChips = useMemo(() => splitJobSkills(form.mandatorySkills), [form.mandatorySkills]);
+
+  const getHeaders = useCallback(() => {
     const token = localStorage.getItem("adminToken");
     if (!token) {
       navigate("/admin-login");
@@ -199,18 +369,18 @@ const AdminJobs = () => {
       Authorization: `Bearer ${token}`,
       "ngrok-skip-browser-warning": "true",
     };
-  };
+  }, [navigate]);
 
-  useEffect(() => {
-    fetchJobs();
-  }, []);
-
-  const fetchJobs = async () => {
+  const fetchJobs = useCallback(async () => {
     try {
       setLoading(true);
       const headers = getHeaders();
-      if (!headers) return;
+      if (!headers) return null;
       const res = await fetch(API_BASE, { headers });
+      if (res.status === 401) {
+        navigate("/admin-login");
+        return null;
+      }
       if (!res.ok) throw new Error("Failed to fetch jobs");
       const data = await res.json();
       const nextJobs = Array.isArray(data) ? data : [];
@@ -222,38 +392,219 @@ const AdminJobs = () => {
     } finally {
       setLoading(false);
     }
+  }, [getHeaders, navigate]);
+
+  useEffect(() => {
+    fetchJobs();
+  }, [fetchJobs]);
+
+  const openCreate = () => {
+    setEditingJob(null);
+    setForm(initialJobForm);
+    setFormErrors({});
+    setFormTouched({});
+    setSkillInput("");
+    setServerError("");
+    setActiveTab("details");
+    setWorkspaceMode("editor");
   };
 
-  const handleSave = async () => {
-    try {
-      const nextErrors = validateJobForm(form);
-      setFormErrors(nextErrors);
-      setFormTouched(
-        Object.fromEntries(Object.keys(initialJobForm).map((key) => [key, true]))
-      );
+  const openEdit = (job) => {
+    setEditingJob(job);
+    setForm({
+      jobTitle: job.jobTitle || "",
+      department: job.department || "Engineering",
+      workLocation: job.workLocation || "Hyderabad",
+      jobType: (job.jobType || "full-time").toLowerCase(),
+      status: (job.status || "open").toLowerCase(),
+      experience: job.experience || "2 – 5 Years",
+      ctc: job.ctc || "",
+      highestQualification: job.highestQualification || "Any Graduate",
+      jobDescription: job.jobDescription || "",
+      keyResponsibilities: job.keyResponsibilities || job.responsibilities || "",
+      mandatorySkills: job.mandatorySkills || "",
+      applicationDeadline: toDateInputValue(job.applicationDeadline),
+    });
+    setFormErrors({});
+    setFormTouched({});
+    setSkillInput("");
+    setServerError("");
+    setActiveTab("details");
+    setWorkspaceMode("editor");
+  };
 
-      if (hasJobFormErrors(nextErrors)) {
-        return;
+  const returnToList = () => {
+    setWorkspaceMode("list");
+    setEditingJob(null);
+    setFormErrors({});
+    setFormTouched({});
+    setServerError("");
+  };
+
+  const updateField = (field, value) => {
+    const nextForm = { ...form, [field]: value };
+    setForm(nextForm);
+    setServerError("");
+    if (formTouched[field]) {
+      setFormErrors((current) => ({
+        ...current,
+        [field]: validateJobField(field, value, nextForm.status),
+      }));
+    }
+  };
+
+  const handleFieldBlur = (field) => {
+    setFormTouched((current) => ({ ...current, [field]: true }));
+    setFormErrors((current) => ({
+      ...current,
+      [field]: validateJobField(field, form[field], form.status),
+    }));
+  };
+
+  const getFieldError = (field) => (formTouched[field] ? formErrors[field] : "");
+
+  const addSkillChip = (rawSkill = skillInput) => {
+    const incoming = rawSkill
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (incoming.length === 0) return;
+
+    const existingLower = new Set(skillChips.map((s) => s.toLowerCase()));
+    const merged = [...skillChips];
+    incoming.forEach((item) => {
+      if (!existingLower.has(item.toLowerCase())) {
+        existingLower.add(item.toLowerCase());
+        merged.push(item);
       }
+    });
 
+    const joined = merged.join(", ");
+    setSkillInput("");
+    setFormTouched((prev) => ({ ...prev, mandatorySkills: true }));
+    setForm((prev) => ({ ...prev, mandatorySkills: joined }));
+    setFormErrors((prev) => ({
+      ...prev,
+      mandatorySkills: validateJobField("mandatorySkills", joined, form.status),
+    }));
+  };
+
+  const removeSkillChip = (skillToRemove) => {
+    const remaining = skillChips.filter((item) => item !== skillToRemove);
+    const joined = remaining.join(", ");
+    setFormTouched((prev) => ({ ...prev, mandatorySkills: true }));
+    setForm((prev) => ({ ...prev, mandatorySkills: joined }));
+    setFormErrors((prev) => ({
+      ...prev,
+      mandatorySkills: validateJobField("mandatorySkills", joined, form.status),
+    }));
+  };
+
+  const handleSkillKeyDown = (event) => {
+    if (event.key === "Enter" || event.key === ",") {
+      event.preventDefault();
+      addSkillChip();
+    } else if (event.key === "Backspace" && !skillInput && skillChips.length > 0) {
+      removeSkillChip(skillChips[skillChips.length - 1]);
+    }
+  };
+
+  const applyTextFormatting = (field, mode) => {
+    const textarea = field === "jobDescription" ? descriptionRef.current : responsibilitiesRef.current;
+    const currentText = form[field] || "";
+    if (!textarea) return;
+
+    const start = textarea.selectionStart ?? currentText.length;
+    const end = textarea.selectionEnd ?? currentText.length;
+    const selected = currentText.slice(start, end);
+    let nextValue = currentText;
+
+    if (mode === "bold" || mode === "italic" || mode === "underline") {
+      const marker = mode === "bold" ? "**" : mode === "underline" ? "__" : "*";
+      const inner = selected || (mode === "bold" ? "highlighted text" : "text");
+      nextValue =
+        currentText.slice(0, start) + `${marker}${inner}${marker}` + currentText.slice(end);
+    } else if (mode === "bullet" || mode === "number") {
+      const targetText = selected || "New responsibility item";
+      const lines = targetText.split(/\r?\n/);
+      const formatted = lines
+        .map((line, idx) => {
+          const clean = line.replace(/^\s*(?:[-*•]+|\d+[.)])\s*/, "").trim();
+          return mode === "bullet" ? `• ${clean}` : `${idx + 1}. ${clean}`;
+        })
+        .join("\n");
+      const prefix = start > 0 && currentText[start - 1] !== "\n" ? "\n" : "";
+      nextValue = currentText.slice(0, start) + prefix + formatted + currentText.slice(end);
+    }
+
+    updateField(field, nextValue);
+    window.setTimeout(() => {
+      textarea.focus();
+    }, 0);
+  };
+
+  const handleSave = async (targetStatus) => {
+    if (saving) return;
+    const resolvedStatus = targetStatus || form.status || "open";
+
+    const nextForm = {
+      ...form,
+      status: resolvedStatus,
+    };
+    const nextErrors = validateJobForm(nextForm, resolvedStatus);
+    setForm(nextForm);
+    setFormErrors(nextErrors);
+    setFormTouched(Object.fromEntries(Object.keys(nextForm).map((key) => [key, true])));
+    setServerError("");
+
+    if (Object.values(nextErrors).some(Boolean)) {
+      setActiveTab("details");
+      return;
+    }
+
+    try {
+      setSaving(true);
       const headers = getHeaders();
       if (!headers) return;
+
+      const payload = {
+        jobTitle: nextForm.jobTitle.trim(),
+        department: nextForm.department.trim(),
+        workLocation: nextForm.workLocation.trim(),
+        jobType: nextForm.jobType.trim().toLowerCase(),
+        status: resolvedStatus,
+        experience: nextForm.experience.trim(),
+        ctc: nextForm.ctc?.trim() || "",
+        highestQualification: nextForm.highestQualification?.trim() || "Any Graduate",
+        jobDescription: nextForm.jobDescription.trim(),
+        keyResponsibilities: nextForm.keyResponsibilities.trim(),
+        mandatorySkills: nextForm.mandatorySkills.trim(),
+        applicationDeadline: nextForm.applicationDeadline
+          ? `${nextForm.applicationDeadline}T00:00:00Z`
+          : null,
+      };
+
       const method = editingJob ? "PUT" : "POST";
       const url = editingJob ? `${API_BASE}/${editingJob.id}` : API_BASE;
       const res = await fetch(url, {
         method,
         headers,
-        body: JSON.stringify(buildJobPayload(form)),
+        body: JSON.stringify(payload),
       });
+
+      const data = await res.json().catch(() => null);
       if (!res.ok) {
-        alert("Operation failed");
+        setServerError(parseApiErrorMessage(data));
         return;
       }
-      setShowModal(false);
-      setEditingJob(null);
-      fetchJobs();
+
+      await fetchJobs();
+      returnToList();
     } catch (error) {
       console.error(error);
+      setServerError("Network error while saving the job opening.");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -281,7 +632,7 @@ const AdminJobs = () => {
       let data = null;
       try {
         data = await res.json();
-      } catch (_) {
+      } catch {
         // ignore
       }
 
@@ -292,23 +643,7 @@ const AdminJobs = () => {
           setEditingJob(null);
           return;
         }
-
         alert(data?.message || "Delete failed");
-        const retryRes = await fetch(`${API_BASE}/${jobId}`, {
-          method: "DELETE",
-          headers,
-        });
-
-        if (retryRes.ok) {
-          await closeDeletedJob();
-          return;
-        }
-
-        const recheckedJobs = await fetchJobs();
-        if (Array.isArray(recheckedJobs) && !recheckedJobs.some((job) => job.id === jobId)) {
-          setDeleteModal(false);
-          setEditingJob(null);
-        }
         return;
       }
 
@@ -321,70 +656,689 @@ const AdminJobs = () => {
     }
   };
 
-  const openCreate = () => {
-    setEditingJob(null);
-    setForm(initialJobForm);
-    setFormErrors(initialJobErrors);
-    setFormTouched({});
-    setShowModal(true);
-  };
-
-  const openEdit = (job) => {
-    setEditingJob(job);
-    setForm({
-      jobTitle: job.jobTitle || "",
-      workLocation: job.workLocation || "",
-      jobType: job.jobType || "full-time",
-      status: job.status || "open",
-      experience: job.experience || "",
-      ctc: job.ctc || "",
-      highestQualification: job.highestQualification || "",
-      jobDescription: job.jobDescription || "",
-      keyResponsibilities: job.keyResponsibilities || job.responsibilities || "",
-      mandatorySkills: job.mandatorySkills || "",
+  const statusCounts = useMemo(() => {
+    const counts = { all: jobs.length, open: 0, draft: 0, closed: 0 };
+    jobs.forEach((job) => {
+      const st = String(job.status || "open").toLowerCase();
+      if (st in counts) counts[st] += 1;
     });
-    setFormErrors(initialJobErrors);
-    setFormTouched({});
-    setShowModal(true);
-  };
+    return counts;
+  }, [jobs]);
 
-  const updateField = (field, value) => {
-    const nextForm = { ...form, [field]: value };
-    setForm(nextForm);
-    setFormErrors((current) => ({
-      ...current,
-      [field]: validateJobField(field, value),
-    }));
-  };
+  const filteredJobs = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return jobs.filter((job) => {
+      const jobStatus = String(job.status || "open").toLowerCase();
+      if (statusFilter !== "all" && jobStatus !== statusFilter) return false;
+      if (!term) return true;
+      const hay = [job.jobTitle, job.department, job.workLocation, job.mandatorySkills]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(term);
+    });
+  }, [jobs, search, statusFilter]);
 
-  const handleFieldBlur = (field) => {
-    setFormTouched((current) => ({ ...current, [field]: true }));
-    setFormErrors((current) => ({
-      ...current,
-      [field]: validateJobField(field, form[field]),
-    }));
-  };
+  const readinessChecks = [
+    { label: "Job Title", ok: !validateJobField("jobTitle", form.jobTitle, "open") },
+    { label: "Location & Type", ok: !validateJobField("workLocation", form.workLocation, "open") },
+    { label: "Job Description", ok: !validateJobField("jobDescription", form.jobDescription, "open") },
+    {
+      label: "Responsibilities",
+      ok: !validateJobField("keyResponsibilities", form.keyResponsibilities, "open"),
+    },
+    { label: "Required Skills", ok: !validateJobField("mandatorySkills", form.mandatorySkills, "open") },
+    {
+      label: "Application Deadline",
+      ok: !validateJobField("applicationDeadline", form.applicationDeadline, "open"),
+    },
+  ];
 
-  const getFieldError = (field) => (formTouched[field] ? formErrors[field] : "");
+  if (workspaceMode === "editor") {
+    const isEditing = Boolean(editingJob);
+    return (
+      <div className="job-workspace">
+        {/* Breadcrumb Bar */}
+        <div className="job-workspace-breadcrumb">
+          <div className="job-breadcrumb-trail">
+            <button type="button" className="job-breadcrumb-link" onClick={() => navigate("/admin")}>
+              <Home size={14} aria-hidden="true" />
+            </button>
+            <ChevronRight size={14} aria-hidden="true" />
+            <button type="button" className="job-breadcrumb-link" onClick={returnToList}>
+              Jobs
+            </button>
+            <ChevronRight size={14} aria-hidden="true" />
+            <span className="job-breadcrumb-current">
+              {isEditing ? "Edit Job" : "Post New Job"}
+            </span>
+          </div>
 
-  const filteredJobs = jobs.filter((job) =>
-    job.jobTitle?.toLowerCase().includes(search.toLowerCase())
-  );
+          <button type="button" className="job-back-list-btn" onClick={returnToList}>
+            <ArrowLeft size={14} aria-hidden="true" />
+            Back to Jobs
+          </button>
+        </div>
+
+        {/* Workspace Heading */}
+        <div className="job-workspace-hero-bar">
+          <span className="job-workspace-badge" aria-hidden="true">
+            <Briefcase size={22} />
+          </span>
+          <div>
+            <h1>{isEditing ? "Edit Job Opening" : "Post New Job"}</h1>
+            <p>
+              {isEditing
+                ? "Update job details, preview how candidates see it, and save or publish."
+                : "Create a job opening and publish it on the PIRNAV Careers page."}
+            </p>
+          </div>
+        </div>
+
+        {/* Tabs */}
+        <div className="job-workspace-tabs" role="tablist" aria-label="Job editor sections">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "details"}
+            className={`job-tab-btn ${activeTab === "details" ? "active" : ""}`}
+            onClick={() => setActiveTab("details")}
+          >
+            <FileText size={16} aria-hidden="true" />
+            Job Details
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "preview"}
+            className={`job-tab-btn ${activeTab === "preview" ? "active" : ""}`}
+            onClick={() => setActiveTab("preview")}
+          >
+            <Eye size={16} aria-hidden="true" />
+            Preview &amp; Publish
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "guidelines"}
+            className={`job-tab-btn ${activeTab === "guidelines" ? "active" : ""}`}
+            onClick={() => setActiveTab("guidelines")}
+          >
+            <Info size={16} aria-hidden="true" />
+            Guidelines
+          </button>
+        </div>
+
+        {serverError ? <div className="job-form-banner-error">{serverError}</div> : null}
+
+        {activeTab === "details" && (
+          <div className="job-workspace-grid">
+            {/* Left Column: Job Information Form */}
+            <section className="job-editor-card">
+              <div className="job-section-title">
+                <span className="job-section-bar" aria-hidden="true" />
+                <span>Job Information</span>
+              </div>
+
+              <div className="job-form-two-col">
+                <div className="job-field">
+                  <label htmlFor="admin-job-title">
+                    Job Title <span className="job-field-req">*</span>
+                  </label>
+                  <div
+                    className={`job-input-wrap ${
+                      getFieldError("jobTitle")
+                        ? "is-invalid"
+                        : form.jobTitle.trim().length >= 3
+                        ? "is-valid"
+                        : ""
+                    }`}
+                  >
+                    <input
+                      id="admin-job-title"
+                      type="text"
+                      placeholder="e.g. Senior Full Stack Developer"
+                      value={form.jobTitle}
+                      onChange={(e) => updateField("jobTitle", e.target.value)}
+                      onBlur={() => handleFieldBlur("jobTitle")}
+                    />
+                    {!getFieldError("jobTitle") && form.jobTitle.trim().length >= 3 ? (
+                      <CheckCircle2 size={16} className="job-valid-check" aria-hidden="true" />
+                    ) : null}
+                  </div>
+                  {getFieldError("jobTitle") ? (
+                    <small className="admin-inline-error">{getFieldError("jobTitle")}</small>
+                  ) : null}
+                </div>
+
+                <div className="job-field">
+                  <label htmlFor="admin-job-department">
+                    Department <span className="job-field-req">*</span>
+                  </label>
+                  <div className="job-input-wrap">
+                    <Code2 size={15} className="job-input-icon" aria-hidden="true" />
+                    <select
+                      id="admin-job-department"
+                      value={form.department}
+                      onChange={(e) => updateField("department", e.target.value)}
+                    >
+                      {getSelectOptions(departmentOptions, form.department).map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="job-form-two-col">
+                <div className="job-field">
+                  <label htmlFor="admin-job-location">
+                    Location <span className="job-field-req">*</span>
+                  </label>
+                  <div
+                    className={`job-input-wrap ${
+                      getFieldError("workLocation") ? "is-invalid" : ""
+                    }`}
+                  >
+                    <MapPin size={15} className="job-input-icon" aria-hidden="true" />
+                    <select
+                      id="admin-job-location"
+                      value={form.workLocation}
+                      onChange={(e) => updateField("workLocation", e.target.value)}
+                      onBlur={() => handleFieldBlur("workLocation")}
+                    >
+                      {getSelectOptions(locationOptions, form.workLocation).map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {getFieldError("workLocation") ? (
+                    <small className="admin-inline-error">{getFieldError("workLocation")}</small>
+                  ) : null}
+                </div>
+
+                <div className="job-field">
+                  <label htmlFor="admin-job-type">
+                    Employment Type <span className="job-field-req">*</span>
+                  </label>
+                  <div className="job-input-wrap">
+                    <Briefcase size={15} className="job-input-icon" aria-hidden="true" />
+                    <select
+                      id="admin-job-type"
+                      value={form.jobType}
+                      onChange={(e) => updateField("jobType", e.target.value)}
+                    >
+                      <option value="full-time">Full-time</option>
+                      <option value="part-time">Part-time</option>
+                      <option value="hybrid">Hybrid</option>
+                      <option value="remote">Remote</option>
+                      <option value="contract">Contract</option>
+                      <option value="internship">Internship</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="job-form-two-col">
+                <div className="job-field">
+                  <label htmlFor="admin-job-experience">
+                    Experience Level <span className="job-field-req">*</span>
+                  </label>
+                  <div
+                    className={`job-input-wrap ${
+                      getFieldError("experience") ? "is-invalid" : ""
+                    }`}
+                  >
+                    <BarChart3 size={15} className="job-input-icon" aria-hidden="true" />
+                    <select
+                      id="admin-job-experience"
+                      value={form.experience}
+                      onChange={(e) => updateField("experience", e.target.value)}
+                      onBlur={() => handleFieldBlur("experience")}
+                    >
+                      <option value="" disabled>
+                        Select Experience Level
+                      </option>
+                      {getSelectOptions(experienceOptions, form.experience).map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {getFieldError("experience") ? (
+                    <small className="admin-inline-error">{getFieldError("experience")}</small>
+                  ) : null}
+                </div>
+
+                <div className="job-field">
+                  <label htmlFor="admin-job-ctc">Salary Range</label>
+                  <div className="job-input-wrap">
+                    <Wallet size={15} className="job-input-icon" aria-hidden="true" />
+                    <select
+                      id="admin-job-ctc"
+                      value={form.ctc}
+                      onChange={(e) => updateField("ctc", e.target.value)}
+                    >
+                      <option value="">Not specified</option>
+                      {getSelectOptions(salaryOptions, form.ctc).map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Side-by-Side Text Editors */}
+              <div className="job-form-two-col">
+                <div className="job-field">
+                  <label htmlFor="admin-job-description">
+                    Job Description <span className="job-field-req">*</span>
+                  </label>
+                  <div
+                    className={`job-rich-box ${
+                      getFieldError("jobDescription") ? "is-invalid" : ""
+                    }`}
+                  >
+                    <div className="job-rich-toolbar">
+                      <button
+                        type="button"
+                        className="job-tool-btn"
+                        title="Bold"
+                        onClick={() => applyTextFormatting("jobDescription", "bold")}
+                      >
+                        <Bold size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        className="job-tool-btn"
+                        title="Italic"
+                        onClick={() => applyTextFormatting("jobDescription", "italic")}
+                      >
+                        <Italic size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        className="job-tool-btn"
+                        title="Underline"
+                        onClick={() => applyTextFormatting("jobDescription", "underline")}
+                      >
+                        <Underline size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        className="job-tool-btn"
+                        title="Bullet List"
+                        onClick={() => applyTextFormatting("jobDescription", "bullet")}
+                      >
+                        <List size={14} />
+                      </button>
+                    </div>
+                    <textarea
+                      ref={descriptionRef}
+                      id="admin-job-description"
+                      placeholder="We are looking for a Senior Full Stack Developer to design, develop and maintain scalable web applications..."
+                      value={form.jobDescription}
+                      onChange={(e) => updateField("jobDescription", e.target.value)}
+                      onBlur={() => handleFieldBlur("jobDescription")}
+                    />
+                  </div>
+                  <div className="job-field-footer">
+                    {getFieldError("jobDescription") ? (
+                      <small className="admin-inline-error">{getFieldError("jobDescription")}</small>
+                    ) : null}
+                    <small
+                      className={`job-word-count ${
+                        getWordCount(form.jobDescription) > textFieldWordLimits.jobDescription
+                          ? "over-limit"
+                          : ""
+                      }`}
+                    >
+                      {getWordCount(form.jobDescription)} / {textFieldWordLimits.jobDescription} words
+                    </small>
+                  </div>
+                </div>
+
+                <div className="job-field">
+                  <label htmlFor="admin-job-responsibilities">
+                    Key Responsibilities <span className="job-field-req">*</span>
+                  </label>
+                  <div
+                    className={`job-rich-box ${
+                      getFieldError("keyResponsibilities") ? "is-invalid" : ""
+                    }`}
+                  >
+                    <div className="job-rich-toolbar">
+                      <button
+                        type="button"
+                        className="job-tool-btn"
+                        title="Bold"
+                        onClick={() => applyTextFormatting("keyResponsibilities", "bold")}
+                      >
+                        <Bold size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        className="job-tool-btn"
+                        title="Italic"
+                        onClick={() => applyTextFormatting("keyResponsibilities", "italic")}
+                      >
+                        <Italic size={13} />
+                      </button>
+                      <button
+                        type="button"
+                        className="job-tool-btn"
+                        title="Bullet List"
+                        onClick={() => applyTextFormatting("keyResponsibilities", "bullet")}
+                      >
+                        <List size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="job-tool-btn"
+                        title="Numbered List"
+                        onClick={() => applyTextFormatting("keyResponsibilities", "number")}
+                      >
+                        <ListOrdered size={14} />
+                      </button>
+                    </div>
+                    <textarea
+                      ref={responsibilitiesRef}
+                      id="admin-job-responsibilities"
+                      placeholder={"• Design, develop and maintain web applications.\n• Build scalable and secure APIs and services."}
+                      value={form.keyResponsibilities}
+                      onChange={(e) => updateField("keyResponsibilities", e.target.value)}
+                      onBlur={() => handleFieldBlur("keyResponsibilities")}
+                    />
+                  </div>
+                  <div className="job-field-footer">
+                    {getFieldError("keyResponsibilities") ? (
+                      <small className="admin-inline-error">
+                        {getFieldError("keyResponsibilities")}
+                      </small>
+                    ) : null}
+                    <small
+                      className={`job-word-count ${
+                        getWordCount(form.keyResponsibilities) >
+                        textFieldWordLimits.keyResponsibilities
+                          ? "over-limit"
+                          : ""
+                      }`}
+                    >
+                      {getWordCount(form.keyResponsibilities)} /{" "}
+                      {textFieldWordLimits.keyResponsibilities} words
+                    </small>
+                  </div>
+                </div>
+              </div>
+
+              {/* Required Skills Chips + Application Deadline */}
+              <div className="job-form-two-col">
+                <div className="job-field">
+                  <label htmlFor="admin-job-skill-input">
+                    Required Skills <span className="job-field-req">*</span>
+                  </label>
+                  <div
+                    className={`job-skills-box ${
+                      getFieldError("mandatorySkills") ? "is-invalid" : ""
+                    }`}
+                  >
+                    {skillChips.length > 0 ? (
+                      <div className="job-skills-chips">
+                        {skillChips.map((skill) => (
+                          <span key={skill} className="job-skill-chip">
+                            {skill}
+                            <button
+                              type="button"
+                              aria-label={`Remove ${skill}`}
+                              onClick={() => removeSkillChip(skill)}
+                            >
+                              <X size={12} />
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
+                    <div className="job-skill-input-row">
+                      <input
+                        id="admin-job-skill-input"
+                        type="text"
+                        placeholder="Add a skill and press Enter"
+                        value={skillInput}
+                        onChange={(e) => setSkillInput(e.target.value)}
+                        onKeyDown={handleSkillKeyDown}
+                        onBlur={() => {
+                          if (skillInput.trim()) addSkillChip();
+                          else handleFieldBlur("mandatorySkills");
+                        }}
+                      />
+                      {skillInput.trim() ? (
+                        <button
+                          type="button"
+                          className="job-skill-add-btn"
+                          onClick={() => addSkillChip()}
+                        >
+                          Add
+                        </button>
+                      ) : null}
+                    </div>
+                  </div>
+                  {getFieldError("mandatorySkills") ? (
+                    <small className="admin-inline-error">{getFieldError("mandatorySkills")}</small>
+                  ) : null}
+                </div>
+
+                <div className="job-field">
+                  <label htmlFor="admin-job-deadline">
+                    Application Deadline <span className="job-field-req">*</span>
+                  </label>
+                  <div
+                    className={`job-input-wrap ${
+                      getFieldError("applicationDeadline")
+                        ? "is-invalid"
+                        : form.applicationDeadline
+                        ? "is-valid"
+                        : ""
+                    }`}
+                  >
+                    <CalendarDays size={15} className="job-input-icon" aria-hidden="true" />
+                    <input
+                      id="admin-job-deadline"
+                      type="date"
+                      value={form.applicationDeadline}
+                      onChange={(e) => updateField("applicationDeadline", e.target.value)}
+                      onBlur={() => handleFieldBlur("applicationDeadline")}
+                    />
+                    {form.applicationDeadline && !getFieldError("applicationDeadline") ? (
+                      <CheckCircle2 size={16} className="job-valid-check" aria-hidden="true" />
+                    ) : null}
+                  </div>
+                  {getFieldError("applicationDeadline") ? (
+                    <small className="admin-inline-error">
+                      {getFieldError("applicationDeadline")}
+                    </small>
+                  ) : null}
+                </div>
+              </div>
+
+              {/* Posting Status & Action Buttons */}
+              <div className="job-workspace-actions">
+                <div className="job-posting-status-group">
+                  <span className="job-posting-status-label">Posting Status:</span>
+                  <label className="job-radio-option">
+                    <input
+                      type="radio"
+                      name="postingStatus"
+                      checked={form.status === "draft"}
+                      onChange={() => updateField("status", "draft")}
+                    />
+                    Draft <span className="job-radio-hint">(Save for later)</span>
+                  </label>
+                  <label className="job-radio-option">
+                    <input
+                      type="radio"
+                      name="postingStatus"
+                      checked={form.status === "open"}
+                      onChange={() => updateField("status", "open")}
+                    />
+                    Publish <span className="job-radio-hint">(Visible on Careers page)</span>
+                  </label>
+                  {isEditing ? (
+                    <label className="job-radio-option">
+                      <input
+                        type="radio"
+                        name="postingStatus"
+                        checked={form.status === "closed"}
+                        onChange={() => updateField("status", "closed")}
+                      />
+                      Closed
+                    </label>
+                  ) : null}
+                </div>
+
+                <div className="job-submit-btns">
+                  <button
+                    type="button"
+                    className="job-draft-btn"
+                    disabled={saving}
+                    onClick={() => handleSave("draft")}
+                  >
+                    <Save size={15} aria-hidden="true" />
+                    {saving && form.status === "draft" ? "Saving..." : "Save as Draft"}
+                  </button>
+                  <button
+                    type="button"
+                    className="job-publish-btn"
+                    disabled={saving}
+                    onClick={() => handleSave(form.status === "closed" ? "closed" : "open")}
+                  >
+                    <Send size={15} aria-hidden="true" />
+                    {saving
+                      ? "Saving..."
+                      : form.status === "closed"
+                      ? "Save as Closed"
+                      : isEditing
+                      ? "Update & Publish"
+                      : "Publish Job"}
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            {/* Right Column: Live Preview */}
+            <JobLivePreviewPanel
+              form={form}
+              skillChips={skillChips}
+              previewDevice={previewDevice}
+              onDeviceChange={setPreviewDevice}
+            />
+          </div>
+        )}
+
+        {activeTab === "preview" && (
+          <div className="job-publish-tab-wrap">
+            <div className="job-readiness-bar">
+              <div className="job-readiness-checks">
+                {readinessChecks.map((check) => (
+                  <span key={check.label} className={`job-check-badge ${check.ok ? "ok" : ""}`}>
+                    <CheckCircle2 size={14} aria-hidden="true" />
+                    {check.label}
+                  </span>
+                ))}
+              </div>
+              <div className="job-submit-btns">
+                <button
+                  type="button"
+                  className="job-draft-btn"
+                  disabled={saving}
+                  onClick={() => handleSave("draft")}
+                >
+                  <Save size={15} aria-hidden="true" />
+                  Save as Draft
+                </button>
+                <button
+                  type="button"
+                  className="job-publish-btn"
+                  disabled={saving}
+                  onClick={() => handleSave("open")}
+                >
+                  <Send size={15} aria-hidden="true" />
+                  {saving ? "Publishing..." : isEditing ? "Update & Publish" : "Publish Job"}
+                </button>
+              </div>
+            </div>
+
+            <JobLivePreviewPanel
+              form={form}
+              skillChips={skillChips}
+              previewDevice={previewDevice}
+              onDeviceChange={setPreviewDevice}
+              expanded
+            />
+          </div>
+        )}
+
+        {activeTab === "guidelines" && (
+          <div className="job-guidelines-card">
+            <div className="job-section-title">
+              <span className="job-section-bar" aria-hidden="true" />
+              <span>PIRNAV Job Posting Guidelines</span>
+            </div>
+            <div className="job-guidelines-grid">
+              {guidelinesList.map((item) => (
+                <div key={item.title} className="job-guideline-item">
+                  <h4>{item.title}</h4>
+                  <p>{item.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="jobs-wrapper">
       <div className="jobs-header">
         <h1>Jobs</h1>
         <div className="jobs-header-controls">
-          <div className="search-box">
-            <Search size={16} />
-            <input
-              placeholder="Search jobs..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
+          <div className="admin-jobs-toolbar-meta">
+            <div className="search-box">
+              <Search size={16} />
+              <input
+                placeholder="Search jobs by title, department, or skill..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+
+            <div className="jobs-status-filter-pills">
+              {[
+                { id: "all", label: `All (${statusCounts.all})` },
+                { id: "open", label: `Published (${statusCounts.open})` },
+                { id: "draft", label: `Drafts (${statusCounts.draft})` },
+                { id: "closed", label: `Closed (${statusCounts.closed})` },
+              ].map((pill) => (
+                <button
+                  key={pill.id}
+                  type="button"
+                  className={`jobs-filter-pill ${statusFilter === pill.id ? "active" : ""}`}
+                  onClick={() => setStatusFilter(pill.id)}
+                >
+                  {pill.label}
+                </button>
+              ))}
+            </div>
           </div>
-          <button className="add-btn job-post-btn" onClick={openCreate}>
+
+          <button type="button" className="add-btn job-post-btn" onClick={openCreate}>
             <Plus size={16} /> Post New Job
           </button>
         </div>
@@ -393,233 +1347,82 @@ const AdminJobs = () => {
       {loading && <p>Loading...</p>}
 
       <div className="jobs-accordion">
-        {filteredJobs.map((job) => (
-          <div key={job.id} className="job-card-admin">
-            <div className="job-header-admin">
-              <div>
-                <h3>{job.jobTitle}</h3>
-                <p>
-                  {job.workLocation} | {job.jobType} | Experience:{" "}
-                  {job.experience}
-                </p>
+        {filteredJobs.map((job) => {
+          const statusKey = String(job.status || "open").toLowerCase();
+          return (
+            <div key={job.id} className="job-card-admin">
+              <div className="job-header-admin">
+                <div>
+                  <div className="job-admin-title-row">
+                    <h3>{job.jobTitle}</h3>
+                    <span className={`job-status-pill is-${statusKey}`}>
+                      {statusKey === "open" ? "Published" : statusKey}
+                    </span>
+                    {job.department ? (
+                      <span className="job-dept-chip">{job.department}</span>
+                    ) : null}
+                  </div>
+                  <p>
+                    {job.workLocation} | {formatJobTypeLabel(job.jobType)} | Experience:{" "}
+                    {job.experience}
+                    {job.applicationDeadline
+                      ? ` | Deadline: ${formatDeadlineDate(job.applicationDeadline)}`
+                      : ""}
+                  </p>
+                </div>
+
+                <div className="job-actions-admin">
+                  <button
+                    type="button"
+                    className="expand-btn"
+                    onClick={() => setOpenId(openId === job.id ? null : job.id)}
+                  >
+                    {openId === job.id ? "-" : "+"}
+                  </button>
+
+                  <button type="button" title="Edit job" onClick={() => openEdit(job)}>
+                    <Pencil size={16} />
+                  </button>
+
+                  <button
+                    type="button"
+                    title="Delete job"
+                    onClick={() => {
+                      setEditingJob(job);
+                      setDeleteModal(true);
+                    }}
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
               </div>
 
-              <div className="job-actions-admin">
-                <button
-                  className="expand-btn"
-                  onClick={() => setOpenId(openId === job.id ? null : job.id)}
-                >
-                  {openId === job.id ? "-" : "+"}
-                </button>
-
-                <button onClick={() => openEdit(job)}>
-                  <Pencil size={16} />
-                </button>
-
-                <button
-                  onClick={() => {
-                    setEditingJob(job);
-                    setDeleteModal(true);
-                  }}
-                >
-                  <Trash2 size={16} />
-                </button>
+              <div className={`job-expand-section ${openId === job.id ? "active" : ""}`}>
+                <div className="expand-content">
+                  <p>
+                    <strong>Salary Range:</strong> {job.ctc || "Not specified"}
+                  </p>
+                  <p>
+                    <strong>Status:</strong> {statusKey === "open" ? "Published" : statusKey}
+                  </p>
+                  {job.applicationDeadline ? (
+                    <p>
+                      <strong>Application Deadline:</strong>{" "}
+                      {formatDeadlineDate(job.applicationDeadline)}
+                    </p>
+                  ) : null}
+                  <h4>Job Description</h4>
+                  <p>{renderSafeFormattedText(job.jobDescription)}</p>
+                  <h4>Key Responsibilities</h4>
+                  <pre>{job.keyResponsibilities || job.responsibilities}</pre>
+                  <h4>Required Skills</h4>
+                  <pre>{job.mandatorySkills}</pre>
+                </div>
               </div>
             </div>
-
-            <div
-              className={`job-expand-section ${openId === job.id ? "active" : ""}`}
-            >
-              <div className="expand-content">
-                <p><strong>CTC:</strong> {job.ctc}</p>
-                <p><strong>Status:</strong> {job.status}</p>
-                <p><strong>Highest Qualification:</strong> {job.highestQualification}</p>
-                <h4>Job Description</h4>
-                <p>{job.jobDescription}</p>
-                <h4>Key Responsibilities</h4>
-                <pre>{job.keyResponsibilities || job.responsibilities}</pre>
-                <h4>Mandatory Skills</h4>
-                <pre>{job.mandatorySkills}</pre>
-              </div>
-            </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
-
-      {showModal && (
-        <div className="modal-overlay">
-          <div className="modal large job-modal">
-            <h3>{editingJob ? "Edit Job" : "Post New Job"}</h3>
-            <div className="admin-form-field">
-            <label htmlFor="admin-job-title">Job Title</label>
-            <input
-              id="admin-job-title"
-              placeholder="Job Title"
-              value={form.jobTitle}
-              onChange={(e) => updateField("jobTitle", e.target.value)}
-              onBlur={() => handleFieldBlur("jobTitle")}
-              aria-invalid={Boolean(getFieldError("jobTitle"))}
-            />
-            {getFieldError("jobTitle") ? <small className="admin-inline-error">{getFieldError("jobTitle")}</small> : null}
-            </div>
-            <div className="admin-form-field">
-            <label htmlFor="admin-job-location">Work Location</label>
-            <input
-              id="admin-job-location"
-              placeholder="Work Location"
-              value={form.workLocation}
-              onChange={(e) => updateField("workLocation", e.target.value)}
-              onBlur={() => handleFieldBlur("workLocation")}
-              aria-invalid={Boolean(getFieldError("workLocation"))}
-            />
-            {getFieldError("workLocation") ? <small className="admin-inline-error">{getFieldError("workLocation")}</small> : null}
-            </div>
-            <div className="admin-form-field">
-            <label htmlFor="admin-job-type">Job Type</label>
-            <select
-              id="admin-job-type"
-              value={form.jobType}
-              onChange={(e) => updateField("jobType", e.target.value)}
-              onBlur={() => handleFieldBlur("jobType")}
-              aria-invalid={Boolean(getFieldError("jobType"))}
-            >
-              <option value="full-time">Full-time</option>
-              <option value="part-time">Part-time</option>
-              <option value="hybrid">Hybrid</option>
-              <option value="remote">Remote</option>
-            </select>
-            {getFieldError("jobType") ? <small className="admin-inline-error">{getFieldError("jobType")}</small> : null}
-            </div>
-            <div className="admin-form-field">
-            <label htmlFor="admin-job-status">Status</label>
-            <select
-              id="admin-job-status"
-              value={form.status}
-              onChange={(e) => updateField("status", e.target.value)}
-              onBlur={() => handleFieldBlur("status")}
-              aria-invalid={Boolean(getFieldError("status"))}
-            >
-              <option value="open">Open</option>
-              <option value="closed">Closed</option>
-            </select>
-            {getFieldError("status") ? <small className="admin-inline-error">{getFieldError("status")}</small> : null}
-            </div>
-            <div className="admin-form-field">
-            <label htmlFor="admin-job-experience">Experience</label>
-            <select
-              id="admin-job-experience"
-              value={form.experience}
-              onChange={(e) => updateField("experience", e.target.value)}
-              onBlur={() => handleFieldBlur("experience")}
-              aria-invalid={Boolean(getFieldError("experience"))}
-            >
-              <option value="" disabled>Select Experience</option>
-              {getSelectOptions(experienceOptions, form.experience).map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-            {getFieldError("experience") ? <small className="admin-inline-error">{getFieldError("experience")}</small> : null}
-            </div>
-            <div className="admin-form-field">
-            <label htmlFor="admin-job-ctc">CTC</label>
-            <select
-              id="admin-job-ctc"
-              value={form.ctc}
-              onChange={(e) => updateField("ctc", e.target.value)}
-              onBlur={() => handleFieldBlur("ctc")}
-              aria-invalid={Boolean(getFieldError("ctc"))}
-            >
-              <option value="" disabled>Select CTC</option>
-              {getSelectOptions(ctcOptions, form.ctc).map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-            {getFieldError("ctc") ? <small className="admin-inline-error">{getFieldError("ctc")}</small> : null}
-            </div>
-            <div className="admin-form-field">
-            <label htmlFor="admin-job-qualification">Highest Qualification</label>
-            <select
-              id="admin-job-qualification"
-              value={form.highestQualification}
-              onChange={(e) =>
-                updateField("highestQualification", e.target.value)
-              }
-              onBlur={() => handleFieldBlur("highestQualification")}
-              aria-invalid={Boolean(getFieldError("highestQualification"))}
-            >
-              <option value="" disabled>Select Highest Qualification</option>
-              {getSelectOptions(qualificationOptions, form.highestQualification).map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-            {getFieldError("highestQualification") ? <small className="admin-inline-error">{getFieldError("highestQualification")}</small> : null}
-            </div>
-            <div className="admin-form-field">
-            <label htmlFor="admin-job-description">Job Description</label>
-            <textarea
-              id="admin-job-description"
-              placeholder="Job Description"
-              value={form.jobDescription}
-              onChange={(e) => updateField("jobDescription", e.target.value)}
-              onBlur={() => handleFieldBlur("jobDescription")}
-              aria-invalid={Boolean(getFieldError("jobDescription"))}
-            />
-            {getFieldError("jobDescription") ? <small className="admin-inline-error">{getFieldError("jobDescription")}</small> : null}
-            <small className={`admin-word-count ${getWordCount(form.jobDescription) > textFieldWordLimits.jobDescription ? "over-limit" : ""}`}>
-              {getWordCount(form.jobDescription)} / {textFieldWordLimits.jobDescription} words
-            </small>
-            </div>
-            <div className="admin-form-field">
-            <label htmlFor="admin-job-responsibilities">Key Responsibilities</label>
-            <textarea
-              id="admin-job-responsibilities"
-              placeholder="Add each responsibility on a new line"
-              value={form.keyResponsibilities}
-              onChange={(e) => updateField("keyResponsibilities", e.target.value)}
-              onBlur={() => handleFieldBlur("keyResponsibilities")}
-              aria-invalid={Boolean(getFieldError("keyResponsibilities"))}
-            />
-            {getFieldError("keyResponsibilities") ? <small className="admin-inline-error">{getFieldError("keyResponsibilities")}</small> : null}
-            <small className={`admin-word-count ${getWordCount(form.keyResponsibilities) > textFieldWordLimits.keyResponsibilities ? "over-limit" : ""}`}>
-              {getWordCount(form.keyResponsibilities)} / {textFieldWordLimits.keyResponsibilities} words
-            </small>
-            </div>
-            <div className="admin-form-field">
-            <label htmlFor="admin-job-skills">Mandatory Skills</label>
-            <textarea
-              id="admin-job-skills"
-              placeholder="Mandatory Skills"
-              value={form.mandatorySkills}
-              onChange={(e) =>
-                updateField("mandatorySkills", e.target.value)
-              }
-              onBlur={() => handleFieldBlur("mandatorySkills")}
-              aria-invalid={Boolean(getFieldError("mandatorySkills"))}
-            />
-            {getFieldError("mandatorySkills") ? <small className="admin-inline-error">{getFieldError("mandatorySkills")}</small> : null}
-            <small className={`admin-word-count ${getWordCount(form.mandatorySkills) > textFieldWordLimits.mandatorySkills ? "over-limit" : ""}`}>
-              {getWordCount(form.mandatorySkills)} / {textFieldWordLimits.mandatorySkills} words
-            </small>
-            </div>
-            <div className="modal-actions">
-              <button className="job-modal-cancel-btn" onClick={() => {
-                setShowModal(false);
-                setFormErrors(initialJobErrors);
-                setFormTouched({});
-              }}>Cancel</button>
-              <button onClick={handleSave} className="save-btn job-modal-action-btn">
-                {editingJob ? "Update" : "Create"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {deleteModal && (
         <div className="modal-overlay">
@@ -627,15 +1430,17 @@ const AdminJobs = () => {
             <h3>Delete Job</h3>
             <p>Are you sure you want to delete this job?</p>
             <div className="modal-actions">
-              <button 
-                className="job-modal-cancel-btn" 
+              <button
+                type="button"
+                className="job-modal-cancel-btn"
                 onClick={() => setDeleteModal(false)}
                 disabled={deleting}
               >
                 Cancel
               </button>
-              <button 
-                onClick={handleDelete} 
+              <button
+                type="button"
+                onClick={handleDelete}
                 className="delete-btn job-modal-action-btn"
                 disabled={deleting}
               >

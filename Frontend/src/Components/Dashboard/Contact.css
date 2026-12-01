@@ -239,91 +239,185 @@
   gap: 8px;
 }
 
+.office-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .contact-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: #9fd8ff;
-  padding: 8px 12px;
+  padding: 7px 12px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.office-country-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(45, 212, 191, 0.16);
+  border: 1px solid rgba(94, 234, 212, 0.34);
+  color: #ccfbf1;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
 }
 
 .office-location-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   margin-top: 8px;
 }
 
 .office-location-tab {
-  padding: 8px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 8px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.07);
   color: rgba(240, 245, 255, 0.88);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+  transition: background 0.25s ease, border-color 0.25s ease, transform 0.25s ease,
+    box-shadow 0.25s ease;
 }
 
 .office-location-tab:hover {
   transform: translateY(-1px);
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(159, 216, 255, 0.28);
+  background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(159, 216, 255, 0.36);
 }
 
 .office-location-tab-active {
-  background: rgba(159, 216, 255, 0.18);
-  border-color: rgba(159, 216, 255, 0.34);
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.45), rgba(56, 189, 248, 0.28));
+  border-color: rgba(94, 234, 212, 0.65);
   color: #ffffff;
+  box-shadow: 0 6px 16px rgba(13, 148, 136, 0.25);
 }
 
-.left-image-overlay h3 {
-  margin: 14px 0 8px;
+.office-heading-block h3 {
+  margin: 12px 0 6px;
   color: #ffffff;
-  font-size: 1.72rem;
-  line-height: 1.05;
+  font-size: 1.65rem;
+  line-height: 1.1;
   letter-spacing: -0.03em;
 }
 
-.left-image-overlay p {
+.office-heading-block p {
   margin: 0;
-  max-width: 320px;
-  color: rgba(235, 243, 255, 0.82);
-  line-height: 1.55;
+  max-width: 360px;
+  color: rgba(235, 243, 255, 0.84);
+  line-height: 1.52;
+  font-size: 0.92rem;
 }
 
 .image-contact-list {
   display: grid;
   gap: 10px;
+  margin-top: 4px;
 }
 
 .image-contact-item {
   padding: 11px 14px;
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(10px);
   transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
 }
 
 .image-contact-item:hover {
-  transform: translateY(-3px);
-  background: rgba(255, 255, 255, 0.11);
-  border-color: rgba(159, 216, 255, 0.32);
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(159, 216, 255, 0.34);
+}
+
+.image-contact-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
 }
 
 .image-contact-label {
-  margin-bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 0;
   color: #9fd8ff;
+}
+
+.image-contact-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.office-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.office-action-btn:hover {
+  background: rgba(45, 212, 191, 0.24);
+  border-color: rgba(94, 234, 212, 0.55);
+  color: #ffffff;
+}
+
+.image-contact-link {
+  text-decoration: none;
+  display: inline-block;
+}
+
+.image-contact-link:hover strong {
+  color: #99f6e4;
 }
 
 .image-contact-item strong {
   display: block;
   color: #ffffff;
-  font-size: 1rem;
+  font-size: 0.98rem;
   line-height: 1.45;
   font-weight: 600;
+}
+
+.office-meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.office-meta-pill {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
 }
 
 .contact-form-wrapper {

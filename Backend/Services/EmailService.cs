@@ -44,7 +44,9 @@ namespace Pirnav.API.Services
             string? customSenderName = null,
             string? customPassword = null,
             string? plainTextBody = null,
-            string? replyToEmail = null)
+            string? replyToEmail = null,
+            string? attachmentFilePath = null,
+            string? attachmentDisplayName = null)
         {
             try
             {
@@ -99,6 +101,27 @@ namespace Pirnav.API.Services
                     HtmlBody = body
                 };
                 AttachReferencedCidAssets(bodyBuilder, body);
+                if (!string.IsNullOrWhiteSpace(attachmentFilePath))
+                {
+                    if (File.Exists(attachmentFilePath))
+                    {
+                        var attachment = await bodyBuilder.Attachments.AddAsync(attachmentFilePath);
+                        if (!string.IsNullOrWhiteSpace(attachmentDisplayName))
+                        {
+                            var safeName = Path.GetFileName(attachmentDisplayName.Trim());
+                            if (!string.IsNullOrWhiteSpace(safeName))
+                            {
+                                if (attachment.ContentDisposition != null)
+                                    attachment.ContentDisposition.FileName = safeName;
+                                attachment.ContentType.Name = safeName;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        _logger.LogWarning("Email attachment file not found: {FilePath}", attachmentFilePath);
+                    }
+                }
                 if (!string.IsNullOrWhiteSpace(plainTextBody))
                 {
                     bodyBuilder.TextBody = plainTextBody;
@@ -136,71 +159,17 @@ namespace Pirnav.API.Services
             }
         }
 
-        public async Task SendEmailWithAttachmentAsync(
+        public Task SendEmailWithAttachmentAsync(
             string toEmail,
             string subject,
             string body,
             string filePath)
         {
-            try
-            {
-                var smtp = await _awsSecretService.GetSmtpSettingsAsync();
-
-                var message = new MimeMessage();
-
-                message.From.Add(new MailboxAddress(
-                    smtp.EMAIL_SENDER_NAME,
-                    smtp.EMAIL_SENDER_EMAIL
-                ));
-
-                message.To.Add(new MailboxAddress("", toEmail.Trim()));
-
-                message.Subject = subject;
-
-                var builder = new BodyBuilder
-                {
-                    HtmlBody = body
-                };
-
-                if (File.Exists(filePath))
-                {
-                    builder.Attachments.Add(filePath);
-                }
-                else
-                {
-                    _logger.LogWarning(
-                        "Email attachment file not found: {FilePath}",
-                        filePath);
-                }
-
-                message.Body = builder.ToMessageBody();
-
-                using var client = new SmtpClient();
-
-                await client.ConnectAsync(
-                    smtp.SMTP_SERVER,
-                    int.Parse(smtp.SMTP_PORT),
-                    SecureSocketOptions.Auto
-                );
-
-                await client.AuthenticateAsync(
-                    smtp.EMAIL_SENDER_EMAIL,
-                    smtp.EMAIL_PASSWORD
-                );
-
-                await client.SendAsync(message);
-
-                await client.DisconnectAsync(true);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(
-                    ex,
-                    "Attachment email sending failed for recipient {Recipient}",
-                    toEmail);
-
-                throw;
-            }
+            return SendEmailAsync(
+                toEmail,
+                subject,
+                body,
+                attachmentFilePath: filePath);
         }
 
         private void AttachReferencedCidAssets(BodyBuilder bodyBuilder, string? htmlBody)

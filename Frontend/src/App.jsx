@@ -18,7 +18,6 @@ import BlogPost from "./Components/Dashboard/BlogPost.jsx";
 import Footer from "./Components/Dashboard/Footer.jsx";
 import PublicServices from "./Components/Services/OurService.jsx";
 import Products from "./Components/Products/Products.jsx";
-import Events from "./Components/Events/Events.jsx";
 import Careers from "./Components/Dashboard/Careers.jsx";
 import JobDetails from "./Components/Dashboard/JobDetails.jsx";
 import TermsOfUse from "./Components/Dashboard/TermsOfUse.jsx";
@@ -96,7 +95,6 @@ function AppContent() {
           <Route path="/blogs/:slug" element={<BlogPost />} />
           <Route path="/services" element={<PublicServices />} />
           <Route path="/products" element={<Products />} />
-          <Route path="/events" element={<Events />} />
           <Route path="/terms-of-use" element={<TermsOfUse />} />
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
 
