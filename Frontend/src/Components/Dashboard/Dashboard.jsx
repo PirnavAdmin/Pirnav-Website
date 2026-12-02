@@ -105,88 +105,88 @@ const techStack = [
 
 const dashboardServices = [
   {
-    title: "Application Development",
+    title: "Software Development",
     description:
-      "We build custom business apps that are fast, secure and easy to use.",
-    pills: ["Custom apps", "Secure systems", "Smooth performance"],
+      "We build custom software, enterprise applications and business automation tailored to your operations.",
+    pills: ["Custom software", "Enterprise apps", "Business automation"],
     to: "/services/application-development",
-  },
-  {
-    title: "Testing / Automation",
-    description:
-      "We improve software quality with testing, automation and regular checks.",
-    pills: ["Test automation", "Regression testing", "Quality checks"],
-    to: "/services/testing-automation",
-  },
-  {
-    title: "Maintenance & Support",
-    description:
-      "We keep systems running well with monitoring, fixes and support.",
-    pills: ["System monitoring", "Quick fixes", "Ongoing support"],
-    to: "/services/maintainance-support",
   },
   {
     title: "Web Development",
     description:
-      "We create websites and web apps that are fast, simple and user-friendly.",
-    pills: ["Responsive websites", "Web apps", "Better user experience"],
+      "We create corporate websites, web applications and e-commerce platforms that are fast and user-friendly.",
+    pills: ["Corporate websites", "Web apps", "E-commerce"],
     to: "/services/web-development",
   },
   {
     title: "Mobile App Development",
     description:
-      "We build mobile apps for Android and iOS with smooth performance.",
-    pills: ["Android apps", "iOS apps", "Cross-platform apps"],
+      "We build Android, iOS and cross-platform mobile apps with smooth, reliable performance.",
+    pills: ["Android apps", "iOS apps", "Cross-platform"],
     to: "/services/mobile-app-development",
+  },
+  {
+    title: "Software Testing & QA",
+    description:
+      "We ensure software quality with manual testing, automation frameworks and performance validation.",
+    pills: ["Manual testing", "Automation testing", "Performance QA"],
+    to: "/services/testing-automation",
   },
   {
     title: "SAP Solutions",
     description:
-      "We help businesses use SAP better with setup, integration and support.",
-    pills: ["SAP setup", "System integration", "Business support"],
+      "We help enterprises implement and extend SAP S/4HANA, Fiori apps and BTP integrations smoothly.",
+    pills: ["SAP S/4HANA", "SAP Fiori", "BTP integration"],
     to: "/services/sap-solutions",
   },
   {
-    title: "Oracle Solutions",
+    title: "Cloud Solutions",
     description:
-      "We provide Oracle solutions for databases, systems and business support.",
-    pills: ["Oracle databases", "Business systems", "Platform support"],
-    to: "/services/oracle-solutions",
+      "We support seamless cloud migration, automated deployment, hosting and environment management.",
+    pills: ["Cloud migration", "Deployment", "Cloud hosting"],
+    to: "/services?service=cloud-solutions",
   },
   {
-    title: "Microsoft Solutions",
+    title: "UI/UX Design",
     description:
-      "We build Microsoft solutions with Azure, .NET and cloud tools.",
-    pills: ["Azure services", ".NET apps", "Cloud tools"],
-    to: "/services/microsoft-solutions",
+      "We design clean website and application interfaces with intuitive prototypes that drive adoption.",
+    pills: ["Website design", "App design", "Prototyping"],
+    to: "/services?service=ui-ux-design",
   },
   {
-    title: "Cyber Security",
+    title: "E-Commerce Solutions",
     description:
-      "We protect apps, cloud systems and user access with better security.",
-    pills: ["App security", "Cloud security", "User protection"],
-    to: "/services/cyber-security",
+      "We build online stores complete with real-time inventory control and streamlined order management.",
+    pills: ["Online stores", "Inventory sync", "Order management"],
+    to: "/services?service=ecommerce-solutions",
   },
   {
-    title: "AI / ML Ops",
+    title: "Digital Marketing",
     description:
-      "We help teams launch and manage AI and machine learning solutions.",
-    pills: ["Model launch", "ML monitoring", "AI support"],
-    to: "/services/ai-ml",
+      "We grow brand visibility through SEO optimization, social media management and targeted campaigns.",
+    pills: ["SEO", "Social media", "Online ads"],
+    to: "/services?service=digital-marketing",
   },
   {
-    title: "Data Science",
+    title: "HR & Payroll Solutions",
     description:
-      "We turn data into useful reports, insights and forecasts.",
-    pills: ["Insights", "Forecasting", "Data analysis"],
-    to: "/services/data-science",
+      "We simplify employee management, accurate payroll processing and attendance tracking workflows.",
+    pills: ["Employee management", "Payroll", "Attendance"],
+    to: "/services?service=hr-payroll-solutions",
   },
   {
-    title: "Professional Services",
+    title: "Project Management Services",
     description:
-      "We provide consulting, staffing and support to help teams grow.",
-    pills: ["Consulting", "Staffing", "Team support"],
-    to: "/services/professional-services",
+      "We provide structured project planning, cross-team coordination and dependable execution support.",
+    pills: ["Project planning", "Coordination", "Execution support"],
+    to: "/services?service=project-management-services",
+  },
+  {
+    title: "Training & Development",
+    description:
+      "We empower teams through practical technical training, corporate programs and employee skill development.",
+    pills: ["Technical training", "Corporate upskilling", "Skill growth"],
+    to: "/services?service=training-development",
   },
 ];
 

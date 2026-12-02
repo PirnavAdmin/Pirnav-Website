@@ -274,68 +274,69 @@ namespace Pirnav.API.Controllers
         public async Task<IActionResult> UpdateStatus(int id, [FromBody] UpdateStatusRequest request)
         {
             var application = await _context.JobApplications
-                .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted); 
+                .Include(x => x.Job)
+                .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
 
             if (application == null)
                 return NotFound(new { message = "Application not found" });
 
-            application.Status = request.Status;
+            var normalizedStatus = request.Status?.Trim() ?? string.Empty;
+            var statusKey = normalizedStatus.ToLowerInvariant();
+            var previousStatusKey = (application.Status ?? string.Empty).Trim().ToLowerInvariant();
 
-            // ================= SHORTLIST EMAIL =================
+            application.Status = normalizedStatus;
+            await _context.SaveChangesAsync();
 
-            if (request.Status?.Trim().ToLower() == "shortlisted")
+            // ================= CANDIDATE STATUS EMAIL =================
+            if (!string.Equals(previousStatusKey, statusKey, StringComparison.Ordinal) &&
+                (statusKey == "shortlisted" || statusKey == "rejected"))
             {
-                var logoUrl = "https://www.pirnav.com/images/pirnav-logo.png";
+                var referenceNumber = CareersEmailTemplateService.BuildApplicationReference(application);
+                var jobTitle = string.IsNullOrWhiteSpace(application.Job?.JobTitle)
+                    ? "Open Position"
+                    : application.Job.JobTitle.Trim();
+                var baseUrl = (_config["CareersEmailSettings:PublicBaseUrl"]
+                    ?? _config["DemoEmailSettings:PublicBaseUrl"]
+                    ?? "https://www.pirnav.com").TrimEnd('/');
+                var senderEmail = _config["CareersEmailSettings:SenderEmail"]
+                    ?? _config["EmailSettings:SenderEmail"];
+                var senderName = _config["CareersEmailSettings:SenderName"] ?? "PIRNAV Careers";
+                var replyToEmail = _config["CareersEmailSettings:ReplyToEmail"]
+                    ?? _config["EmailSettings:CareersEmail"]
+                    ?? _config["EmailSettings:ContactEmail"];
 
-                var header = $@"
-<div style='padding:25px;text-align:center;background:#ffffff;border-bottom:1px solid #e5e7eb'>
-<img src='{logoUrl}' width='140' style='display:block;margin:auto;'/>
-<h2 style='margin-top:15px;color:#111;font-weight:600'>Pirnav Careers</h2>
-</div>";
-
-                var footer = @"
-<div style='text-align:center;padding:18px;background:#eef2f7;
-font-size:12px;color:#555;line-height:1.6'>
-<b>Pirnav Software Solutions Pvt Ltd</b><br/>
-India, USA, UK, Canada<br/>
-Email: contact@pirnav.com
-</div>";
+                var renderedMail = statusKey == "shortlisted"
+                    ? CareersEmailTemplateService.BuildCandidateShortlistedEmail(
+                        application,
+                        jobTitle,
+                        referenceNumber,
+                        baseUrl)
+                    : CareersEmailTemplateService.BuildCandidateRejectedEmail(
+                        application,
+                        jobTitle,
+                        referenceNumber,
+                        baseUrl);
 
                 try
                 {
                     await _emailService.SendEmailAsync(
                         application.Email,
-                        "You are shortlisted - Pirnav",
-                        $@"
-<div style='background:#f4f6f8;padding:30px'>
-<div style='max-width:600px;margin:auto;background:#fff;border-radius:10px'>
-
-{header}
-
-<div style='padding:25px'>
-
-<p>Dear <b>{System.Net.WebUtility.HtmlEncode(application.Name)}</b>,</p>
-
-<p>
-Congratulations! You have been shortlisted for the next stage of the hiring process.
-</p>
-
-<p>
-Our team will contact you shortly with interview details.
-</p>
-
-</div>
-
-{footer}
-
-</div>
-</div>"
-                    );
+                        renderedMail.Subject,
+                        renderedMail.HtmlBody,
+                        customSenderEmail: senderEmail,
+                        customSenderName: senderName,
+                        plainTextBody: renderedMail.TextBody,
+                        replyToEmail: replyToEmail);
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(
+                        ex,
+                        "Failed to deliver {Status} email for application {ReferenceNumber}.",
+                        statusKey,
+                        referenceNumber);
+                }
             }
-
-            await _context.SaveChangesAsync();
 
             return Ok(new { message = "Status updated successfully" });
         }

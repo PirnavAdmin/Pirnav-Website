@@ -94,7 +94,12 @@ export default function OurService() {
   const catalogSectionRef = useRef(null);
   const [activeCategory, setActiveCategory] = useState("all");
   const [showAllServices, setShowAllServices] = useState(false);
-  const [selectedService, setSelectedService] = useState(null);
+  const [selectedService, setSelectedService] = useState(() => {
+    const slug = new URLSearchParams(window.location.search).get("service");
+    return slug
+      ? SERVICES_CATALOG.find((item) => item.slug === slug) || null
+      : null;
+  });
 
   const featuredServices = useMemo(
     () =>
@@ -304,29 +309,30 @@ export default function OurService() {
             ))}
           </div>
 
-          {/* Toggle All 30 / Featured 6 */}
-          {activeCategory === "all" && (
-            <div className="srv-toggle-wrap">
-              <button
-                type="button"
-                className="srv-toggle-all-btn"
-                onClick={handleToggleShowAll}
-                aria-expanded={showAllServices}
-              >
-                <LayoutGrid size={18} aria-hidden="true" />
-                <span>
-                  {showAllServices
-                    ? "Show Featured Services (6)"
-                    : "View All 30 Services"}
-                </span>
-                {showAllServices ? (
-                  <ArrowUp size={17} aria-hidden="true" />
-                ) : (
-                  <ArrowRight size={17} aria-hidden="true" />
-                )}
-              </button>
-            </div>
-          )}
+          {/* Toggle All / Featured */}
+          {activeCategory === "all" &&
+            SERVICES_CATALOG.length > featuredServices.length && (
+              <div className="srv-toggle-wrap">
+                <button
+                  type="button"
+                  className="srv-toggle-all-btn"
+                  onClick={handleToggleShowAll}
+                  aria-expanded={showAllServices}
+                >
+                  <LayoutGrid size={18} aria-hidden="true" />
+                  <span>
+                    {showAllServices
+                      ? `Show Featured Services (${featuredServices.length})`
+                      : `View All ${SERVICES_CATALOG.length} Services`}
+                  </span>
+                  {showAllServices ? (
+                    <ArrowUp size={17} aria-hidden="true" />
+                  ) : (
+                    <ArrowRight size={17} aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+            )}
 
           {/* 4 Value Pillars */}
           <div className="srv-pillars-box" aria-label="Why Choose PIRNAV">

@@ -17,11 +17,11 @@ const navLinks = [
 ];
 
 const highlightItems = [
-  { label: "Testing Support", to: "/services/testing-automation" },
-  { label: "Microsoft Solutions", to: "/services/microsoft-solutions" },
-  { label: "Professional Services", to: "/services/professional-services" },
+  { label: "Software Development", to: "/services/application-development" },
   { label: "Web Development", to: "/services/web-development" },
-  { label: "Maintainance Support", to: "/services/maintainance-support" },
+  { label: "Mobile App Development", to: "/services/mobile-app-development" },
+  { label: "Software Testing & QA", to: "/services/testing-automation" },
+  { label: "SAP Solutions", to: "/services/sap-solutions" },
 ];
 
 const documentLinks = [
