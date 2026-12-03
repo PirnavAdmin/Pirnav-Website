@@ -1,8 +1,8 @@
-import ServicePageTemplate from "./ServicePageTemplate.jsx";
-import { servicePageData } from "./servicePageData.js";
+import ServiceDetailLayout from "./shared/ServiceDetailLayout.jsx";
+import { MOBILE_SERVICE_CONFIG } from "./mobile-development/mobileDevelopmentData.js";
 
 function MobilePage() {
-  return <ServicePageTemplate service={servicePageData.mobile} />;
+  return <ServiceDetailLayout config={MOBILE_SERVICE_CONFIG} />;
 }
 
 export default MobilePage;

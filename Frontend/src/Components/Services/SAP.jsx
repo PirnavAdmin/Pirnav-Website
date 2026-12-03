@@ -1,8 +1,8 @@
-import ServicePageTemplate from "./ServicePageTemplate.jsx";
-import { servicePageData } from "./servicePageData.js";
+import ServiceDetailLayout from "./shared/ServiceDetailLayout.jsx";
+import { SAP_SERVICE_CONFIG } from "./sap-solutions/sapSolutionsData.js";
 
 function SAP() {
-  return <ServicePageTemplate service={servicePageData.sap} />;
+  return <ServiceDetailLayout config={SAP_SERVICE_CONFIG} />;
 }
 
 export default SAP;

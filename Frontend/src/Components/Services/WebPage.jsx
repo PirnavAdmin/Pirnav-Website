@@ -1,8 +1,8 @@
-import ServicePageTemplate from "./ServicePageTemplate.jsx";
-import { servicePageData } from "./servicePageData.js";
+import ServiceDetailLayout from "./shared/ServiceDetailLayout.jsx";
+import { WEB_SERVICE_CONFIG } from "./web-development/webDevelopmentData.js";
 
 function WebPage() {
-  return <ServicePageTemplate service={servicePageData.web} />;
+  return <ServiceDetailLayout config={WEB_SERVICE_CONFIG} />;
 }
 
 export default WebPage;

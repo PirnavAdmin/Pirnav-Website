@@ -163,7 +163,7 @@ export const SERVICES_CATALOG = [
     gradient: "linear-gradient(135deg, #0f766e 0%, #115e59 100%)",
     cornerTint: "rgba(45, 212, 191, 0.18)",
     featuredOrder: 6,
-    detailRoute: null,
+    detailRoute: "/services/cloud-solutions",
   },
   {
     id: 7,
