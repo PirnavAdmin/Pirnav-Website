@@ -23,7 +23,7 @@ export const UIUX_HERO_CONTENT = {
   kicker: "UI/UX DESIGN SERVICES",
   title: "Designing Digital Experiences That Work for People",
   description:
-    "We design intuitive, accessible and visually engaging digital experiences that connect business objectives with user needs. From research and wireframing to interface design and interactive prototypes, our approach focuses on making websites and applications easier to use, understand and navigate.",
+    "We create intuitive digital experiences that combine usability, functionality and consistent design. Our UI/UX services help businesses deliver accessible websites and applications.",
   primaryCtaLabel: "Discuss Your Project",
   secondaryCtaLabel: "Explore Our Capabilities",
   image: {
@@ -36,8 +36,7 @@ export const UIUX_INTRO_CONTENT = {
   kicker: "DESIGN WITH PURPOSE",
   heading: "Creating Experiences That Make a Difference",
   paragraphs: [
-    "Effective digital design goes beyond visual appearance. It requires an understanding of how people interact with technology, what they expect from a product and how design can simplify their everyday tasks.",
-    "At PIRNAV, we bring together user research, interaction design and visual design to create digital products that are practical, consistent and easy to use. Our design approach supports businesses in improving customer engagement, simplifying workflows and delivering better digital experiences across devices.",
+    "Effective design starts with understanding user needs and business requirements. We translate them into practical digital interfaces through visual, interaction and responsive design.",
   ],
   image: {
     src: overviewUiUxImg,
@@ -50,42 +49,42 @@ export const UIUX_CAPABILITIES = [
     id: "website-design",
     title: "Website Design",
     description:
-      "We design professional, responsive websites that communicate your brand clearly and help visitors find the information they need. Our approach focuses on navigation, visual hierarchy, accessibility and consistent experiences across screen sizes.",
+      "Create responsive website interfaces with clear navigation, strong visual hierarchy and consistent brand presentation.",
     iconKey: "monitor",
   },
   {
     id: "application-design",
     title: "Application Design",
     description:
-      "We create intuitive interfaces for web applications, mobile applications and enterprise software. Our designs simplify complex workflows and help users complete their tasks efficiently.",
+      "Design web and mobile application interfaces that make everyday workflows easier to follow.",
     iconKey: "layout",
   },
   {
     id: "wireframing-prototyping",
     title: "Wireframing & Prototyping",
     description:
-      "We transform business requirements into structured wireframes and interactive prototypes. This allows stakeholders to review user journeys, validate ideas and identify usability improvements before development begins.",
+      "Use wireframes and interactive prototypes to review user journeys and refine ideas before development.",
     iconKey: "pen",
   },
   {
     id: "user-research",
     title: "User Research & Experience Design",
     description:
-      "We study user requirements, behaviours and challenges to understand how people interact with digital products. These insights help guide design decisions and create experiences aligned with real user needs.",
+      "Understand user needs and challenges to guide navigation, information structure and usability decisions.",
     iconKey: "search",
   },
   {
     id: "design-systems",
     title: "Design Systems",
     description:
-      "We develop reusable interface components, typography guidelines, colour systems and interaction patterns to maintain consistency across digital products and support efficient development.",
+      "Define reusable interface components and visual patterns for consistency across products.",
     iconKey: "layers",
   },
   {
     id: "uiux-redesign",
     title: "UI/UX Redesign & Usability Improvement",
     description:
-      "We evaluate existing websites and applications to identify usability issues, inconsistent interfaces and navigation challenges. Our redesign approach focuses on improving clarity, accessibility and overall user experience.",
+      "Review existing interfaces to identify usability and navigation issues and improve clarity and accessibility.",
     iconKey: "refresh",
   },
 ];
@@ -93,45 +92,37 @@ export const UIUX_CAPABILITIES = [
 export const UIUX_PROCESS_STEPS = [
   {
     step: "01",
-    title: "Discover",
+      title: "Understand",
     description:
-      "Understand business objectives, product requirements, target users and existing challenges.",
+      "Clarify business goals, user needs and product requirements.",
     iconKey: "compass",
   },
   {
     step: "02",
-    title: "Research",
+      title: "Design",
     description:
-      "Analyse user behaviour, customer journeys and relevant market design patterns.",
+      "Shape information, navigation and interface patterns around user tasks.",
     iconKey: "search",
   },
   {
     step: "03",
-    title: "Wireframe",
+      title: "Prototype",
     description:
-      "Define information architecture, page layouts, navigation and user flows.",
+      "Build wireframes and interactive prototypes to review key journeys.",
     iconKey: "layout",
   },
   {
     step: "04",
-    title: "Design",
+      title: "Refine & Deliver",
     description:
-      "Create detailed visual interfaces with consistent branding, typography and reusable components.",
+      "Refine the interface with feedback and prepare design specifications for implementation.",
     iconKey: "palette",
   },
   {
     step: "05",
-    title: "Prototype & Validate",
-    description:
-      "Develop interactive prototypes, gather feedback and refine the experience.",
-    iconKey: "mouse",
-  },
-  {
-    step: "06",
-    title: "Deliver & Support",
-    description:
-      "Prepare design specifications and assets for development and support implementation.",
-    iconKey: "check",
+      title: "Review",
+      description: "Gather stakeholder feedback and confirm the proposed experience.",
+      iconKey: "check",
   },
 ];
 
@@ -141,7 +132,7 @@ export const UIUX_SHOWCASE_ITEMS = [
     label: "Illustrative Design Concept",
     title: "Corporate websites and customer portals",
     description:
-      "Responsive layouts designed for clear information hierarchy, accessible navigation, and consistent presentation across desktop, tablet, and mobile screens.",
+      "Responsive layouts with clear hierarchy and consistent navigation across screen sizes.",
     image: {
       src: showcaseWebImg,
       alt: "Illustrative multi-device corporate website concept across laptop, tablet, and smartphone",
@@ -152,7 +143,7 @@ export const UIUX_SHOWCASE_ITEMS = [
     label: "Illustrative Design Concept",
     title: "Enterprise dashboards and web applications",
     description:
-      "Structured data views, clear status indicators, and streamlined workflows built to reduce cognitive load in daily operational tools.",
+      "Structured data views and status indicators for everyday operational workflows.",
     image: {
       src: showcaseDashboardImg,
       alt: "Illustrative enterprise analytics dashboard interface concept on a laptop",
@@ -163,7 +154,7 @@ export const UIUX_SHOWCASE_ITEMS = [
     label: "Illustrative Design Concept",
     title: "Mobile applications",
     description:
-      "Touch-friendly mobile interfaces crafted around concise user journeys, legible typography, and consistent component patterns.",
+      "Touch-friendly interfaces with concise journeys and readable typography.",
     image: {
       src: showcaseMobileImg,
       alt: "Illustrative mobile application interface concept across modern smartphones",
@@ -178,22 +169,18 @@ export const UIUX_BENEFITS_CONTENT = {
     alt: "UI/UX design team reviewing application interfaces and user flows together",
   },
   items: [
-    "Improved usability and customer engagement",
-    "Simplified navigation and user journeys",
-    "Consistent brand experience across devices",
-    "Accessible and responsive digital interfaces",
-    "Reduced design inconsistencies during development",
-    "Reusable components that support future scalability",
+    "Improved usability",
+    "Simplified navigation",
+    "Consistent brand experience",
+    "Accessible responsive interfaces",
+    "Reusable design components",
   ],
 };
 
-// Verified against existing PIRNAV codebase (servicePageData.js & Dashboard.jsx)
 export const UIUX_TOOLS = [
   { id: "figma", name: "Figma", color: "#a259ff", iconKey: "figma" },
   { id: "html5", name: "HTML5", color: "#e34f26", iconKey: "html5" },
   { id: "css3", name: "CSS3", color: "#1572b6", iconKey: "css3" },
-  { id: "tailwind", name: "Tailwind CSS", color: "#06b6d4", iconKey: "tailwind" },
-  { id: "react", name: "React", color: "#00b4d8", iconKey: "react" },
 ];
 
 export const UIUX_FAQS = [

@@ -21,8 +21,7 @@ export const DM_HERO_CONTENT = {
   kicker: "DIGITAL MARKETING SERVICES",
   title: "Build Your Brand. Reach the Right Audience.",
   paragraphs: [
-    "PIRNAV helps businesses establish a strong digital presence through search engine optimisation, social media management and targeted online advertising. We focus on understanding your business objectives, identifying relevant audiences and developing marketing strategies that support meaningful customer engagement.",
-    "Our approach combines creative communication, structured campaign planning and performance analysis to help businesses make informed marketing decisions.",
+    "We help businesses improve online visibility and connect with relevant audiences through search optimisation, social media and online advertising. Our work aligns channel and campaign choices with business objectives.",
   ],
   primaryCtaLabel: "Discuss Your Marketing Goals",
   secondaryCtaLabel: "Explore Our Services",
@@ -36,9 +35,7 @@ export const DM_INTRO_CONTENT = {
   kicker: "OUR APPROACH",
   heading: "Helping Businesses Grow in the Digital World",
   paragraphs: [
-    "A strong digital presence allows businesses to communicate their value, connect with customers and build lasting brand recognition. Effective digital marketing requires a clear understanding of customer behaviour, market trends and suitable communication channels.",
-    "At PIRNAV, we bring together marketing strategy, content planning and performance monitoring to support business objectives. Our services are designed to help organisations maintain a consistent online presence and identify new opportunities for customer engagement.",
-    "Whether you are establishing a new brand or improving your existing digital marketing activities, we focus on practical strategies aligned with your business requirements.",
+    "Effective marketing starts with understanding your audience, objectives and channels. PIRNAV combines content planning and performance review to support consistent communication and informed campaign decisions.",
   ],
   image: {
     src: approachMarketingImg,
@@ -51,42 +48,42 @@ export const DM_CAPABILITIES = [
     id: "seo",
     title: "Search Engine Optimisation (SEO)",
     description:
-      "Improve your website's organic search visibility through keyword research, on-page optimisation, technical improvements and relevant content. Our approach focuses on helping potential customers discover your business through search engines.",
+      "Improve organic search visibility through keyword research, on-page optimisation and relevant content.",
     iconKey: "search",
   },
   {
     id: "social-media",
     title: "Social Media Management",
     description:
-      "Build a consistent brand presence across relevant social media platforms. We support content planning, publishing schedules, audience engagement and performance monitoring based on business objectives.",
+      "Plan content, publishing schedules and audience engagement for relevant social platforms.",
     iconKey: "share",
   },
   {
     id: "online-advertising",
     title: "Online Advertising",
     description:
-      "Reach relevant audiences through structured digital advertising campaigns. Campaigns are planned around target audiences, available budgets and marketing objectives, with ongoing performance monitoring.",
+      "Plan digital advertising around target audiences, available budgets and marketing objectives.",
     iconKey: "megaphone",
   },
   {
     id: "content-marketing",
     title: "Content Marketing",
     description:
-      "Communicate your brand's products, services and expertise through meaningful digital content. Develop consistent messaging that addresses customer interests and supports brand awareness.",
+      "Develop consistent digital content that communicates your products, services and expertise.",
     iconKey: "fileText",
   },
   {
     id: "marketing-strategy",
     title: "Digital Marketing Strategy",
     description:
-      "Create a structured marketing roadmap based on business goals, audience requirements, competitor research and suitable digital channels.",
+      "Set a practical marketing direction based on goals, audiences and suitable digital channels.",
     iconKey: "compass",
   },
   {
     id: "analytics-reporting",
     title: "Analytics & Performance Reporting",
     description:
-      "Understand marketing performance through website traffic, audience engagement, campaign metrics and conversion tracking. Use these insights to identify improvement opportunities and support future marketing decisions.",
+      "Review traffic, engagement and campaign measures to identify opportunities for improvement.",
     iconKey: "barChart",
   },
 ];
@@ -98,7 +95,7 @@ export const DM_SHOWCASE_TABS = [
     badge: "Illustrative Dashboard",
     title: "SEO & Search Visibility",
     description:
-      "Monitor keyword performance, search impressions, and organic traffic trends to guide technical optimisation and content priorities.",
+      "Review search visibility and organic traffic trends to guide content and optimisation priorities.",
     points: [
       "Keyword ranking and search impression tracking",
       "On-page health and organic traffic trend analysis",
@@ -114,7 +111,7 @@ export const DM_SHOWCASE_TABS = [
     badge: "Illustrative Concept",
     title: "Social Media Campaigns",
     description:
-      "Coordinate publishing schedules with content calendars, post previews, and audience engagement summaries across active channels.",
+      "Coordinate publishing schedules and review audience engagement across active channels.",
     points: [
       "Structured content calendar and campaign scheduling",
       "Post engagement and audience interaction monitoring",
@@ -130,7 +127,7 @@ export const DM_SHOWCASE_TABS = [
     badge: "Illustrative Concept",
     title: "Paid Advertising",
     description:
-      "Plan and review targeted advertising campaigns with clear audience segments, budget pacing, and ongoing performance monitoring.",
+      "Plan targeted campaigns around audience segments, budget and performance monitoring.",
     points: [
       "Audience targeting and campaign structure",
       "Budget pacing and ad performance monitoring",
@@ -146,7 +143,7 @@ export const DM_SHOWCASE_TABS = [
     badge: "Illustrative Dashboard",
     title: "Analytics & Reporting",
     description:
-      "Review website traffic sources, engagement trends, and conversion activity in unified reports to support informed marketing decisions.",
+      "Review traffic sources, engagement and conversion activity to inform marketing decisions.",
     points: [
       "Traffic source and audience behaviour breakdown",
       "Conversion activity and campaign reporting",
@@ -161,45 +158,31 @@ export const DM_SHOWCASE_TABS = [
 export const DM_PROCESS_STEPS = [
   {
     step: "01",
-    title: "Discover",
+      title: "Analyse",
     description:
-      "Understand business requirements, marketing objectives and brand positioning.",
+      "Clarify objectives, audiences and brand position.",
     iconKey: "compass",
   },
   {
     step: "02",
-    title: "Research",
+      title: "Plan",
     description:
-      "Analyse target audiences, competitors, keywords and suitable marketing channels.",
+      "Select suitable channels, content and campaign priorities.",
     iconKey: "search",
   },
   {
     step: "03",
-    title: "Strategise",
+      title: "Execute",
     description:
-      "Prepare a structured marketing plan, content calendar and campaign objectives.",
+      "Deliver approved content and campaign activities.",
     iconKey: "clipboard",
   },
   {
     step: "04",
-    title: "Execute",
+      title: "Measure & Refine",
     description:
-      "Implement approved SEO activities, social media content and advertising campaigns.",
+      "Review performance and adjust activities to support agreed objectives.",
     iconKey: "megaphone",
-  },
-  {
-    step: "05",
-    title: "Measure",
-    description:
-      "Monitor campaign performance, website traffic and audience engagement.",
-    iconKey: "barChart",
-  },
-  {
-    step: "06",
-    title: "Optimise",
-    description:
-      "Review performance insights and continuously refine marketing activities.",
-    iconKey: "trending",
   },
 ];
 
@@ -211,14 +194,11 @@ export const DM_BENEFITS_CONTENT = {
     alt: "Marketing professionals reviewing engagement trends and campaign performance",
   },
   items: [
-    "Improved online brand visibility",
+    "Improved online visibility",
     "Consistent brand communication",
-    "Better understanding of customer behaviour",
-    "Targeted audience engagement",
-    "Structured advertising campaigns",
-    "Data-informed marketing decisions",
-    "Better visibility into campaign performance",
-    "Opportunities for lead generation and business growth",
+    "Relevant audience engagement",
+    "Targeted campaign planning",
+    "Performance-informed decisions",
   ],
 };
 
