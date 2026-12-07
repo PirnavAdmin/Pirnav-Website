@@ -1,0 +1,990 @@
+/* Scoped styles for the E-Commerce Solutions Full Service Overview Page */
+.ec-page {
+  --ec-navbar-h: 4rem;
+  --ec-subnav-h: 3.35rem;
+  --ec-navy-950: #071926;
+  --ec-navy-900: #0b2334;
+  --ec-teal-600: #0b7286;
+  --ec-teal-500: #0d9488;
+  --ec-teal-300: #2dd4bf;
+  --ec-heading: #0b1f2b;
+  --ec-text: #455a69;
+  --ec-border: rgba(11, 114, 134, 0.16);
+  --ec-surface-alt: #f5f9fa;
+  --ec-shadow-sm: 0 4px 16px rgba(9, 32, 48, 0.05);
+  --ec-shadow-md: 0 12px 32px rgba(9, 32, 48, 0.09);
+  --ec-container: min(77.5rem, calc(100% - 2.5rem));
+
+  width: 100%;
+  padding-top: var(--ec-navbar-h);
+  background: #ffffff;
+  color: var(--ec-text);
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.ec-container {
+  width: var(--ec-container);
+  margin-inline: auto;
+}
+
+.ec-section {
+  padding-block: clamp(2.75rem, 5vw, 4.25rem);
+  scroll-margin-top: calc(var(--ec-navbar-h) + var(--ec-subnav-h) + 0.75rem);
+}
+
+.ec-section--alt {
+  background: var(--ec-surface-alt);
+  border-top: 1px solid rgba(11, 114, 134, 0.08);
+  border-bottom: 1px solid rgba(11, 114, 134, 0.08);
+}
+
+.ec-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ec-teal-600);
+}
+
+.ec-kicker::before {
+  content: "";
+  width: 1.5rem;
+  height: 2px;
+  background: var(--ec-teal-500);
+}
+
+.ec-section-title {
+  margin: 0.65rem 0 0;
+  color: var(--ec-heading);
+  font-size: clamp(1.65rem, 2.7vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.ec-section-header {
+  max-width: 44rem;
+  margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.ec-section-header--center {
+  text-align: center;
+  margin-inline: auto;
+}
+
+.ec-section-header--center .ec-kicker::before {
+  display: none;
+}
+
+/* Scroll reveal */
+.ec-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+  transition-delay: var(--ec-delay, 0ms);
+}
+
+.ec-reveal.ec-is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* =========================================================
+   1. HERO SECTION
+   ========================================================= */
+.ec-hero {
+  background: linear-gradient(125deg, #071926 0%, #0b2639 58%, #0e384b 100%);
+  color: #f8fafc;
+  padding-block: clamp(1.5rem, 3vw, 2.25rem) clamp(2.75rem, 5vw, 4rem);
+}
+
+.ec-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: clamp(1.25rem, 2.5vw, 2rem);
+  font-size: 0.85rem;
+  color: rgba(226, 238, 245, 0.78);
+}
+
+.ec-breadcrumb__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ec-breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: rgba(226, 238, 245, 0.86);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.ec-breadcrumb a:hover {
+  color: var(--ec-teal-300);
+}
+
+.ec-breadcrumb__sep {
+  color: rgba(226, 238, 245, 0.45);
+  display: inline-flex;
+  align-items: center;
+}
+
+.ec-breadcrumb__current {
+  color: var(--ec-teal-300);
+  font-weight: 600;
+}
+
+.ec-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(2rem, 4.5vw, 3.75rem);
+  align-items: center;
+}
+
+.ec-hero__kicker {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ec-teal-300);
+  margin-bottom: 0.8rem;
+}
+
+.ec-hero__title {
+  margin: 0;
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+}
+
+.ec-hero__copy-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 1.2rem;
+  max-width: 38rem;
+}
+
+.ec-hero__copy-body p {
+  margin: 0;
+  color: rgba(226, 238, 245, 0.88);
+  font-size: clamp(0.95rem, 1.1vw, 1.02rem);
+  line-height: 1.7;
+}
+
+.ec-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 1.75rem;
+}
+
+.ec-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.82rem 1.45rem;
+  border-radius: 0.45rem;
+  font-size: 0.94rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.ec-btn:focus-visible {
+  outline: 2px solid var(--ec-teal-300);
+  outline-offset: 2px;
+}
+
+.ec-btn--primary {
+  background: var(--ec-teal-500);
+  color: #ffffff;
+}
+
+.ec-btn--primary:hover {
+  background: var(--ec-teal-600);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(13, 148, 136, 0.28);
+}
+
+.ec-btn--secondary {
+  background: transparent;
+  color: #f8fafc;
+  border-color: rgba(226, 238, 245, 0.36);
+}
+
+.ec-btn--secondary:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--ec-teal-300);
+}
+
+.ec-hero__media {
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 20px 48px rgba(3, 12, 20, 0.45);
+  aspect-ratio: 16 / 10;
+  background: #0a2130;
+}
+
+.ec-hero__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* =========================================================
+   2. STICKY SECTION NAVIGATION
+   ========================================================= */
+.ec-subnav-sentinel {
+  height: 1px;
+  width: 100%;
+  pointer-events: none;
+}
+
+.ec-subnav-spacer {
+  width: 100%;
+  background: #ffffff;
+}
+
+.ec-subnav {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.97);
+  border-bottom: 1px solid rgba(11, 114, 134, 0.14);
+  z-index: 900;
+  transition: box-shadow 0.22s ease;
+}
+
+.ec-subnav--fixed {
+  position: fixed;
+  top: var(--ec-navbar-h);
+  left: 0;
+  right: 0;
+  box-shadow: 0 6px 20px rgba(9, 32, 48, 0.08);
+}
+
+.ec-subnav__list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.4rem, 1.8vw, 1.75rem);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.ec-subnav__list::-webkit-scrollbar {
+  display: none;
+}
+
+.ec-subnav__item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.9rem 0.65rem;
+  border: none;
+  background: transparent;
+  color: var(--ec-text);
+  font-size: 0.9rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.2s ease;
+}
+
+.ec-subnav__item:hover {
+  color: var(--ec-teal-600);
+}
+
+.ec-subnav__item:focus-visible {
+  outline: 2px solid var(--ec-teal-500);
+  outline-offset: -3px;
+}
+
+.ec-subnav__item.is-active {
+  color: var(--ec-teal-600);
+  font-weight: 700;
+}
+
+.ec-subnav__item::after {
+  content: "";
+  position: absolute;
+  left: 0.4rem;
+  right: 0.4rem;
+  bottom: 0;
+  height: 2.5px;
+  background: var(--ec-teal-500);
+  transform: scaleX(0);
+  transition: transform 0.22s ease;
+}
+
+.ec-subnav__item.is-active::after {
+  transform: scaleX(1);
+}
+
+/* =========================================================
+   3. SERVICE INTRODUCTION (ALTERNATING SPLIT)
+   ========================================================= */
+.ec-intro__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+  gap: clamp(2rem, 4.5vw, 3.75rem);
+  align-items: center;
+}
+
+.ec-intro__media {
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1px solid var(--ec-border);
+  box-shadow: var(--ec-shadow-md);
+  aspect-ratio: 16 / 10;
+  background: #edf4f6;
+}
+
+.ec-intro__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ec-intro__paragraphs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  margin-top: 1.15rem;
+}
+
+.ec-intro__paragraphs p {
+  margin: 0;
+  color: var(--ec-text);
+  font-size: 0.98rem;
+  line-height: 1.75;
+}
+
+/* =========================================================
+   4. CAPABILITIES (STRUCTURED 2-COLUMN EDITORIAL ROWS)
+   ========================================================= */
+.ec-cap-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 2.5rem;
+}
+
+.ec-cap-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.15rem;
+  padding: 1.35rem 1.4rem;
+  border-radius: 0.6rem;
+  background: #ffffff;
+  border: 1px solid rgba(11, 114, 134, 0.14);
+  border-left: 3px solid var(--ec-teal-500);
+  box-shadow: var(--ec-shadow-sm);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.ec-cap-row:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ec-shadow-md);
+  border-color: var(--ec-teal-500);
+}
+
+.ec-cap-row__icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  border-radius: 0.5rem;
+  background: rgba(13, 148, 136, 0.08);
+  color: var(--ec-teal-600);
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+.ec-cap-row:hover .ec-cap-row__icon {
+  background: var(--ec-teal-600);
+  color: #ffffff;
+}
+
+.ec-cap-row__title {
+  margin: 0;
+  color: var(--ec-heading);
+  font-size: 1.06rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.ec-cap-row__desc {
+  margin: 0.45rem 0 0;
+  color: var(--ec-text);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+/* =========================================================
+   5. INTERACTIVE COMMERCE WORKFLOW (6-STAGE TIMELINE)
+   ========================================================= */
+.ec-timeline {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1.15rem;
+  padding-top: 0.5rem;
+}
+
+.ec-timeline__track {
+  position: absolute;
+  top: 2.25rem;
+  left: 6%;
+  right: 6%;
+  height: 2px;
+  background: rgba(11, 114, 134, 0.16);
+  z-index: 0;
+}
+
+.ec-timeline__progress {
+  width: 100%;
+  height: 100%;
+  background: var(--ec-teal-500);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.9s ease;
+}
+
+.ec-timeline.ec-is-visible .ec-timeline__progress {
+  transform: scaleX(1);
+}
+
+.ec-stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0.2rem 0.3rem;
+}
+
+.ec-stage__node {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid rgba(11, 114, 134, 0.28);
+  color: var(--ec-teal-600);
+  transition: border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease;
+}
+
+.ec-stage:hover .ec-stage__node {
+  border-color: var(--ec-teal-500);
+  background: var(--ec-teal-600);
+  color: #ffffff;
+}
+
+.ec-stage__num {
+  margin-top: 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ec-teal-600);
+}
+
+.ec-stage__title {
+  margin: 0.25rem 0 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--ec-heading);
+}
+
+.ec-stage__desc {
+  margin: 0.45rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--ec-text);
+}
+
+/* =========================================================
+   6. INTERACTIVE TAB-BASED E-COMMERCE SHOWCASE
+   ========================================================= */
+.ec-showcase-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.75rem;
+}
+
+.ec-showcase-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1.05rem;
+  border-radius: 0.45rem;
+  border: 1px solid rgba(11, 114, 134, 0.2);
+  background: #ffffff;
+  color: var(--ec-text);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.ec-showcase-tab:hover {
+  border-color: var(--ec-teal-500);
+  color: var(--ec-teal-600);
+}
+
+.ec-showcase-tab.is-active {
+  background: var(--ec-navy-900);
+  border-color: var(--ec-navy-900);
+  color: #ffffff;
+}
+
+.ec-showcase-tab:focus-visible {
+  outline: 2px solid var(--ec-teal-500);
+  outline-offset: 2px;
+}
+
+.ec-showcase-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: clamp(1.5rem, 3.5vw, 2.75rem);
+  align-items: center;
+  padding: clamp(1.25rem, 2.5vw, 2rem);
+  border-radius: 0.85rem;
+  background: #ffffff;
+  border: 1px solid var(--ec-border);
+  box-shadow: var(--ec-shadow-md);
+}
+
+.ec-showcase-panel__media {
+  position: relative;
+  border-radius: 0.6rem;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background: #0b2232;
+}
+
+.ec-showcase-panel__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  animation: ecFadeIn 0.3s ease;
+}
+
+.ec-showcase-panel__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  border-radius: 0.35rem;
+  background: rgba(13, 148, 136, 0.1);
+  color: var(--ec-teal-600);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ec-showcase-panel__title {
+  margin: 0.8rem 0 0;
+  color: var(--ec-heading);
+  font-size: clamp(1.3rem, 2.1vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.ec-showcase-panel__desc {
+  margin: 0.75rem 0 0;
+  color: var(--ec-text);
+  font-size: 0.96rem;
+  line-height: 1.7;
+}
+
+.ec-showcase-panel__points {
+  margin: 1.15rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.ec-showcase-panel__points li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--ec-heading);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.ec-showcase-panel__points svg {
+  color: var(--ec-teal-500);
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   7. BUSINESS BENEFITS
+   ========================================================= */
+.ec-benefits__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(2rem, 4.5vw, 3.75rem);
+  align-items: center;
+}
+
+.ec-benefits__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem 1.25rem;
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 0;
+}
+
+.ec-benefit-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.5rem;
+  background: #f7fbfc;
+  border: 1px solid rgba(11, 114, 134, 0.12);
+  color: var(--ec-heading);
+  font-size: 0.91rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.ec-benefit-item__icon {
+  flex-shrink: 0;
+  color: var(--ec-teal-500);
+  margin-top: 0.12rem;
+}
+
+.ec-benefits__media {
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1px solid var(--ec-border);
+  box-shadow: var(--ec-shadow-md);
+  aspect-ratio: 16 / 10;
+  background: #edf4f6;
+}
+
+.ec-benefits__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* =========================================================
+   8. PLATFORMS & TECHNOLOGIES
+   ========================================================= */
+.ec-tech__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.ec-tech-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1.4rem;
+  border-radius: 0.5rem;
+  background: #ffffff;
+  border: 1px solid rgba(11, 114, 134, 0.16);
+  box-shadow: var(--ec-shadow-sm);
+  color: var(--ec-heading);
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: border-color 0.22s ease, transform 0.22s ease;
+}
+
+.ec-tech-pill:hover {
+  transform: translateY(-2px);
+  border-color: var(--ec-teal-500);
+}
+
+.ec-tech-pill__icon {
+  font-size: 1.35rem;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* =========================================================
+   9. FAQS
+   ========================================================= */
+.ec-faq-wrap {
+  max-width: 52rem;
+  margin-inline: auto;
+}
+
+.ec-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ec-faq-item {
+  border-radius: 0.55rem;
+  background: #ffffff;
+  border: 1px solid rgba(11, 114, 134, 0.16);
+  overflow: hidden;
+  transition: border-color 0.22s ease;
+}
+
+.ec-faq-item.is-open {
+  border-color: var(--ec-teal-500);
+}
+
+.ec-faq-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.05rem 1.25rem;
+  border: none;
+  background: transparent;
+  color: var(--ec-heading);
+  font-size: 0.97rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ec-faq-trigger:hover {
+  background: rgba(11, 114, 134, 0.03);
+  color: var(--ec-teal-600);
+}
+
+.ec-faq-trigger:focus-visible {
+  outline: 2px solid var(--ec-teal-500);
+  outline-offset: -2px;
+}
+
+.ec-faq-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 0.35rem;
+  background: var(--ec-surface-alt);
+  color: var(--ec-teal-600);
+}
+
+.ec-faq-item.is-open .ec-faq-icon {
+  background: var(--ec-teal-600);
+  color: #ffffff;
+}
+
+.ec-faq-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s ease;
+}
+
+.ec-faq-item.is-open .ec-faq-collapse {
+  grid-template-rows: 1fr;
+}
+
+.ec-faq-collapse__inner {
+  overflow: hidden;
+}
+
+.ec-faq-answer {
+  margin: 0;
+  padding: 0 1.25rem 1.15rem;
+  color: var(--ec-text);
+  font-size: 0.93rem;
+  line-height: 1.65;
+}
+
+/* =========================================================
+   10. FINAL CTA BANNER
+   ========================================================= */
+.ec-cta-section {
+  padding-block: 1.5rem clamp(3rem, 5vw, 4.25rem);
+}
+
+.ec-cta-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  padding: clamp(2rem, 4vw, 2.75rem) clamp(1.75rem, 4vw, 3rem);
+  border-radius: 0.85rem;
+  background: linear-gradient(120deg, #071b2a 0%, #0b2d40 54%, #0b6e7f 100%);
+  color: #ffffff;
+  box-shadow: var(--ec-shadow-md);
+}
+
+.ec-cta-banner__copy {
+  max-width: 42rem;
+}
+
+.ec-cta-banner__title {
+  margin: 0;
+  font-size: clamp(1.35rem, 2.3vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.ec-cta-banner__desc {
+  margin: 0.55rem 0 0;
+  color: rgba(226, 238, 245, 0.88);
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+
+.ec-btn--light {
+  background: #ffffff;
+  color: #0b1f2b;
+  white-space: nowrap;
+}
+
+.ec-btn--light:hover {
+  background: #ecfeff;
+  transform: translateY(-1px);
+}
+
+@keyframes ecFadeIn {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* =========================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================= */
+@media (max-width: 1024px) {
+  .ec-timeline {
+    grid-template-columns: 1fr;
+    gap: 1.35rem;
+  }
+
+  .ec-timeline__track {
+    top: 1.75rem;
+    bottom: 1.75rem;
+    left: 1.75rem;
+    right: auto;
+    width: 2px;
+    height: auto;
+  }
+
+  .ec-timeline__progress {
+    transform: scaleY(0);
+    transform-origin: top;
+  }
+
+  .ec-timeline.ec-is-visible .ec-timeline__progress {
+    transform: scaleY(1);
+  }
+
+  .ec-stage {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    column-gap: 1.15rem;
+    text-align: left;
+    align-items: start;
+    padding: 0;
+  }
+
+  .ec-stage__node {
+    grid-row: 1 / span 3;
+  }
+
+  .ec-stage__num {
+    margin-top: 0.1rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .ec-hero__grid,
+  .ec-intro__grid,
+  .ec-showcase-panel,
+  .ec-benefits__grid,
+  .ec-cap-list {
+    grid-template-columns: 1fr;
+  }
+
+  .ec-cta-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 720px) {
+  .ec-subnav__list {
+    justify-content: flex-start;
+  }
+
+  .ec-benefits__list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .ec-container {
+    width: min(77.5rem, calc(100% - 1.5rem));
+  }
+
+  .ec-hero__actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .ec-hero__actions .ec-btn,
+  .ec-cta-banner .ec-btn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ec-reveal,
+  .ec-timeline__progress,
+  .ec-showcase-panel__img {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .ec-cap-row,
+  .ec-tech-pill,
+  .ec-btn,
+  .ec-faq-collapse {
+    transition: none !important;
+  }
+}

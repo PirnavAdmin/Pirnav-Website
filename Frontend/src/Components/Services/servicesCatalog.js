@@ -186,7 +186,7 @@ export const SERVICES_CATALOG = [
     gradient: "linear-gradient(135deg, #db2777 0%, #9333ea 100%)",
     cornerTint: "rgba(236, 72, 153, 0.15)",
     featuredOrder: null,
-    detailRoute: null,
+    detailRoute: "/services/ui-ux-design",
   },
   {
     id: 8,
@@ -209,7 +209,7 @@ export const SERVICES_CATALOG = [
     gradient: "linear-gradient(135deg, #0d9488 0%, #0f766e 100%)",
     cornerTint: "rgba(20, 184, 166, 0.16)",
     featuredOrder: null,
-    detailRoute: null,
+    detailRoute: "/services/ecommerce-solutions",
   },
   {
     id: 9,
@@ -232,7 +232,7 @@ export const SERVICES_CATALOG = [
     gradient: "linear-gradient(135deg, #ea580c 0%, #d97706 100%)",
     cornerTint: "rgba(249, 115, 22, 0.16)",
     featuredOrder: null,
-    detailRoute: null,
+    detailRoute: "/services/digital-marketing",
   },
   {
     id: 10,
