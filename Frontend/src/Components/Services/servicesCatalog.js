@@ -255,7 +255,7 @@ export const SERVICES_CATALOG = [
     gradient: "linear-gradient(135deg, #0d9488 0%, #0891b2 100%)",
     cornerTint: "rgba(20, 184, 166, 0.16)",
     featuredOrder: null,
-    detailRoute: null,
+    detailRoute: "/services/hr-payroll-solutions",
   },
   {
     id: 11,
@@ -278,7 +278,7 @@ export const SERVICES_CATALOG = [
     gradient: "linear-gradient(135deg, #4f46e5 0%, #0284c7 100%)",
     cornerTint: "rgba(99, 102, 241, 0.16)",
     featuredOrder: null,
-    detailRoute: null,
+    detailRoute: "/services/project-management",
   },
   {
     id: 12,
@@ -301,7 +301,7 @@ export const SERVICES_CATALOG = [
     gradient: "linear-gradient(135deg, #2563eb 0%, #4f46e5 100%)",
     cornerTint: "rgba(99, 102, 241, 0.16)",
     featuredOrder: null,
-    detailRoute: null,
+    detailRoute: "/services/training-development",
   },
 ];
 

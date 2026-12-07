@@ -51,6 +51,9 @@ import CloudSolutions from "./Components/Services/CloudSolutions.jsx";
 import UiUxDesign from "./Components/Services/UiUxDesign.jsx";
 import EcommerceSolutions from "./Components/Services/EcommerceSolutions.jsx";
 import DigitalMarketing from "./Components/Services/DigitalMarketing.jsx";
+import HrPayrollSolutions from "./Components/Services/HrPayrollSolutions.jsx";
+import ProjectManagementServices from "./Components/Services/ProjectManagementServices.jsx";
+import TrainingDevelopment from "./Components/Services/TrainingDevelopment.jsx";
 import Oracle from "./Components/Services/Oracle.jsx";
 import ProfessionalPage from "./Components/Services/ProfessionalPage.jsx";
 import Cybersecurity from "./Components/Services/Cyber.jsx";
@@ -117,6 +120,9 @@ function AppContent() {
           <Route path="/services/ui-ux-design" element={<UiUxDesign />} />
           <Route path="/services/ecommerce-solutions" element={<EcommerceSolutions />} />
           <Route path="/services/digital-marketing" element={<DigitalMarketing />} />
+          <Route path="/services/hr-payroll-solutions" element={<HrPayrollSolutions />} />
+          <Route path="/services/project-management" element={<ProjectManagementServices />} />
+          <Route path="/services/training-development" element={<TrainingDevelopment />} />
           <Route path="/services/oracle-solutions" element={<Oracle />} />
           <Route path="/services/microsoft-solutions" element={<Microsoft />} />
           <Route path="/services/cyber-security" element={<Cybersecurity />} />

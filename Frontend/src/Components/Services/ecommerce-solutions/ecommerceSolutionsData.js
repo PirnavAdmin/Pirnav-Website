@@ -24,8 +24,7 @@ export const EC_HERO_CONTENT = {
   kicker: "E-COMMERCE SOLUTIONS",
   title: "Building Digital Commerce Experiences That Drive Business Growth",
   paragraphs: [
-    "We help businesses establish and strengthen their online presence through reliable, scalable and user-friendly e-commerce solutions. From developing online storefronts to integrating inventory, payment and order management systems, our solutions simplify everyday operations and support seamless shopping experiences.",
-    "Our approach focuses on connecting customers, products and business processes through a unified digital commerce platform.",
+    "We build user-friendly online stores and connect product, inventory, payment and order workflows to support convenient shopping and day-to-day operations.",
   ],
   primaryCtaLabel: "Discuss Your E-Commerce Project",
   secondaryCtaLabel: "Explore Our Capabilities",
@@ -39,9 +38,7 @@ export const EC_INTRO_CONTENT = {
   kicker: "DIGITAL COMMERCE",
   heading: "Connecting Your Business with Customers Online",
   paragraphs: [
-    "A successful e-commerce platform requires more than an attractive online storefront. It needs reliable product management, secure transactions, efficient order processing and a shopping experience that works across devices.",
-    "At PIRNAV, we bring these elements together to help businesses manage their online operations more effectively. Our solutions are designed around business requirements, customer expectations and operational workflows.",
-    "Whether you are launching a new online store or modernising an existing commerce platform, we focus on creating practical solutions that support long-term business growth.",
+    "An effective online store connects product information, payments and order processing with a convenient shopping experience. PIRNAV shapes commerce solutions around business requirements and customer needs, whether you are launching or improving a store.",
   ],
   image: {
     src: introEcommerceImg,
@@ -54,42 +51,42 @@ export const EC_CAPABILITIES = [
     id: "online-store",
     title: "Online Store Development",
     description:
-      "We develop responsive online stores that help businesses showcase products, manage categories and provide customers with a convenient shopping experience. Our approach focuses on intuitive navigation, product discovery and simplified checkout processes.",
+      "Build responsive online stores with clear product categories, intuitive discovery and straightforward checkout.",
     iconKey: "store",
   },
   {
     id: "inventory-management",
     title: "Inventory Management",
     description:
-      "We help businesses manage product availability, stock levels, SKU catalogues and inventory updates through integrated systems. These solutions support better visibility into stock movements and reduce manual inventory management tasks.",
+      "Organise product availability and stock updates to improve inventory visibility and reduce manual tracking.",
     iconKey: "boxes",
   },
   {
     id: "order-management",
     title: "Order Management",
     description:
-      "We design order management workflows that support order placement, processing, fulfilment, shipment tracking and customer updates. Centralised order information helps businesses coordinate their daily operations more efficiently.",
+      "Coordinate order processing, fulfilment, shipment tracking and customer updates in a clear workflow.",
     iconKey: "clipboard",
   },
   {
     id: "payment-gateway",
     title: "Payment Gateway Integration",
     description:
-      "We integrate suitable payment gateways to support convenient and secure online transactions. Payment workflows can be configured according to business requirements and supported payment methods.",
+      "Integrate supported payment gateways around business requirements and preferred payment methods.",
     iconKey: "creditCard",
   },
   {
     id: "product-catalogue",
     title: "Product Catalogue Management",
     description:
-      "We create structured product management systems that allow businesses to organise product information, categories, pricing, images, variations and promotional offers.",
+      "Organise product details, categories, pricing, images and variations in a structured catalogue.",
     iconKey: "tags",
   },
   {
     id: "platform-integration",
     title: "E-Commerce Platform Integration",
     description:
-      "We connect commerce platforms with relevant business systems, including inventory, ERP, CRM, accounting and shipping applications, based on project requirements.",
+      "Connect commerce platforms with relevant inventory, ERP, CRM, accounting or shipping systems as required.",
     iconKey: "plug",
   },
 ];
@@ -97,45 +94,35 @@ export const EC_CAPABILITIES = [
 export const EC_WORKFLOW_STEPS = [
   {
     step: "01",
-    title: "Product Discovery",
-    description:
-      "Customers browse product categories and search for relevant products.",
+      title: "Discover & Select",
+      description: "Customers browse categories and review product details and availability.",
     iconKey: "search",
   },
   {
     step: "02",
-    title: "Product Selection",
-    description:
-      "Customers review product information, pricing and availability.",
-    iconKey: "package",
-  },
-  {
-    step: "03",
-    title: "Cart & Checkout",
-    description:
-      "A simplified checkout process supports convenient purchasing.",
+      title: "Cart & Checkout",
+      description: "A clear checkout supports convenient purchasing.",
     iconKey: "cart",
   },
   {
-    step: "04",
+      step: "03",
     title: "Payment Processing",
     description:
-      "Transactions are processed through integrated payment gateways.",
+      "Process transactions through supported payment integrations.",
     iconKey: "creditCard",
   },
   {
-    step: "05",
+      step: "04",
     title: "Order Fulfilment",
     description:
-      "Orders are coordinated with inventory and delivery workflows.",
+      "Coordinate orders with inventory and delivery workflows.",
     iconKey: "truck",
   },
   {
-    step: "06",
-    title: "Customer Support",
-    description:
-      "Customers receive order updates and relevant post-purchase assistance.",
-    iconKey: "headphones",
+      step: "05",
+      title: "Order Updates",
+      description: "Share order status and relevant post-purchase information.",
+      iconKey: "headphones",
   },
 ];
 
@@ -245,23 +232,19 @@ export const EC_BENEFITS_CONTENT = {
     alt: "Retail technology team reviewing e-commerce inventory and order fulfillment workflows",
   },
   items: [
-    "Improved online shopping experience",
-    "Centralised product and inventory management",
+    "Convenient online shopping experience",
+    "Organised product and inventory information",
     "Simplified order processing",
-    "Better visibility into business operations",
-    "Convenient payment and checkout workflows",
-    "Responsive shopping experiences across devices",
-    "Flexible integration with existing business systems",
-    "Scalable architecture for future business requirements",
+    "Flexible payment and checkout workflows",
+    "Responsive shopping across devices",
+    "Connections to relevant business systems",
   ],
 };
 
-// Verified against existing PIRNAV codebase (servicePageData.js & Dashboard.jsx)
 export const EC_TECHNOLOGIES = [
   { id: "react", name: "React", color: "#00b4d8", iconKey: "react" },
   { id: "nodejs", name: "Node.js", color: "#539e43", iconKey: "nodejs" },
   { id: "dotnet", name: ".NET", color: "#512bd4", iconKey: "dotnet" },
-  { id: "postgresql", name: "PostgreSQL", color: "#336791", iconKey: "postgresql" },
 ];
 
 export const EC_FAQS = [
