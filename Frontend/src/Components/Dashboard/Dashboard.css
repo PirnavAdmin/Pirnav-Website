@@ -1379,8 +1379,9 @@
 }
 
 .tech-strip-scroll{
-  overflow:hidden;
-  padding:2px 0 10px;
+  overflow-x:hidden;
+  overflow-y:visible;
+  padding:10px 0 14px;
   max-width:100%;
 }
 
@@ -1420,10 +1421,10 @@
 }
 
 .tech-strip-card:hover{
-  transform:translateY(-4px);
+  transform:translateY(-3px);
   color:#123340;
-  border-color:rgba(11, 114, 134, 0.28);
-  box-shadow:0 16px 30px rgba(16, 49, 58, 0.12);
+  border-color:#0d9488;
+  box-shadow:0 0 0 3px rgba(13, 148, 136, 0.14), 0 12px 26px rgba(13, 148, 136, 0.15);
 }
 
 .tech-strip-card-active{
