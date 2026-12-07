@@ -1,0 +1,129 @@
+/* Scoped styles for Our Clients header and 21-logo marquee strip.
+   Reuses .tech-strip-section / .tech-strip-shell / .tech-strip-scroll /
+   .tech-strip-track / .tech-strip-card from Dashboard.css so both scrollers align identically. */
+.clients-section {
+  padding-top: clamp(2rem, 3.5vw, 2.75rem);
+  padding-bottom: clamp(2rem, 3.5vw, 2.75rem);
+}
+
+.clients-header {
+  width: min(100%, var(--dashboard-content-width, 80rem));
+  margin: 0 auto clamp(1.25rem, 2.5vw, 1.75rem);
+  text-align: center;
+}
+
+.clients-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #0b7286;
+}
+
+.clients-kicker__line {
+  width: 1.5rem;
+  height: 2px;
+  border-radius: 999px;
+  background: #0d9488;
+}
+
+.clients-header h2 {
+  margin: 0.55rem 0 0;
+  color: #0b1f2b;
+  font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.clients-header p {
+  margin: 0.5rem 0 0;
+  color: #526879;
+  font-size: clamp(0.92rem, 1.1vw, 1rem);
+  line-height: 1.6;
+}
+
+.clients-section .tech-strip-scroll {
+  overflow-x: hidden;
+  overflow-y: visible;
+  padding: 10px 0 14px;
+}
+
+.clients-section .tech-strip-track {
+  animation-duration: 50s;
+}
+
+.clients-card {
+  justify-content: center;
+  padding: 10px 14px;
+  min-width: 156px;
+  height: 76px;
+  background: #ffffff;
+  transition:
+    transform 0.26s ease,
+    box-shadow 0.26s ease,
+    border-color 0.26s ease;
+}
+
+.clients-card:hover,
+.clients-card:focus-visible {
+  transform: translateY(-3px);
+  border-color: #0d9488;
+  box-shadow:
+    0 0 0 3px rgba(13, 148, 136, 0.14),
+    0 12px 26px rgba(13, 148, 136, 0.15);
+}
+
+.clients-card:focus-visible {
+  outline: none;
+}
+
+.clients-card--dark {
+  background: #081a33;
+  border-color: rgba(15, 39, 72, 0.9);
+}
+
+.clients-card--dark:hover,
+.clients-card--dark:focus-visible {
+  border-color: #0d9488;
+}
+
+.clients-logo-img {
+  width: 126px;
+  height: 54px;
+  object-fit: contain;
+  display: block;
+  border-radius: 8px;
+}
+
+@media (max-width: 760px) {
+  .clients-card {
+    min-width: 138px;
+    height: 68px;
+    padding: 8px 12px;
+  }
+
+  .clients-logo-img {
+    width: 112px;
+    height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clients-section .tech-strip-scroll {
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .clients-section .tech-strip-track {
+    animation: none;
+    transform: none;
+  }
+
+  .clients-logo-img {
+    transition: none;
+  }
+}

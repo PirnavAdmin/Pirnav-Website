@@ -20,6 +20,7 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import "./Dashboard.css";
+import ClientsSection from "./ClientsSection.jsx";
 import securityImageMain from "../../assets/security1.png";
 import securityImageSmall from "../../assets/security2.jpg";
 import whyThreatImage from "../../assets/research.jpg";
@@ -535,6 +536,8 @@ Learn More About Pirnav
     </button>
   </div>
 </section>
+
+<ClientsSection />
 
 <section id="blogs" className="blog-preview-section fade-up">
   <div className="blog-preview-shell">

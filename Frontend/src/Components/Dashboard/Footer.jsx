@@ -99,7 +99,7 @@ const Footer = () => {
             <span className="footer-label">Contact</span>
             <div className="footer-contact-links">
               <a href="mailto:contact@pirnav.com">contact@pirnav.com</a>
-              <div className="footer-sales-office">
+              {/* <div className="footer-sales-office">
                 <span className="footer-sales-badge">Sales Office</span>
                 <Link
                   to="/contact?office=sales"
@@ -111,7 +111,7 @@ const Footer = () => {
                 <a href="tel:9949160464" className="footer-sales-phone">
                   9949160464
                 </a>
-              </div>
+              </div> */}
               <p>Reach out for project discussions, support needs and business enquiries.</p>
             </div>
 
