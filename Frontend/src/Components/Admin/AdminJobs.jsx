@@ -7,19 +7,24 @@ import {
   Briefcase,
   CalendarDays,
   CheckCircle2,
+  ChevronDown,
   ChevronRight,
+  ChevronUp,
+  Clock,
   Code2,
   Eye,
   FileText,
   Home,
   Info,
   Italic,
+  Layers,
   List,
   ListOrdered,
   MapPin,
   Monitor,
   Pencil,
   Plus,
+  RotateCcw,
   Save,
   Search,
   Send,
@@ -336,6 +341,7 @@ const AdminJobs = () => {
   const navigate = useNavigate();
   const [jobs, setJobs] = useState([]);
   const [search, setSearch] = useState("");
+  const [departmentFilter, setDepartmentFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [workspaceMode, setWorkspaceMode] = useState("list");
   const [activeTab, setActiveTab] = useState("details");
@@ -345,7 +351,7 @@ const AdminJobs = () => {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [openId, setOpenId] = useState(null);
+  const [openId, setOpenId] = useState("first");
   const [serverError, setServerError] = useState("");
 
   const [form, setForm] = useState(initialJobForm);
@@ -656,18 +662,40 @@ const AdminJobs = () => {
     }
   };
 
+  const availableDepartments = useMemo(() => {
+    const set = new Set(departmentOptions);
+    jobs.forEach((job) => {
+      if (job.department?.trim()) set.add(job.department.trim());
+    });
+    return Array.from(set);
+  }, [jobs]);
+
   const statusCounts = useMemo(() => {
     const counts = { all: jobs.length, open: 0, draft: 0, closed: 0 };
     jobs.forEach((job) => {
+      const deptMatch =
+        departmentFilter === "all" ||
+        String(job.department || "").trim().toLowerCase() ===
+          departmentFilter.toLowerCase();
+      if (!deptMatch) return;
       const st = String(job.status || "open").toLowerCase();
       if (st in counts) counts[st] += 1;
     });
+    if (departmentFilter !== "all") {
+      counts.all = counts.open + counts.draft + counts.closed;
+    }
     return counts;
-  }, [jobs]);
+  }, [jobs, departmentFilter]);
 
   const filteredJobs = useMemo(() => {
     const term = search.trim().toLowerCase();
     return jobs.filter((job) => {
+      const deptMatch =
+        departmentFilter === "all" ||
+        String(job.department || "").trim().toLowerCase() ===
+          departmentFilter.toLowerCase();
+      if (!deptMatch) return false;
+
       const jobStatus = String(job.status || "open").toLowerCase();
       if (statusFilter !== "all" && jobStatus !== statusFilter) return false;
       if (!term) return true;
@@ -677,7 +705,13 @@ const AdminJobs = () => {
         .toLowerCase();
       return hay.includes(term);
     });
-  }, [jobs, search, statusFilter]);
+  }, [jobs, search, departmentFilter, statusFilter]);
+
+  const effectiveOpenId = useMemo(() => {
+    if (filteredJobs.length === 0) return null;
+    if (openId === "first") return filteredJobs[0].id;
+    return openId;
+  }, [openId, filteredJobs]);
 
   const readinessChecks = [
     { label: "Job Title", ok: !validateJobField("jobTitle", form.jobTitle, "open") },
@@ -1305,130 +1339,356 @@ const AdminJobs = () => {
   }
 
   return (
-    <div className="jobs-wrapper">
-      <div className="jobs-header">
-        <h1>Jobs</h1>
-        <div className="jobs-header-controls">
-          <div className="admin-jobs-toolbar-meta">
-            <div className="search-box">
-              <Search size={16} />
-              <input
-                placeholder="Search jobs by title, department, or skill..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
+    <div className="jobs-wrapper admin-jobs-page">
+      {/* Breadcrumb */}
+      <div className="admin-jobs-breadcrumb">
+        <button
+          type="button"
+          className="job-breadcrumb-link"
+          onClick={() => navigate("/admin")}
+        >
+          <Home size={14} aria-hidden="true" />
+          <span>Admin</span>
+        </button>
+        <ChevronRight size={14} aria-hidden="true" />
+        <span className="job-breadcrumb-current">Jobs</span>
+      </div>
 
-            <div className="jobs-status-filter-pills">
-              {[
-                { id: "all", label: `All (${statusCounts.all})` },
-                { id: "open", label: `Published (${statusCounts.open})` },
-                { id: "draft", label: `Drafts (${statusCounts.draft})` },
-                { id: "closed", label: `Closed (${statusCounts.closed})` },
-              ].map((pill) => (
-                <button
-                  key={pill.id}
-                  type="button"
-                  className={`jobs-filter-pill ${statusFilter === pill.id ? "active" : ""}`}
-                  onClick={() => setStatusFilter(pill.id)}
-                >
-                  {pill.label}
-                </button>
-              ))}
-            </div>
+      {/* Header Row */}
+      <div className="admin-jobs-title-bar">
+        <div className="admin-jobs-heading-group">
+          <span className="admin-jobs-title-icon" aria-hidden="true">
+            <Briefcase size={24} />
+          </span>
+          <div>
+            <h1>Jobs</h1>
+            <p>Manage job postings, view details and track their status.</p>
           </div>
+        </div>
 
-          <button type="button" className="add-btn job-post-btn" onClick={openCreate}>
-            <Plus size={16} /> Post New Job
-          </button>
+        <button type="button" className="admin-post-job-cta" onClick={openCreate}>
+          <Plus size={17} aria-hidden="true" />
+          <span>Post New Job</span>
+        </button>
+      </div>
+
+      {/* Filter & Search Toolbar */}
+      <div className="admin-jobs-toolbar">
+        <div className="admin-jobs-search-box">
+          <Search size={16} className="admin-jobs-search-icon" aria-hidden="true" />
+          <input
+            type="search"
+            placeholder="Search jobs by title, department, or skill..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="Search jobs by title, department, or skill"
+          />
+          {search ? (
+            <button
+              type="button"
+              className="admin-jobs-clear-btn"
+              onClick={() => setSearch("")}
+              aria-label="Clear job search"
+            >
+              <X size={14} aria-hidden="true" />
+            </button>
+          ) : null}
+        </div>
+
+        <label className="admin-jobs-dept-select">
+          <Layers size={15} className="admin-jobs-dept-icon" aria-hidden="true" />
+          <select
+            value={departmentFilter}
+            onChange={(e) => setDepartmentFilter(e.target.value)}
+            aria-label="Filter jobs by department"
+          >
+            <option value="all">All Departments</option>
+            {availableDepartments.map((dept) => (
+              <option key={dept} value={dept}>
+                {dept}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <div className="admin-jobs-status-group" role="tablist" aria-label="Filter by job status">
+          {[
+            { id: "all", label: `All (${statusCounts.all})`, dot: false },
+            { id: "open", label: `Published (${statusCounts.open})`, dot: true },
+            { id: "draft", label: `Drafts (${statusCounts.draft})`, dot: true },
+            { id: "closed", label: `Closed (${statusCounts.closed})`, dot: true },
+          ].map((pill) => {
+            const isActive = statusFilter === pill.id;
+            return (
+              <button
+                key={pill.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                className={`admin-jobs-status-pill ${isActive ? "is-active" : ""}`}
+                onClick={() => setStatusFilter(pill.id)}
+              >
+                {pill.dot && (
+                  <span className={`admin-jobs-dot is-${pill.id}`} aria-hidden="true" />
+                )}
+                <span>{pill.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {loading && <p>Loading...</p>}
+      {/* Loading State */}
+      {loading && (
+        <div className="admin-jobs-loading-card" aria-busy="true">
+          <div className="admin-jobs-skel-row" />
+          <div className="admin-jobs-skel-row short" />
+        </div>
+      )}
 
-      <div className="jobs-accordion">
-        {filteredJobs.map((job) => {
-          const statusKey = String(job.status || "open").toLowerCase();
-          return (
-            <div key={job.id} className="job-card-admin">
-              <div className="job-header-admin">
-                <div>
-                  <div className="job-admin-title-row">
-                    <h3>{job.jobTitle}</h3>
-                    <span className={`job-status-pill is-${statusKey}`}>
-                      {statusKey === "open" ? "Published" : statusKey}
+      {/* Empty State */}
+      {!loading && filteredJobs.length === 0 && (
+        <div className="admin-jobs-empty-card">
+          <span className="admin-jobs-empty-icon" aria-hidden="true">
+            <Briefcase size={26} />
+          </span>
+          <h3>No matching job openings</h3>
+          <p>
+            {jobs.length === 0
+              ? "Get started by creating your first PIRNAV career opening."
+              : "Try clearing your search, department, or status filters."}
+          </p>
+          {jobs.length > 0 ? (
+            <button
+              type="button"
+              className="admin-jobs-reset-btn"
+              onClick={() => {
+                setSearch("");
+                setDepartmentFilter("all");
+                setStatusFilter("all");
+              }}
+            >
+              <RotateCcw size={15} aria-hidden="true" />
+              <span>Reset Filters</span>
+            </button>
+          ) : (
+            <button type="button" className="admin-post-job-cta" onClick={openCreate}>
+              <Plus size={16} aria-hidden="true" />
+              <span>Post New Job</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Interactive Jobs Cards */}
+      {!loading && filteredJobs.length > 0 && (
+        <div className="admin-jobs-list">
+          {filteredJobs.map((job) => {
+            const statusKey = String(job.status || "open").toLowerCase();
+            const statusText =
+              statusKey === "open"
+                ? "Published"
+                : statusKey.charAt(0).toUpperCase() + statusKey.slice(1);
+            const isExpanded = effectiveOpenId === job.id;
+            const responsibilitiesList = splitJobResponsibilities(
+              job.keyResponsibilities || job.responsibilities
+            );
+            const jobSkills = splitJobSkills(job.mandatorySkills);
+
+            return (
+              <article
+                key={job.id}
+                className={`admin-job-card ${isExpanded ? "is-expanded" : ""}`}
+              >
+                <div className="admin-job-card-header">
+                  <div className="admin-job-card-left">
+                    <span className="admin-job-card-icon" aria-hidden="true">
+                      <Briefcase size={22} />
                     </span>
-                    {job.department ? (
-                      <span className="job-dept-chip">{job.department}</span>
-                    ) : null}
+
+                    <div className="admin-job-card-main">
+                      <div className="job-admin-title-row">
+                        <h3>{job.jobTitle}</h3>
+                        <span className={`job-status-pill is-${statusKey}`}>
+                          <span className={`admin-jobs-dot is-${statusKey}`} aria-hidden="true" />
+                          {statusText}
+                        </span>
+                        {job.department ? (
+                          <span className="job-dept-chip">
+                            <Layers size={12} aria-hidden="true" />
+                            {job.department}
+                          </span>
+                        ) : null}
+                      </div>
+
+                      <div className="admin-job-meta-row">
+                        <span>
+                          <MapPin size={14} aria-hidden="true" />
+                          {job.workLocation || "Hyderabad"}
+                        </span>
+                        <span className="admin-job-meta-sep" aria-hidden="true" />
+                        <span>
+                          <Briefcase size={14} aria-hidden="true" />
+                          {formatJobTypeLabel(job.jobType)}
+                        </span>
+                        <span className="admin-job-meta-sep" aria-hidden="true" />
+                        <span>
+                          <Clock size={14} aria-hidden="true" />
+                          Experience: {job.experience || "Not specified"}
+                        </span>
+                        {job.applicationDeadline ? (
+                          <>
+                            <span className="admin-job-meta-sep" aria-hidden="true" />
+                            <span>
+                              <CalendarDays size={14} aria-hidden="true" />
+                              Deadline: {formatDeadlineDate(job.applicationDeadline)}
+                            </span>
+                          </>
+                        ) : null}
+                      </div>
+                    </div>
                   </div>
-                  <p>
-                    {job.workLocation} | {formatJobTypeLabel(job.jobType)} | Experience:{" "}
-                    {job.experience}
-                    {job.applicationDeadline
-                      ? ` | Deadline: ${formatDeadlineDate(job.applicationDeadline)}`
-                      : ""}
-                  </p>
+
+                  <div className="admin-job-card-actions">
+                    <button
+                      type="button"
+                      className="admin-job-expand-btn"
+                      onClick={() => setOpenId(isExpanded ? null : job.id)}
+                      aria-expanded={isExpanded}
+                      aria-label={isExpanded ? "Collapse job details" : "Expand job details"}
+                      title={isExpanded ? "Collapse details" : "View details"}
+                    >
+                      {isExpanded ? <ChevronUp size={17} /> : <ChevronDown size={17} />}
+                    </button>
+
+                    <button
+                      type="button"
+                      className="admin-job-edit-btn"
+                      onClick={() => openEdit(job)}
+                    >
+                      <Pencil size={14} aria-hidden="true" />
+                      <span>Edit</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className="admin-job-delete-btn"
+                      onClick={() => {
+                        setEditingJob(job);
+                        setDeleteModal(true);
+                      }}
+                    >
+                      <Trash2 size={14} aria-hidden="true" />
+                      <span>Delete</span>
+                    </button>
+                  </div>
                 </div>
 
-                <div className="job-actions-admin">
-                  <button
-                    type="button"
-                    className="expand-btn"
-                    onClick={() => setOpenId(openId === job.id ? null : job.id)}
-                  >
-                    {openId === job.id ? "-" : "+"}
-                  </button>
+                {isExpanded && (
+                  <div className="admin-job-card-details">
+                    {/* Left Column: 3 Highlight Summary Tiles */}
+                    <div className="admin-job-summary-col">
+                      <div className="admin-job-info-tile">
+                        <span className="admin-job-tile-icon" aria-hidden="true">
+                          <Wallet size={18} />
+                        </span>
+                        <div>
+                          <small>Salary Range</small>
+                          <strong className="is-salary">
+                            {job.ctc?.trim() || "Negotiable"}
+                          </strong>
+                        </div>
+                      </div>
 
-                  <button type="button" title="Edit job" onClick={() => openEdit(job)}>
-                    <Pencil size={16} />
-                  </button>
+                      <div className="admin-job-info-tile">
+                        <span className="admin-job-tile-icon" aria-hidden="true">
+                          <BarChart3 size={18} />
+                        </span>
+                        <div>
+                          <small>Status</small>
+                          <span className={`job-status-pill is-${statusKey} is-inline-tile`}>
+                            {statusText}
+                          </span>
+                        </div>
+                      </div>
 
-                  <button
-                    type="button"
-                    title="Delete job"
-                    onClick={() => {
-                      setEditingJob(job);
-                      setDeleteModal(true);
-                    }}
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                </div>
-              </div>
+                      <div className="admin-job-info-tile">
+                        <span className="admin-job-tile-icon" aria-hidden="true">
+                          <CalendarDays size={18} />
+                        </span>
+                        <div>
+                          <small>Application Deadline</small>
+                          <strong>
+                            {job.applicationDeadline
+                              ? formatDeadlineDate(job.applicationDeadline)
+                              : "Open until filled"}
+                          </strong>
+                        </div>
+                      </div>
+                    </div>
 
-              <div className={`job-expand-section ${openId === job.id ? "active" : ""}`}>
-                <div className="expand-content">
-                  <p>
-                    <strong>Salary Range:</strong> {job.ctc || "Not specified"}
-                  </p>
-                  <p>
-                    <strong>Status:</strong> {statusKey === "open" ? "Published" : statusKey}
-                  </p>
-                  {job.applicationDeadline ? (
-                    <p>
-                      <strong>Application Deadline:</strong>{" "}
-                      {formatDeadlineDate(job.applicationDeadline)}
-                    </p>
-                  ) : null}
-                  <h4>Job Description</h4>
-                  <p>{renderSafeFormattedText(job.jobDescription)}</p>
-                  <h4>Key Responsibilities</h4>
-                  <pre>{job.keyResponsibilities || job.responsibilities}</pre>
-                  <h4>Required Skills</h4>
-                  <pre>{job.mandatorySkills}</pre>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+                    {/* Right Column: Description, Responsibilities & Skills */}
+                    <div className="admin-job-detail-col">
+                      <div className="admin-job-detail-block">
+                        <h4>
+                          <FileText size={16} aria-hidden="true" />
+                          <span>Job Description</span>
+                        </h4>
+                        <p>{renderSafeFormattedText(job.jobDescription)}</p>
+                      </div>
+
+                      <div className="admin-job-detail-block">
+                        <h4>
+                          <List size={16} aria-hidden="true" />
+                          <span>Key Responsibilities</span>
+                        </h4>
+                        {responsibilitiesList.length > 0 ? (
+                          <ul className="admin-job-resp-list">
+                            {responsibilitiesList.map((resp, idx) => (
+                              <li key={`${job.id}-resp-${idx}`}>
+                                {renderSafeFormattedText(resp)}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="admin-job-muted">No responsibilities listed.</p>
+                        )}
+                      </div>
+
+                      <div className="admin-job-detail-block">
+                        <h4>
+                          <Code2 size={16} aria-hidden="true" />
+                          <span>Required Skills</span>
+                        </h4>
+                        {jobSkills.length > 0 ? (
+                          <div className="admin-job-skills-row">
+                            {jobSkills.map((skill) => (
+                              <span key={skill} className="admin-job-skill-chip">
+                                {skill}
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="admin-job-muted">Not specified</p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
 
       {deleteModal && (
         <div className="modal-overlay">
           <div className="modal">
             <h3>Delete Job</h3>
-            <p>Are you sure you want to delete this job?</p>
+            <p>
+              Are you sure you want to delete{" "}
+              <strong>{editingJob?.jobTitle || "this job"}</strong>?
+            </p>
             <div className="modal-actions">
               <button
                 type="button"
