@@ -26,13 +26,36 @@ namespace Pirnav.API.Services
                 try
                 {
                     await ProcessPendingBatchAsync(stoppingToken);
+                    await Task.Delay(TimeSpan.FromSeconds(15), stoppingToken);
+                }
+                catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                {
+                    break;
+                }
+                catch (MySqlConnector.MySqlException ex) when (!stoppingToken.IsCancellationRequested)
+                {
+                    _logger.LogWarning("DemoEmailOutboxWorker could not reach MySQL ({Message}). Retrying in 30s.", ex.Message);
+                    try
+                    {
+                        await Task.Delay(TimeSpan.FromSeconds(30), stoppingToken);
+                    }
+                    catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                    {
+                        break;
+                    }
                 }
                 catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
                 {
                     _logger.LogError(ex, "DemoEmailOutboxWorker encountered an error while polling EmailOutbox.");
+                    try
+                    {
+                        await Task.Delay(TimeSpan.FromSeconds(15), stoppingToken);
+                    }
+                    catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                    {
+                        break;
+                    }
                 }
-
-                await Task.Delay(TimeSpan.FromSeconds(15), stoppingToken);
             }
         }
 

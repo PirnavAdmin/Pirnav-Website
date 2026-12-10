@@ -26,25 +26,56 @@ namespace Pirnav.API.Controllers
         [HttpGet]
         public IActionResult GetAll()
         {
-            var interviews = _context.Interviews
-                .Where(i => !i.IsDeleted) // ✅ Added filter
+            var rows = _context.Interviews
+                .Where(i => !i.IsDeleted)
+                .AsNoTracking()
                 .Include(i => i.Application).ThenInclude(a => a.Job)
                 .Include(i => i.Manager)
                 .Select(i => new
                 {
                     i.Id,
-                    ApplicationId = i.ApplicationId,
-                    CandidateName = i.Application.Name,
-                    Email = i.Application.Email,
-                    JobTitle = i.Application.Job.JobTitle,
-                    ScheduledAt = i.InterviewDate.Add(i.InterviewTime),
+                    i.ApplicationId,
+                    CandidateName = i.Application != null ? i.Application.Name : "",
+                    Email = i.Application != null ? i.Application.Email : "",
+                    PhoneNumber = i.Application != null ? i.Application.PhoneNumber : "",
+                    JobTitle = i.Application != null && i.Application.Job != null
+                        ? i.Application.Job.JobTitle
+                        : "",
+                    i.InterviewDate,
+                    i.InterviewTime,
                     i.Mode,
                     i.MeetingLink,
                     i.Notes,
-                    Status = i.Status.ToString(),
-                    Interviewer = i.Manager.Name
+                    i.Status,
+                    i.ManagerId,
+                    Interviewer = i.Manager != null ? i.Manager.Name : "",
+                    InterviewerEmail = i.Manager != null ? i.Manager.Email : "",
+                    i.ReminderSent,
+                    i.CreatedAt
                 })
                 .ToList();
+
+            var interviews = rows.Select(i => new
+            {
+                i.Id,
+                i.ApplicationId,
+                i.CandidateName,
+                i.Email,
+                i.PhoneNumber,
+                i.JobTitle,
+                ScheduledAt = i.InterviewDate.Date.Add(i.InterviewTime),
+                i.InterviewDate,
+                InterviewTime = i.InterviewTime.ToString(@"hh\:mm\:ss"),
+                i.Mode,
+                i.MeetingLink,
+                i.Notes,
+                Status = i.Status.ToString(),
+                i.ManagerId,
+                i.Interviewer,
+                i.InterviewerEmail,
+                i.ReminderSent,
+                i.CreatedAt
+            }).ToList();
 
             return Ok(interviews);
         }
@@ -310,8 +341,19 @@ Email: contact@pirnav.com
             interview.InterviewDate = dto.InterviewDate;
             interview.InterviewTime = dto.InterviewTime;
             interview.Mode = dto.Mode;
-            interview.MeetingLink = dto.MeetingLink;
+            interview.MeetingLink = dto.MeetingLink ?? "";
+            interview.Notes = dto.Notes ?? "";
             interview.ManagerId = dto.ManagerId;
+
+            if (!string.IsNullOrWhiteSpace(dto.Status) &&
+                Enum.TryParse<InterviewStatus>(dto.Status.Trim(), true, out var parsedStatus))
+            {
+                interview.Status = parsedStatus;
+            }
+            else
+            {
+                interview.Status = InterviewStatus.Rescheduled;
+            }
 
             await _context.SaveChangesAsync();
 
@@ -488,6 +530,152 @@ Regards,<br/>
 
 
             return Ok(new { message = "Interview Updated Successfully" });
+        }
+
+        // ================= UPDATE STATUS =================
+        [HttpPatch("{id}/status")]
+        public async Task<IActionResult> UpdateStatus(int id, [FromBody] UpdateInterviewStatusDto dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto?.Status) ||
+                !Enum.TryParse<InterviewStatus>(dto.Status.Trim(), true, out var parsedStatus))
+            {
+                return BadRequest(new { message = "Invalid interview status." });
+            }
+
+            var interview = await _context.Interviews
+                .Include(i => i.Application).ThenInclude(a => a.Job)
+                .Include(i => i.Manager)
+                .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
+
+            if (interview == null)
+                return NotFound(new { message = "Interview not found" });
+
+            interview.Status = parsedStatus;
+            await _context.SaveChangesAsync();
+
+            if (parsedStatus == InterviewStatus.Cancelled && interview.Application != null)
+            {
+                string formattedDate = interview.InterviewDate.ToString("dddd, dd MMM yyyy");
+                string formattedTime = DateTime.Today.Add(interview.InterviewTime).ToString("hh:mm tt");
+                string jobTitle = interview.Application.Job?.JobTitle ?? "the position";
+
+                try
+                {
+                    await _emailService.SendEmailAsync(
+                        interview.Application.Email,
+                        "Interview Cancelled - Pirnav",
+                        $@"<div style='background:#f4f6f8;padding:28px;font-family:Segoe UI'>
+<div style='max-width:620px;margin:auto;background:#fff;border-radius:10px;border:1px solid #e5e7eb;overflow:hidden'>
+<div style='background:#dc2626;color:#fff;padding:16px;text-align:center;font-weight:600'>Interview Cancelled</div>
+<div style='padding:24px;color:#333;line-height:1.7'>
+<p>Dear <b>{interview.Application.Name}</b>,</p>
+<p>Please note that your interview for <b>{jobTitle}</b> scheduled on <b>{formattedDate}</b> at <b>{formattedTime}</b> has been cancelled.</p>
+<p>Our recruitment team will reach out if a new slot needs to be arranged.</p>
+<p>Warm regards,<br/><b>Pirnav Recruitment Team</b></p>
+</div></div></div>"
+                    );
+                }
+                catch { }
+
+                if (interview.Manager != null && !string.IsNullOrWhiteSpace(interview.Manager.Email))
+                {
+                    try
+                    {
+                        await _emailService.SendEmailAsync(
+                            interview.Manager.Email,
+                            "Interview Cancelled - Pirnav",
+                            $@"<div style='background:#f4f6f8;padding:28px;font-family:Segoe UI'>
+<div style='max-width:620px;margin:auto;background:#fff;border-radius:10px;border:1px solid #e5e7eb;overflow:hidden'>
+<div style='background:#dc2626;color:#fff;padding:16px;text-align:center;font-weight:600'>Interview Cancelled</div>
+<div style='padding:24px;color:#333;line-height:1.7'>
+<p>Hello <b>{interview.Manager.Name}</b>,</p>
+<p>The interview with <b>{interview.Application.Name}</b> for <b>{jobTitle}</b> on <b>{formattedDate}</b> at <b>{formattedTime}</b> has been cancelled.</p>
+<p>Regards,<br/><b>Pirnav HR Team</b></p>
+</div></div></div>"
+                        );
+                    }
+                    catch { }
+                }
+            }
+
+            return Ok(new { message = $"Interview marked as {parsedStatus}", status = parsedStatus.ToString() });
+        }
+
+        // ================= SEND REMINDER =================
+        [HttpPost("{id}/send-reminder")]
+        public async Task<IActionResult> SendReminder(int id)
+        {
+            var interview = await _context.Interviews
+                .Include(i => i.Application).ThenInclude(a => a.Job)
+                .Include(i => i.Manager)
+                .FirstOrDefaultAsync(x => x.Id == id && !x.IsDeleted);
+
+            if (interview == null)
+                return NotFound(new { message = "Interview not found" });
+
+            if (interview.Status == InterviewStatus.Cancelled || interview.Status == InterviewStatus.Completed)
+                return BadRequest(new { message = "Reminders can only be sent for active interviews." });
+
+            string formattedDate = interview.InterviewDate.ToString("dddd, dd MMM yyyy");
+            string formattedTime = DateTime.Today.Add(interview.InterviewTime).ToString("hh:mm tt");
+            string meetingLink = string.IsNullOrWhiteSpace(interview.MeetingLink) ? "#" : interview.MeetingLink;
+            string jobTitle = interview.Application?.Job?.JobTitle ?? "Interview";
+
+            if (interview.Application != null && !string.IsNullOrWhiteSpace(interview.Application.Email))
+            {
+                try
+                {
+                    await _emailService.SendEmailAsync(
+                        interview.Application.Email,
+                        "Interview Reminder - Pirnav",
+                        $@"<div style='background:#f4f6f8;padding:28px;font-family:Segoe UI'>
+<div style='max-width:620px;margin:auto;background:#fff;border-radius:10px;border:1px solid #e5e7eb;overflow:hidden'>
+<div style='background:#0b7286;color:#fff;padding:16px;text-align:center;font-weight:600'>Interview Reminder</div>
+<div style='padding:24px;color:#333;line-height:1.7'>
+<p>Dear <b>{interview.Application.Name}</b>,</p>
+<p>This is a friendly reminder about your upcoming interview for <b>{jobTitle}</b>:</p>
+<div style='background:#f1f5f9;border-left:4px solid #0b7286;border-radius:8px;padding:14px;margin:16px 0'>
+<p><b>Date:</b> {formattedDate}</p>
+<p><b>Time:</b> {formattedTime}</p>
+<p><b>Mode:</b> {interview.Mode}</p>
+{(string.IsNullOrWhiteSpace(interview.MeetingLink) ? "" : $"<p><b>Meeting Link:</b> <a href='{meetingLink}'>Join Interview</a></p>")}
+</div>
+<p>Warm regards,<br/><b>Pirnav Recruitment Team</b></p>
+</div></div></div>"
+                    );
+                }
+                catch { }
+            }
+
+            if (interview.Manager != null && !string.IsNullOrWhiteSpace(interview.Manager.Email))
+            {
+                try
+                {
+                    await _emailService.SendEmailAsync(
+                        interview.Manager.Email,
+                        "Upcoming Interview Reminder - Pirnav",
+                        $@"<div style='background:#f4f6f8;padding:28px;font-family:Segoe UI'>
+<div style='max-width:620px;margin:auto;background:#fff;border-radius:10px;border:1px solid #e5e7eb;overflow:hidden'>
+<div style='background:#0b7286;color:#fff;padding:16px;text-align:center;font-weight:600'>Interview Reminder</div>
+<div style='padding:24px;color:#333;line-height:1.7'>
+<p>Hello <b>{interview.Manager.Name}</b>,</p>
+<p>Reminder for your upcoming interview with <b>{interview.Application?.Name}</b> ({jobTitle}):</p>
+<div style='background:#f1f5f9;border-left:4px solid #0b7286;border-radius:8px;padding:14px;margin:16px 0'>
+<p><b>Date:</b> {formattedDate}</p>
+<p><b>Time:</b> {formattedTime}</p>
+<p><b>Mode:</b> {interview.Mode}</p>
+</div>
+<p>Regards,<br/><b>Pirnav HR Team</b></p>
+</div></div></div>"
+                    );
+                }
+                catch { }
+            }
+
+            interview.ReminderSent = true;
+            await _context.SaveChangesAsync();
+
+            return Ok(new { message = "Reminder sent successfully", reminderSent = true });
         }
 
         // ================= DELETE (NEW) =================

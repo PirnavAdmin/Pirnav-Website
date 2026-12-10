@@ -19,5 +19,7 @@ public partial class AdminUser
 
     public string? Email { get; set; }
 
+    public bool IsActive { get; set; } = true;
+
     //public string? PhoneNumber { get; set; }
 }

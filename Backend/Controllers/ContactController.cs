@@ -384,6 +384,53 @@ Warm regards,<br/>
             });
         }
 
+        [Authorize(Roles = "Admin,SuperAdmin")]
+        [HttpPut("mark-replied/{id}")]
+        public IActionResult MarkAsReplied(int id)
+        {
+            var message = _context.ContactMessages.Find(id);
+
+            if (message == null)
+                return NotFound(new { message = "Message not found" });
+
+            message.Status = "Replied";
+            _context.SaveChanges();
+
+            return Ok(new
+            {
+                success = true,
+                message = "Marked as replied"
+            });
+        }
+
+        [Authorize(Roles = "Admin,SuperAdmin")]
+        [HttpPut("mark-all-read")]
+        public IActionResult MarkAllAsRead()
+        {
+            var unreadMessages = _context.ContactMessages
+                .Where(x => x.Status == "Unread")
+                .ToList();
+
+            foreach (var msg in unreadMessages)
+            {
+                msg.Status = "Read";
+            }
+
+            if (unreadMessages.Count > 0)
+            {
+                _context.SaveChanges();
+            }
+
+            return Ok(new
+            {
+                success = true,
+                updatedCount = unreadMessages.Count,
+                message = unreadMessages.Count > 0
+                    ? $"Marked {unreadMessages.Count} message(s) as read"
+                    : "All messages are already read"
+            });
+        }
+
         [Authorize(Roles = "Admin, SuperAdmin")]
         [HttpDelete("{id}")]
         public IActionResult Delete(int id)
