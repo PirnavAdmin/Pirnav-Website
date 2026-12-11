@@ -1783,7 +1783,7 @@
   background:rgba(255,255,255,0.9);
   border:1px solid rgba(180, 202, 236, 0.92);
   color:#0b7286;
-  font-size:11px;
+  font-size:12px;
   font-weight:700;
   letter-spacing:0.1em;
   text-transform:uppercase;
@@ -1971,7 +1971,7 @@
   background:rgba(11, 114, 134, 0.08);
   border:1px solid rgba(11, 114, 134, 0.12);
   color:#0b7286;
-  font-size:11px;
+  font-size:12px;
   font-weight:700;
   letter-spacing:0.16em;
   text-transform:uppercase;
@@ -2117,7 +2117,7 @@
 .footer-sales-badge{
   display:inline-block;
   width:fit-content;
-  font-size:10.5px;
+  font-size:12px;
   font-weight:700;
   letter-spacing:0.08em;
   text-transform:uppercase;

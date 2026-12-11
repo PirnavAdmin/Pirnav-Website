@@ -200,6 +200,25 @@ const AdminLayout = () => {
   const [profileOpenPath, setProfileOpenPath] = useState(null);
   const [profile, setProfile] = useState(getInitialProfile);
 
+  const mobileOpen = mobileOpenPath === location.pathname;
+  const profileOpen = profileOpenPath === location.pathname;
+
+  const setMobileOpen = (updater) => {
+    setMobileOpenPath((current) => {
+      const isOpen = current === location.pathname;
+      const next = typeof updater === "function" ? updater(isOpen) : updater;
+      return next ? location.pathname : null;
+    });
+  };
+
+  const setProfileOpen = (updater) => {
+    setProfileOpenPath((current) => {
+      const isOpen = current === location.pathname;
+      const next = typeof updater === "function" ? updater(isOpen) : updater;
+      return next ? location.pathname : null;
+    });
+  };
+
   const clearAdminSession = () => {
     localStorage.removeItem("adminToken");
     localStorage.removeItem("adminAuth");
@@ -221,16 +240,11 @@ const AdminLayout = () => {
   };
 
   useEffect(() => {
-    setMobileOpen(false);
-    setProfileOpen(false);
-  }, [location.pathname]);
-
-  useEffect(() => {
     if (!mobileOpen && !profileOpen) return undefined;
     const handleEscape = (e) => {
       if (e.key === "Escape") {
-        setProfileOpen(false);
-        setMobileOpen(false);
+        setProfileOpenPath(null);
+        setMobileOpenPath(null);
       }
     };
     window.addEventListener("keydown", handleEscape);

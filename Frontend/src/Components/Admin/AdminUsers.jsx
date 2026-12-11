@@ -132,23 +132,44 @@ const AdminUsers = () => {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [actionBusy, setActionBusy] = useState(false);
 
-  useEffect(() => {
-    if (!editTarget && !resetTarget && !deleteTarget) return undefined;
-    const handleEscape = (e) => {
-      if (e.key !== "Escape" || actionBusy) return;
-      if (editTarget) {
+  const editModalRef = useRef(null);
+  const resetModalRef = useRef(null);
+  const deleteModalRef = useRef(null);
+  const deleteCancelRef = useRef(null);
+
+  useModalFocus({
+    isOpen: Boolean(editTarget),
+    onClose: () => {
+      if (!actionBusy) {
         setEditTarget(null);
         setEditModalError("");
-      } else if (resetTarget) {
+      }
+    },
+    modalRef: editModalRef,
+    disableEscape: actionBusy,
+  });
+
+  useModalFocus({
+    isOpen: Boolean(resetTarget),
+    onClose: () => {
+      if (!actionBusy) {
         setResetTarget(null);
         setResetModalError("");
-      } else if (deleteTarget) {
-        setDeleteTarget(null);
       }
-    };
-    window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
-  }, [editTarget, resetTarget, deleteTarget, actionBusy]);
+    },
+    modalRef: resetModalRef,
+    disableEscape: actionBusy,
+  });
+
+  useModalFocus({
+    isOpen: Boolean(deleteTarget),
+    onClose: () => {
+      if (!actionBusy) setDeleteTarget(null);
+    },
+    modalRef: deleteModalRef,
+    initialFocusRef: deleteCancelRef,
+    disableEscape: actionBusy,
+  });
 
   const passwordStrength = getPasswordStrength(form.password);
 
@@ -789,8 +810,24 @@ const AdminUsers = () => {
 
       {/* Edit User Modal */}
       {editTarget ? (
-        <div className="admin-usr-modal-backdrop" role="presentation">
-          <div className="admin-usr-modal" role="dialog" aria-modal="true" aria-labelledby="admin-usr-edit-title">
+        <div
+          className="admin-usr-modal-backdrop"
+          role="presentation"
+          onClick={() => {
+            if (!actionBusy) {
+              setEditTarget(null);
+              setEditModalError("");
+            }
+          }}
+        >
+          <div
+            ref={editModalRef}
+            className="admin-usr-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-usr-edit-title"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="admin-usr-modal-head">
               <h3 id="admin-usr-edit-title">Edit Admin User</h3>
               <button
@@ -861,8 +898,24 @@ const AdminUsers = () => {
 
       {/* Reset Password Modal */}
       {resetTarget ? (
-        <div className="admin-usr-modal-backdrop" role="presentation">
-          <div className="admin-usr-modal" role="dialog" aria-modal="true" aria-labelledby="admin-usr-reset-title">
+        <div
+          className="admin-usr-modal-backdrop"
+          role="presentation"
+          onClick={() => {
+            if (!actionBusy) {
+              setResetTarget(null);
+              setResetModalError("");
+            }
+          }}
+        >
+          <div
+            ref={resetModalRef}
+            className="admin-usr-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-usr-reset-title"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="admin-usr-modal-head">
               <h3 id="admin-usr-reset-title">Reset Password — {resetTarget.username}</h3>
               <button

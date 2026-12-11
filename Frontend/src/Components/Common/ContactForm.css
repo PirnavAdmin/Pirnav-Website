@@ -292,7 +292,7 @@
 }
 
 .demo-selected-product-copy small {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -407,7 +407,7 @@
 
 .demo-confirmation-ref-box small {
   display: block;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: #526879;

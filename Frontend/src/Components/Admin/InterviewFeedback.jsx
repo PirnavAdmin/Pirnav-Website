@@ -526,6 +526,28 @@ const InterviewFeedback = () => {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [pendingSwitchRecord, setPendingSwitchRecord] = useState(null);
 
+  const unsavedModalRef = useRef(null);
+  const unsavedCancelRef = useRef(null);
+  const deleteModalRef = useRef(null);
+  const deleteCancelRef = useRef(null);
+
+  useModalFocus({
+    isOpen: Boolean(pendingSwitchRecord),
+    onClose: () => setPendingSwitchRecord(null),
+    modalRef: unsavedModalRef,
+    initialFocusRef: unsavedCancelRef,
+  });
+
+  useModalFocus({
+    isOpen: Boolean(deleteTarget),
+    onClose: () => {
+      if (savingMode !== "delete") setDeleteTarget(null);
+    },
+    modalRef: deleteModalRef,
+    initialFocusRef: deleteCancelRef,
+    disableEscape: savingMode === "delete",
+  });
+
   const getHeaders = useCallback(() => {
     const token = localStorage.getItem("adminToken");
     if (!token) {
@@ -1355,8 +1377,9 @@ const InterviewFeedback = () => {
       {pendingSwitchRecord ? (
         <div className="modal-overlay" onClick={() => setPendingSwitchRecord(null)}>
           <div
+            ref={unsavedModalRef}
             className="modal"
-            role="dialog"
+            role="alertdialog"
             aria-modal="true"
             aria-labelledby="fb-unsaved-title"
             onClick={(e) => e.stopPropagation()}
@@ -1369,6 +1392,7 @@ const InterviewFeedback = () => {
             </p>
             <div className="modal-actions">
               <button
+                ref={unsavedCancelRef}
                 type="button"
                 className="job-modal-cancel-btn"
                 onClick={() => setPendingSwitchRecord(null)}
@@ -1389,10 +1413,16 @@ const InterviewFeedback = () => {
 
       {/* Delete Confirmation Modal */}
       {deleteTarget ? (
-        <div className="modal-overlay" onClick={() => setDeleteTarget(null)}>
+        <div
+          className="modal-overlay"
+          onClick={() => {
+            if (savingMode !== "delete") setDeleteTarget(null);
+          }}
+        >
           <div
+            ref={deleteModalRef}
             className="modal"
-            role="dialog"
+            role="alertdialog"
             aria-modal="true"
             aria-labelledby="fb-delete-title"
             onClick={(e) => e.stopPropagation()}

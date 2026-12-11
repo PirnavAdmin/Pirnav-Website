@@ -14,6 +14,7 @@ namespace Pirnav.API.Controllers
     [Route("api/[controller]")]
     public class DemoController : ControllerBase
     {
+        private const int MaxBulkBatchSize = 100;
         private readonly AppDbContext _context;
         private readonly DemoService _demoService;
         private readonly ILogger<DemoController> _logger;
@@ -457,6 +458,195 @@ namespace Pirnav.API.Controllers
                 followUpDate = demo.FollowUpDate,
                 updatedAt = demo.UpdatedAt,
                 message = assignee != null ? $"Assigned to {assignee.Username}." : "Lead unassigned."
+            });
+        }
+
+        // ================= ADMIN: BULK UPDATE STATUS =================
+
+        [Authorize(Roles = "Admin, SuperAdmin")]
+        [HttpPut("bulk-status")]
+        public async Task<IActionResult> BulkUpdateStatus([FromBody] BulkDemoStatusDto dto)
+        {
+            if (dto.Ids == null || dto.Ids.Count == 0)
+                return BadRequest(new { success = false, message = "At least one demo lead ID is required." });
+
+            if (dto.Ids.Any(id => id <= 0))
+                return BadRequest(new { success = false, message = "All demo lead IDs must be valid positive integers." });
+
+            var distinctIds = dto.Ids.Distinct().ToList();
+            if (distinctIds.Count > MaxBulkBatchSize)
+                return BadRequest(new { success = false, message = $"Bulk update is limited to {MaxBulkBatchSize} leads per request." });
+
+            if (!DemoProductCatalog.IsValidStatus(dto.Status, out var canonicalStatus))
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = $"Invalid status. Allowed values: {string.Join(", ", DemoProductCatalog.ValidStatuses)}"
+                });
+            }
+
+            await using var tx = await _context.Database.BeginTransactionAsync();
+
+            var leads = await _context.DemoRequests
+                .Where(d => distinctIds.Contains(d.Id))
+                .ToListAsync();
+
+            if (leads.Count != distinctIds.Count)
+            {
+                var foundIds = leads.Select(l => l.Id).ToHashSet();
+                var missingIds = distinctIds.Where(id => !foundIds.Contains(id)).ToList();
+                return NotFound(new
+                {
+                    success = false,
+                    missingIds,
+                    message = "One or more selected demo leads were not found or may have been removed."
+                });
+            }
+
+            var (actorId, actorName) = GetActorInfo();
+            var now = DateTime.UtcNow;
+            var customNote = string.IsNullOrWhiteSpace(dto.Notes) ? null : InputSanitizer.Clean(dto.Notes.Trim());
+
+            foreach (var lead in leads)
+            {
+                var previousStatus = lead.Status;
+                lead.Status = canonicalStatus;
+                lead.UpdatedAt = now;
+                if (dto.FollowUpDate.HasValue)
+                    lead.FollowUpDate = dto.FollowUpDate;
+
+                _context.DemoActivities.Add(new DemoActivity
+                {
+                    DemoRequestId = lead.Id,
+                    ActivityType = "StatusChanged",
+                    PreviousStatus = previousStatus,
+                    NewStatus = canonicalStatus,
+                    Notes = customNote ?? $"Bulk status updated from {previousStatus} to {canonicalStatus}.",
+                    EmployeeId = actorId,
+                    EmployeeName = actorName,
+                    FollowUpDate = dto.FollowUpDate,
+                    CreatedAt = now
+                });
+            }
+
+            await _context.SaveChangesAsync();
+            await tx.CommitAsync();
+
+            _logger.LogInformation(
+                "Audit: Bulk status updated to {NewStatus} for {Count} demo leads by UserId {ActorUserId}.",
+                canonicalStatus,
+                leads.Count,
+                actorId);
+
+            return Ok(new
+            {
+                success = true,
+                updatedCount = leads.Count,
+                updatedIds = distinctIds,
+                status = canonicalStatus,
+                message = $"Updated status to {canonicalStatus} for {leads.Count} lead(s)."
+            });
+        }
+
+        // ================= ADMIN: BULK ASSIGN EMPLOYEE =================
+
+        [Authorize(Roles = "Admin, SuperAdmin")]
+        [HttpPut("bulk-assign")]
+        public async Task<IActionResult> BulkAssignEmployee([FromBody] BulkDemoAssignDto dto)
+        {
+            if (dto.Ids == null || dto.Ids.Count == 0)
+                return BadRequest(new { success = false, message = "At least one demo lead ID is required." });
+
+            if (dto.Ids.Any(id => id <= 0))
+                return BadRequest(new { success = false, message = "All demo lead IDs must be valid positive integers." });
+
+            var distinctIds = dto.Ids.Distinct().ToList();
+            if (distinctIds.Count > MaxBulkBatchSize)
+                return BadRequest(new { success = false, message = $"Bulk assignment is limited to {MaxBulkBatchSize} leads per request." });
+
+            AdminUser? assignee = null;
+            if (dto.AssignedToUserId.HasValue)
+            {
+                assignee = await _context.AdminUsers.FindAsync(dto.AssignedToUserId.Value);
+                if (assignee == null)
+                    return BadRequest(new { success = false, message = "Selected employee/admin not found." });
+                if (!assignee.IsActive)
+                    return BadRequest(new { success = false, message = "Selected employee/admin account is inactive." });
+            }
+
+            await using var tx = await _context.Database.BeginTransactionAsync();
+
+            var leads = await _context.DemoRequests
+                .Where(d => distinctIds.Contains(d.Id))
+                .ToListAsync();
+
+            if (leads.Count != distinctIds.Count)
+            {
+                var foundIds = leads.Select(l => l.Id).ToHashSet();
+                var missingIds = distinctIds.Where(id => !foundIds.Contains(id)).ToList();
+                return NotFound(new
+                {
+                    success = false,
+                    missingIds,
+                    message = "One or more selected demo leads were not found or may have been removed."
+                });
+            }
+
+            var (actorId, actorName) = GetActorInfo();
+            var now = DateTime.UtcNow;
+            var defaultNote = assignee != null
+                ? $"Bulk assigned demo lead to {assignee.Username}."
+                : "Bulk unassigned demo lead.";
+            var note = string.IsNullOrWhiteSpace(dto.Notes) ? defaultNote : InputSanitizer.Clean(dto.Notes.Trim());
+
+            foreach (var lead in leads)
+            {
+                lead.AssignedToUserId = assignee?.Id;
+                lead.UpdatedAt = now;
+                if (dto.FollowUpDate.HasValue)
+                    lead.FollowUpDate = dto.FollowUpDate;
+
+                _context.DemoActivities.Add(new DemoActivity
+                {
+                    DemoRequestId = lead.Id,
+                    ActivityType = "Assigned",
+                    PreviousStatus = lead.Status,
+                    NewStatus = lead.Status,
+                    Notes = note,
+                    EmployeeId = assignee?.Id ?? actorId,
+                    EmployeeName = assignee?.Username ?? actorName,
+                    FollowUpDate = dto.FollowUpDate,
+                    CreatedAt = now
+                });
+
+                if (assignee != null && !string.IsNullOrWhiteSpace(assignee.Email))
+                {
+                    var product = DemoProductCatalog.Resolve(lead.ProductId)
+                        ?? new DemoProductInfo(lead.ProductId, lead.ProductName, lead.ProductName, "Product");
+                    _context.EmailOutboxes.Add(_demoService.BuildAssignmentNotification(lead, product, assignee, actorName));
+                }
+            }
+
+            await _context.SaveChangesAsync();
+            await tx.CommitAsync();
+
+            _logger.LogInformation(
+                "Audit: Bulk assigned {Count} demo leads to UserId {AssigneeId} by UserId {ActorUserId}.",
+                leads.Count,
+                assignee?.Id,
+                actorId);
+
+            return Ok(new
+            {
+                success = true,
+                updatedCount = leads.Count,
+                updatedIds = distinctIds,
+                assignedToUserId = assignee?.Id,
+                assignedToUsername = assignee?.Username,
+                message = assignee != null
+                    ? $"Assigned {leads.Count} lead(s) to {assignee.Username}."
+                    : $"Unassigned {leads.Count} lead(s)."
             });
         }
 

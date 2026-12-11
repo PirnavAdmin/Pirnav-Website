@@ -1,3 +1,13 @@
+/* PIRNAV Responsive Breakpoint Reference (Standardized in Stage 2C):
+   - Small Mobile:  <= 480px  (covers 320px, 375px, 390px, 480px)
+   - Tablet/Mobile: <= 768px  (covers 481px - 768px; 720px/760px in legacy modules)
+   - Small Desktop: <= 1024px (covers 769px - 1024px)
+   - Desktop:       <= 1280px (covers 1025px - 1280px)
+   - JS-Synced Component Exceptions:
+     * AdminLayout sidebar drawer: <= 900px (synced with AdminLayout.jsx)
+     * Products mobile drawer:     <= 1079px (synced with Products.jsx < 1080)
+     * Navbar link wrap threshold: <= 1100px
+*/
 :root {
   --app-font-family: "Segoe UI", Arial, sans-serif;
   --space-2xs: 0.25rem;
@@ -8,6 +18,12 @@
   --space-xl: 2rem;
   --space-2xl: 3rem;
   --space-3xl: 4rem;
+  /* PIRNAV Typography Scale (Documented in Stage 2D):
+     - Hero headings: 40-64px desktop | Page: 32-48px | Section: 24-32px
+     - Subsection: 20-24px | Card: 16-20px | Body/Forms: 14-16px
+     - Buttons/Tables: 13-16px | Readable Metadata/Badges: >= 12px (0.75rem)
+     - Retained Exceptions: .pdm-* mini-UI mockups (Products.css), chart axes/tooltips
+  */
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-md: 1rem;

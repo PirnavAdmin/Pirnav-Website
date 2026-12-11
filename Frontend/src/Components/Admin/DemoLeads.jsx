@@ -5,6 +5,7 @@ import {
   CalendarClock,
   CheckCircle2,
   Clock3,
+  Download,
   ExternalLink,
   Filter,
   Mail,
@@ -132,9 +133,20 @@ const DemoLeads = () => {
   const [filterOpen, setFilterOpen] = useState(false);
   const [openRowMenuId, setOpenRowMenuId] = useState(null);
   const [detailMenuOpen, setDetailMenuOpen] = useState(false);
-  const [modalMode, setModalMode] = useState(null); // "status" | "assign" | "add" | "full"
+  const [modalMode, setModalMode] = useState(null); // "status" | "assign" | "add" | "full" | "bulk-status" | "bulk-assign"
   const [addForm, setAddForm] = useState(initialAddForm);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [bulkStatusForm, setBulkStatusForm] = useState({
+    status: "Contacted",
+    followUpDate: "",
+    notes: "",
+  });
+  const [bulkAssignForm, setBulkAssignForm] = useState({
+    assignedToUserId: "",
+    notes: "",
+  });
   const dlModalRef = useRef(null);
+  const selectAllRef = useRef(null);
 
   useModalFocus({
     isOpen: Boolean(modalMode),
@@ -492,7 +504,193 @@ const DemoLeads = () => {
     setFromDate("");
     setToDate("");
     setPage(1);
+    setSelectedIds([]);
     setFilterOpen(false);
+  };
+
+  const visibleSelectedIds = useMemo(() => {
+    if (selectedIds.length === 0 || leads.length === 0) return [];
+    const currentPageIds = new Set(leads.map((l) => l.id));
+    return selectedIds.filter((id) => currentPageIds.has(id));
+  }, [leads, selectedIds]);
+
+  const allCurrentPageSelected =
+    leads.length > 0 && visibleSelectedIds.length === leads.length;
+  const someCurrentPageSelected =
+    visibleSelectedIds.length > 0 && visibleSelectedIds.length < leads.length;
+
+  useEffect(() => {
+    if (selectAllRef.current) {
+      selectAllRef.current.indeterminate = someCurrentPageSelected;
+    }
+  }, [someCurrentPageSelected]);
+
+  const toggleLeadSelection = (id) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const toggleSelectAllCurrentPage = () => {
+    if (allCurrentPageSelected) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(leads.map((l) => l.id));
+    }
+  };
+
+  const clearSelection = () => setSelectedIds([]);
+
+  const handleBulkStatusSave = async (event) => {
+    event.preventDefault();
+    if (visibleSelectedIds.length === 0 || actionBusy) return;
+    const headers = getHeaders();
+    if (!headers) return;
+
+    try {
+      setActionBusy(true);
+      const res = await fetch(`${DEMO_API}/bulk-status`, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({
+          ids: visibleSelectedIds,
+          status: bulkStatusForm.status,
+          followUpDate: bulkStatusForm.followUpDate || null,
+          notes: bulkStatusForm.notes.trim() || null,
+        }),
+      });
+      if (res.status === 401) {
+        navigate("/admin-login");
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.message || "Unable to update selected leads.");
+
+      setNotice({
+        type: "success",
+        text: data?.message || `Updated status for ${visibleSelectedIds.length} lead(s).`,
+      });
+      setModalMode(null);
+      setSelectedIds([]);
+      setBulkStatusForm({ status: "Contacted", followUpDate: "", notes: "" });
+      await fetchLeads();
+      if (selectedLead?.id && visibleSelectedIds.includes(selectedLead.id)) {
+        await openLeadDetail(selectedLead.id);
+      }
+    } catch (err) {
+      setNotice({ type: "error", text: err.message });
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const handleBulkAssignSave = async (event) => {
+    event.preventDefault();
+    if (visibleSelectedIds.length === 0 || actionBusy) return;
+    const headers = getHeaders();
+    if (!headers) return;
+
+    try {
+      setActionBusy(true);
+      const res = await fetch(`${DEMO_API}/bulk-assign`, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({
+          ids: visibleSelectedIds,
+          assignedToUserId: bulkAssignForm.assignedToUserId
+            ? Number(bulkAssignForm.assignedToUserId)
+            : null,
+          notes: bulkAssignForm.notes.trim() || null,
+        }),
+      });
+      if (res.status === 401) {
+        navigate("/admin-login");
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.message || "Unable to assign selected leads.");
+
+      setNotice({
+        type: "success",
+        text: data?.message || `Updated owner for ${visibleSelectedIds.length} lead(s).`,
+      });
+      setModalMode(null);
+      setSelectedIds([]);
+      setBulkAssignForm({ assignedToUserId: "", notes: "" });
+      await fetchLeads();
+      if (selectedLead?.id && visibleSelectedIds.includes(selectedLead.id)) {
+        await openLeadDetail(selectedLead.id);
+      }
+    } catch (err) {
+      setNotice({ type: "error", text: err.message });
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const handleExportSelected = () => {
+    const selectedRows = leads.filter((l) => visibleSelectedIds.includes(l.id));
+    if (selectedRows.length === 0) {
+      setNotice({ type: "error", text: "Select at least one lead to export." });
+      return;
+    }
+
+    const escapeCsvCell = (value) => {
+      const raw = value === null || value === undefined ? "" : String(value);
+      const safe = /^[=+\-@\t\r]/.test(raw.trimStart()) ? `'${raw}` : raw;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+
+    const headers = [
+      "Reference",
+      "Product",
+      "Customer Name",
+      "Email",
+      "Phone",
+      "Company",
+      "Preferred Demo Date",
+      "Status",
+      "Assigned To",
+      "Follow-Up Date",
+      "Submitted At",
+    ];
+    const csvLines = [
+      headers.map(escapeCsvCell).join(","),
+      ...selectedRows.map((lead) =>
+        [
+          lead.referenceNumber,
+          lead.productName,
+          lead.name,
+          lead.email,
+          lead.phone,
+          lead.company,
+          lead.preferredDemoDate || "",
+          lead.status,
+          lead.assignedToUsername || "Unassigned",
+          lead.followUpDate || "",
+          lead.createdAt || "",
+        ]
+          .map(escapeCsvCell)
+          .join(",")
+      ),
+    ];
+
+    const blob = new Blob([`\uFEFF${csvLines.join("\r\n")}`], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `pirnav-demo-leads-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    setNotice({
+      type: "success",
+      text: `Exported ${selectedRows.length} selected demo lead(s) to CSV.`,
+    });
   };
 
   const kpiCards = [
@@ -706,6 +904,51 @@ const DemoLeads = () => {
         </div>
       ) : null}
 
+      {visibleSelectedIds.length > 0 ? (
+        <div className="admin-dl-bulk-bar" role="region" aria-label="Bulk actions for selected leads">
+          <span className="admin-dl-bulk-count">
+            <strong>{visibleSelectedIds.length}</strong> lead{visibleSelectedIds.length === 1 ? "" : "s"} selected on this page
+          </span>
+          <div className="admin-dl-bulk-actions">
+            <button
+              type="button"
+              className="admin-dl-btn-outline"
+              disabled={actionBusy}
+              onClick={() => setModalMode("bulk-status")}
+            >
+              <Tag size={14} aria-hidden="true" />
+              <span>Update Status</span>
+            </button>
+            <button
+              type="button"
+              className="admin-dl-btn-outline"
+              disabled={actionBusy}
+              onClick={() => setModalMode("bulk-assign")}
+            >
+              <UserCheck size={14} aria-hidden="true" />
+              <span>Assign Leads</span>
+            </button>
+            <button
+              type="button"
+              className="admin-dl-btn-outline"
+              disabled={actionBusy}
+              onClick={handleExportSelected}
+            >
+              <Download size={14} aria-hidden="true" />
+              <span>Export Selected</span>
+            </button>
+            <button
+              type="button"
+              className="admin-dl-bulk-clear"
+              disabled={actionBusy}
+              onClick={clearSelection}
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       {/* Split Workspace: Table + Sticky Lead Details */}
       <div className="admin-dl-workspace">
         <div className="admin-dl-table-card">
@@ -722,6 +965,16 @@ const DemoLeads = () => {
               <table className="admin-dl-table">
                 <thead>
                   <tr>
+                    <th className="admin-dl-col-check">
+                      <input
+                        ref={selectAllRef}
+                        type="checkbox"
+                        className="admin-dl-checkbox"
+                        checked={allCurrentPageSelected}
+                        onChange={toggleSelectAllCurrentPage}
+                        aria-label="Select all demo leads on current page"
+                      />
+                    </th>
                     <th>Reference</th>
                     <th>Customer</th>
                     <th>Product</th>
@@ -734,10 +987,11 @@ const DemoLeads = () => {
                 <tbody>
                   {leads.map((lead) => {
                     const isSelected = lead.id === activeLeadId;
+                    const isChecked = visibleSelectedIds.includes(lead.id);
                     return (
                       <tr
                         key={lead.id}
-                        className={isSelected ? "is-selected" : ""}
+                        className={`${isSelected ? "is-selected" : ""}${isChecked ? " is-bulk-selected" : ""}`.trim()}
                         tabIndex={0}
                         onClick={() => openLeadDetail(lead.id)}
                         onKeyDown={(e) => {
@@ -747,6 +1001,20 @@ const DemoLeads = () => {
                           }
                         }}
                       >
+                        <td
+                          className="admin-dl-col-check"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <input
+                            type="checkbox"
+                            className="admin-dl-checkbox"
+                            checked={isChecked}
+                            onChange={() => toggleLeadSelection(lead.id)}
+                            onClick={(e) => e.stopPropagation()}
+                            onKeyDown={(e) => e.stopPropagation()}
+                            aria-label={`Select lead ${lead.referenceNumber}`}
+                          />
+                        </td>
                         <td>
                           <span className="admin-dl-ref">{lead.referenceNumber}</span>
                         </td>
@@ -1044,6 +1312,10 @@ const DemoLeads = () => {
                   ? "Assign Lead Owner"
                   : modalMode === "status"
                   ? "Update Lead Status"
+                  : modalMode === "bulk-status"
+                  ? `Bulk Update Status (${visibleSelectedIds.length} Lead${visibleSelectedIds.length === 1 ? "" : "s"})`
+                  : modalMode === "bulk-assign"
+                  ? `Bulk Assign Leads (${visibleSelectedIds.length} Lead${visibleSelectedIds.length === 1 ? "" : "s"})`
                   : `${selectedLead?.referenceNumber || "Lead"} — Activity & Outbox`}
               </h3>
               <button
@@ -1056,7 +1328,124 @@ const DemoLeads = () => {
               </button>
             </div>
 
-            {modalMode === "status" ? (
+            {modalMode === "bulk-status" ? (
+              <form className="admin-dl-modal-body" onSubmit={handleBulkStatusSave}>
+                <p className="admin-dl-modal-note">
+                  Update the pipeline status for <strong>{visibleSelectedIds.length}</strong>{" "}
+                  selected demo lead{visibleSelectedIds.length === 1 ? "" : "s"} on the current page.
+                </p>
+                <label className="admin-dl-field">
+                  <span>New Status *</span>
+                  <select
+                    value={bulkStatusForm.status}
+                    onChange={(e) =>
+                      setBulkStatusForm((p) => ({ ...p, status: e.target.value }))
+                    }
+                  >
+                    {STATUS_OPTIONS.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="admin-dl-field">
+                  <span>Follow-Up Date (optional)</span>
+                  <input
+                    type="date"
+                    value={bulkStatusForm.followUpDate}
+                    onChange={(e) =>
+                      setBulkStatusForm((p) => ({ ...p, followUpDate: e.target.value }))
+                    }
+                  />
+                </label>
+                <label className="admin-dl-field">
+                  <span>Activity Note (optional)</span>
+                  <textarea
+                    rows={3}
+                    placeholder="Reason for bulk status update..."
+                    value={bulkStatusForm.notes}
+                    onChange={(e) =>
+                      setBulkStatusForm((p) => ({ ...p, notes: e.target.value }))
+                    }
+                  />
+                </label>
+                <div className="admin-dl-modal-footer">
+                  <button
+                    type="button"
+                    className="admin-dl-btn-outline"
+                    style={{ flex: "none", padding: "0 16px" }}
+                    disabled={actionBusy}
+                    onClick={() => setModalMode(null)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="admin-dl-btn-primary"
+                    style={{ flex: "none", padding: "0 18px" }}
+                    disabled={actionBusy}
+                  >
+                    {actionBusy ? "Updating..." : "Confirm Status Update"}
+                  </button>
+                </div>
+              </form>
+            ) : modalMode === "bulk-assign" ? (
+              <form className="admin-dl-modal-body" onSubmit={handleBulkAssignSave}>
+                <p className="admin-dl-modal-note">
+                  Assign an owner for <strong>{visibleSelectedIds.length}</strong> selected demo
+                  lead{visibleSelectedIds.length === 1 ? "" : "s"} on the current page.
+                </p>
+                <label className="admin-dl-field">
+                  <span>Assign Owner</span>
+                  <select
+                    value={bulkAssignForm.assignedToUserId}
+                    onChange={(e) =>
+                      setBulkAssignForm((p) => ({ ...p, assignedToUserId: e.target.value }))
+                    }
+                  >
+                    <option value="">Unassigned</option>
+                    {admins
+                      .filter((a) => a.isActive !== false)
+                      .map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.username} ({a.email})
+                        </option>
+                      ))}
+                  </select>
+                </label>
+                <label className="admin-dl-field">
+                  <span>Assignment Note (optional)</span>
+                  <input
+                    type="text"
+                    placeholder="Optional handoff notes..."
+                    value={bulkAssignForm.notes}
+                    onChange={(e) =>
+                      setBulkAssignForm((p) => ({ ...p, notes: e.target.value }))
+                    }
+                  />
+                </label>
+                <div className="admin-dl-modal-footer">
+                  <button
+                    type="button"
+                    className="admin-dl-btn-outline"
+                    style={{ flex: "none", padding: "0 16px" }}
+                    disabled={actionBusy}
+                    onClick={() => setModalMode(null)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="admin-dl-btn-primary"
+                    style={{ flex: "none", padding: "0 18px" }}
+                    disabled={actionBusy}
+                  >
+                    {actionBusy ? "Assigning..." : "Confirm Assignment"}
+                  </button>
+                </div>
+              </form>
+            ) : modalMode === "status" ? (
               <form className="admin-dl-modal-body" onSubmit={handleStatusSave}>
                 <label className="admin-dl-field">
                   <span>Status</span>

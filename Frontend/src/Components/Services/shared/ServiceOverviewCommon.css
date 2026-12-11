@@ -22,6 +22,7 @@
   --srv-shadow-sm: 0 4px 16px rgba(9, 32, 48, 0.05);
   --srv-shadow-md: 0 12px 32px rgba(9, 32, 48, 0.09);
   --srv-container: min(77.5rem, calc(100% - 2.5rem));
+  --srv-font-kicker: var(--text-xs, 0.75rem);
 
   width: 100%;
   padding-top: var(--srv-navbar-h);
@@ -70,7 +71,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  font-size: 0.75rem;
+  font-size: var(--srv-font-kicker);
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -631,4 +632,16 @@
   color: rgba(226, 232, 240, 0.9);
   font-size: 0.96rem;
   line-height: 1.68;
+}
+
+@media (max-width: 768px) {
+  .ux-cta-banner,
+  .ec-cta-banner,
+  .dm-cta-banner,
+  .hr-cta-banner,
+  .pm-cta-banner,
+  .td-cta-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }

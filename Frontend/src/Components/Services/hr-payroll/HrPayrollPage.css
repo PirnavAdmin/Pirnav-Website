@@ -468,7 +468,7 @@
   border-radius: 0.25rem;
   background: rgba(45, 212, 191, 0.16);
   color: #5eead4;
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -495,7 +495,7 @@
 
 .hr-demo-metric__label {
   display: block;
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: #647b8c;
 }
 
@@ -540,7 +540,7 @@
   border-radius: 999px;
   background: rgba(13, 148, 136, 0.1);
   color: var(--hr-teal-600);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -551,7 +551,7 @@
   border-radius: 0.35rem;
   background: rgba(13, 148, 136, 0.1);
   color: var(--hr-teal-600);
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;

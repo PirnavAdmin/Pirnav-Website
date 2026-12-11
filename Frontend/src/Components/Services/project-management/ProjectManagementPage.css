@@ -209,7 +209,7 @@
   background: rgba(7, 25, 38, 0.88);
   border: 1px solid rgba(45, 212, 191, 0.42);
   color: #5eead4;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -447,7 +447,7 @@
 }
 
 .pm-cap-row__num {
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -574,7 +574,7 @@
   border-radius: 4px;
   background: rgba(45, 212, 191, 0.18);
   color: #5eead4;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .pm-demo-window__body {
@@ -629,7 +629,7 @@
 
 .pm-gantt-row__meta {
   margin-top: 0.38rem;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   color: var(--pm-text);
 }
 
@@ -677,7 +677,7 @@
 
 .pm-kanban-card__meta {
   margin-top: 0.22rem;
-  font-size: 0.73rem;
+  font-size: 0.75rem;
   color: var(--pm-text);
 }
 
@@ -711,7 +711,7 @@
 .pm-demo-row__status {
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   background: rgba(13, 148, 136, 0.12);
   color: #0f766e;
@@ -738,7 +738,7 @@
 }
 
 .pm-demo-metric__label {
-  font-size: 0.71rem;
+  font-size: 0.75rem;
   color: var(--pm-text);
 }
 
@@ -751,7 +751,7 @@
 
 .pm-showcase-panel__badge {
   display: inline-block;
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -864,7 +864,7 @@
 }
 
 .pm-stage__num {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -946,7 +946,7 @@
 }
 
 .pm-method-diagram__label {
-  font-size: 0.74rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1015,7 +1015,7 @@
 .pm-eco-center span {
   display: block;
   margin-top: 0.45rem;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #99f6e4;
@@ -1319,7 +1319,7 @@
 }
 
 /* Responsive Breakpoints */
-@media (max-width: 1080px) {
+@media (max-width: 1024px) {
   .pm-timeline {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -1333,7 +1333,7 @@
   }
 }
 
-@media (max-width: 960px) {
+@media (max-width: 900px) {
   .pm-hero__grid,
   .pm-intro__grid,
   .pm-showcase-panel,

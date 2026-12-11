@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Pirnav.API.DTOs;
 using Pirnav.API.Helpers;
 using Pirnav.API.Models;
 using Pirnav.API.Services;
@@ -20,6 +21,7 @@ namespace Pirnav.API.Controllers
         private readonly IConfiguration _config;
         private readonly ILogger<ContactController> _logger;
         private readonly OutboundEmailGuard _emailGuard;
+        private const int MaxBulkBatchSize = 100;
 
         public ContactController(
             AppDbContext context,
@@ -428,6 +430,139 @@ Warm regards,<br/>
                 message = unreadMessages.Count > 0
                     ? $"Marked {unreadMessages.Count} message(s) as read"
                     : "All messages are already read"
+            });
+        }
+
+        [Authorize(Roles = "Admin, SuperAdmin")]
+        [HttpPut("bulk-status")]
+        public async Task<IActionResult> BulkUpdateStatus([FromBody] ContactBulkStatusDto? dto)
+        {
+            if (dto == null || dto.Ids == null || dto.Ids.Count == 0)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "At least one contact message ID is required."
+                });
+            }
+
+            if (dto.Ids.Any(id => id <= 0))
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "All contact message IDs must be valid positive integers."
+                });
+            }
+
+            var distinctIds = dto.Ids.Distinct().ToList();
+            if (distinctIds.Count > MaxBulkBatchSize)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = $"Bulk update is limited to {MaxBulkBatchSize} messages per request."
+                });
+            }
+
+            var normalizedInput = (dto.Status ?? string.Empty).Trim();
+            string? canonicalStatus = null;
+            if (string.Equals(normalizedInput, "Read", StringComparison.OrdinalIgnoreCase))
+            {
+                canonicalStatus = "Read";
+            }
+            else if (string.Equals(normalizedInput, "Replied", StringComparison.OrdinalIgnoreCase))
+            {
+                canonicalStatus = "Replied";
+            }
+
+            if (canonicalStatus == null)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Invalid status. Allowed bulk target statuses: Read, Replied."
+                });
+            }
+
+            await using var tx = await _context.Database.BeginTransactionAsync();
+
+            var messages = await _context.ContactMessages
+                .Where(m => distinctIds.Contains(m.Id))
+                .ToListAsync();
+
+            if (messages.Count != distinctIds.Count)
+            {
+                var foundIds = messages.Select(m => m.Id).ToHashSet();
+                var missingIds = distinctIds.Where(id => !foundIds.Contains(id)).ToList();
+                return NotFound(new
+                {
+                    success = false,
+                    missingIds,
+                    message = "One or more selected messages were not found or may have been removed."
+                });
+            }
+
+            if (canonicalStatus == "Read")
+            {
+                var repliedIds = messages
+                    .Where(m => string.Equals(m.Status, "Replied", StringComparison.OrdinalIgnoreCase))
+                    .Select(m => m.Id)
+                    .ToList();
+
+                if (repliedIds.Count > 0)
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        invalidIds = repliedIds,
+                        message = "Replied messages cannot be changed back to Read."
+                    });
+                }
+            }
+
+            var updatedCount = 0;
+            foreach (var msg in messages)
+            {
+                if (canonicalStatus == "Read")
+                {
+                    if (string.Equals(msg.Status, "Unread", StringComparison.OrdinalIgnoreCase))
+                    {
+                        msg.Status = "Read";
+                        updatedCount++;
+                    }
+                }
+                else if (!string.Equals(msg.Status, "Replied", StringComparison.OrdinalIgnoreCase))
+                {
+                    msg.Status = "Replied";
+                    updatedCount++;
+                }
+            }
+
+            if (updatedCount > 0)
+            {
+                await _context.SaveChangesAsync();
+            }
+
+            await tx.CommitAsync();
+
+            var actorName = User?.Identity?.Name ?? "Admin";
+            _logger.LogInformation(
+                "Audit: Bulk contact status update to {Status} by {Actor} for {TotalCount} message(s) ({UpdatedCount} updated). No emails sent.",
+                canonicalStatus,
+                actorName,
+                messages.Count,
+                updatedCount);
+
+            return Ok(new
+            {
+                success = true,
+                status = canonicalStatus,
+                totalSelected = messages.Count,
+                updatedCount,
+                message = updatedCount > 0
+                    ? $"Updated {updatedCount} message(s) to {canonicalStatus}."
+                    : $"All {messages.Count} selected message(s) are already {canonicalStatus}."
             });
         }
 

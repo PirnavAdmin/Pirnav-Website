@@ -805,3 +805,85 @@
   outline: 2px solid #0b7286;
   outline-offset: 2px;
 }
+
+/* Bulk Selection & Toolbar */
+.admin-msg-bulk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  background: #f0f9fa;
+  border: 1px solid rgba(11, 114, 134, 0.25);
+}
+
+.admin-msg-bulk-count {
+  font-size: 13px;
+  color: #0b1f2b;
+}
+
+.admin-msg-bulk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.admin-msg-bulk-actions .admin-msg-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12.5px;
+}
+
+.admin-msg-bulk-actions .admin-msg-btn-outline:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.admin-msg-bulk-clear {
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  color: #475e6f;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-msg-bulk-clear:hover {
+  color: #0b1f2b;
+  text-decoration: underline;
+}
+
+.admin-msg-col-check {
+  width: 38px;
+  text-align: center;
+}
+
+.admin-msg-checkbox {
+  width: 16px;
+  height: 16px;
+  accent-color: #0b7286;
+  cursor: pointer;
+}
+
+.admin-msg-table tr.is-bulk-selected {
+  background: rgba(13, 148, 136, 0.07);
+}
+
+@media (max-width: 760px) {
+  .admin-msg-bulk-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-msg-bulk-actions {
+    width: 100%;
+  }
+}

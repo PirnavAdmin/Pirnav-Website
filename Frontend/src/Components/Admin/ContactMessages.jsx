@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import {
   CheckCheck,
   CheckCircle2,
+  Download,
   Eye,
   Filter,
   Layers,
@@ -78,11 +79,16 @@ const ContactMessages = () => {
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [selected, setSelected] = useState(null);
+  const [selectedIds, setSelectedIds] = useState([]);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [bulkModalMode, setBulkModalMode] = useState(null);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const deleteModalRef = useRef(null);
   const deleteCancelRef = useRef(null);
+  const bulkModalRef = useRef(null);
+  const bulkCancelRef = useRef(null);
+  const selectAllRef = useRef(null);
 
   useModalFocus({
     isOpen: Boolean(deleteTarget),
@@ -91,6 +97,16 @@ const ContactMessages = () => {
     },
     modalRef: deleteModalRef,
     initialFocusRef: deleteCancelRef,
+    disableEscape: busy,
+  });
+
+  useModalFocus({
+    isOpen: Boolean(bulkModalMode),
+    onClose: () => {
+      if (!busy) setBulkModalMode(null);
+    },
+    modalRef: bulkModalRef,
+    initialFocusRef: bulkCancelRef,
     disableEscape: busy,
   });
   const [notice, setNotice] = useState(null);
@@ -320,6 +336,159 @@ const ContactMessages = () => {
     });
   }, [messages, statusFilter, search, dateFilter, fromDate, toDate]);
 
+  useEffect(() => {
+    setSelectedIds([]);
+  }, [statusFilter, search, dateFilter, fromDate, toDate]);
+
+  const visibleSelectedIds = useMemo(() => {
+    const visibleSet = new Set(filtered.map((m) => m.id));
+    return selectedIds.filter((id) => visibleSet.has(id));
+  }, [filtered, selectedIds]);
+
+  const selectedRows = useMemo(
+    () => filtered.filter((m) => visibleSelectedIds.includes(m.id)),
+    [filtered, visibleSelectedIds]
+  );
+
+  const allVisibleSelected =
+    filtered.length > 0 && visibleSelectedIds.length === filtered.length;
+  const someVisibleSelected =
+    visibleSelectedIds.length > 0 && !allVisibleSelected;
+  const hasRepliedInSelection = selectedRows.some(
+    (m) => normalizeStatus(m.status) === "Replied"
+  );
+  const hasUnreadInSelection = selectedRows.some(
+    (m) => normalizeStatus(m.status) === "Unread"
+  );
+
+  useEffect(() => {
+    if (selectAllRef.current) {
+      selectAllRef.current.indeterminate = someVisibleSelected;
+    }
+  }, [someVisibleSelected]);
+
+  const toggleRowSelection = (messageId) => {
+    setSelectedIds((prev) =>
+      prev.includes(messageId)
+        ? prev.filter((id) => id !== messageId)
+        : [...prev, messageId]
+    );
+  };
+
+  const toggleSelectAll = () => {
+    if (allVisibleSelected) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(filtered.map((m) => m.id));
+    }
+  };
+
+  const clearSelection = () => setSelectedIds([]);
+
+  const openBulkModal = (mode) => {
+    if (visibleSelectedIds.length === 0) {
+      setNotice({ type: "error", text: "Select at least one message first." });
+      return;
+    }
+    setBulkModalMode(mode);
+  };
+
+  const handleBulkStatusUpdate = async () => {
+    if (!bulkModalMode || visibleSelectedIds.length === 0 || busy) return;
+    const headers = getHeaders();
+    if (!headers) return;
+
+    const targetStatus = bulkModalMode === "read" ? "Read" : "Replied";
+    const targetIds = [...visibleSelectedIds];
+
+    try {
+      setBusy(true);
+      const res = await fetch(`${API_BASE}/bulk-status`, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({
+          ids: targetIds,
+          status: targetStatus,
+        }),
+      });
+      if (res.status === 401) {
+        navigate("/admin-login");
+        return;
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.message || `Unable to mark selected messages as ${targetStatus}.`);
+      }
+
+      setNotice({
+        type: "success",
+        text: data?.message || `Updated ${targetIds.length} message(s) to ${targetStatus}.`,
+      });
+      setBulkModalMode(null);
+      setSelectedIds([]);
+      await fetchMessages();
+    } catch (err) {
+      setNotice({ type: "error", text: err.message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleExportSelected = () => {
+    if (selectedRows.length === 0) {
+      setNotice({ type: "error", text: "Select at least one message to export." });
+      return;
+    }
+
+    const escapeCsvCell = (value) => {
+      const raw = value === null || value === undefined ? "" : String(value);
+      const safe = /^[=+\-@\t\r]/.test(raw.trimStart()) ? `'${raw}` : raw;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
+
+    const headers = [
+      "ID",
+      "Sender Name",
+      "Email",
+      "Subject",
+      "Message",
+      "Status",
+      "Received At",
+    ];
+    const csvLines = [
+      headers.map(escapeCsvCell).join(","),
+      ...selectedRows.map((msg) =>
+        [
+          msg.id,
+          msg.name,
+          msg.email,
+          msg.subject,
+          msg.message,
+          normalizeStatus(msg.status),
+          msg.createdDate || "",
+        ]
+          .map(escapeCsvCell)
+          .join(",")
+      ),
+    ];
+
+    const blob = new Blob([csvLines.join("\r\n")], {
+      type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `pirnav-contact-messages-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    setNotice({
+      type: "success",
+      text: `Exported ${selectedRows.length} selected message(s) to CSV.`,
+    });
+  };
+
   const kpiCards = [
     { key: "Unread", label: "Unread Messages", value: counts.unread, icon: Mail, tone: "unread" },
     { key: "all", label: "Total Messages", value: counts.total, icon: Layers, tone: "total" },
@@ -495,6 +664,59 @@ const ContactMessages = () => {
       {/* Split Workspace */}
       <div className="admin-msg-workspace">
         <div className="admin-msg-table-card">
+          {visibleSelectedIds.length > 0 ? (
+            <div className="admin-msg-bulk-bar" role="region" aria-label="Bulk contact message actions">
+              <span className="admin-msg-bulk-count">
+                <strong>{visibleSelectedIds.length}</strong> message
+                {visibleSelectedIds.length === 1 ? "" : "s"} selected
+              </span>
+              <div className="admin-msg-bulk-actions">
+                <button
+                  type="button"
+                  className="admin-msg-btn-outline"
+                  onClick={() => openBulkModal("replied")}
+                  disabled={busy}
+                >
+                  <Reply size={14} aria-hidden="true" />
+                  <span>Mark as Replied</span>
+                </button>
+                <button
+                  type="button"
+                  className="admin-msg-btn-outline"
+                  onClick={() => openBulkModal("read")}
+                  disabled={busy || hasRepliedInSelection || !hasUnreadInSelection}
+                  title={
+                    hasRepliedInSelection
+                      ? "Replied messages cannot be changed back to Read"
+                      : !hasUnreadInSelection
+                        ? "No Unread messages in current selection"
+                        : "Mark selected Unread messages as Read"
+                  }
+                >
+                  <CheckCheck size={14} aria-hidden="true" />
+                  <span>Mark as Read</span>
+                </button>
+                <button
+                  type="button"
+                  className="admin-msg-btn-outline"
+                  onClick={handleExportSelected}
+                  disabled={busy}
+                >
+                  <Download size={14} aria-hidden="true" />
+                  <span>Export Selected</span>
+                </button>
+                <button
+                  type="button"
+                  className="admin-msg-bulk-clear"
+                  onClick={clearSelection}
+                  disabled={busy}
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+          ) : null}
+
           {loading ? (
             <div className="admin-msg-empty">Loading contact messages...</div>
           ) : filtered.length === 0 ? (
@@ -508,6 +730,16 @@ const ContactMessages = () => {
               <table className="admin-msg-table">
                 <thead>
                   <tr>
+                    <th className="admin-msg-col-check">
+                      <input
+                        ref={selectAllRef}
+                        type="checkbox"
+                        className="admin-msg-checkbox"
+                        checked={allVisibleSelected}
+                        onChange={toggleSelectAll}
+                        aria-label="Select all visible contact messages"
+                      />
+                    </th>
                     <th>Sender</th>
                     <th>Subject</th>
                     <th>Received</th>
@@ -519,10 +751,13 @@ const ContactMessages = () => {
                   {filtered.map((m) => {
                     const st = normalizeStatus(m.status);
                     const isSelected = selected?.id === m.id;
+                    const isBulkSelected = visibleSelectedIds.includes(m.id);
                     return (
                       <tr
                         key={m.id}
-                        className={isSelected ? "is-selected" : ""}
+                        className={`${isSelected ? "is-selected" : ""} ${
+                          isBulkSelected ? "is-bulk-selected" : ""
+                        }`.trim()}
                         tabIndex={0}
                         onClick={() => openMessage(m)}
                         onKeyDown={(e) => {
@@ -532,6 +767,18 @@ const ContactMessages = () => {
                           }
                         }}
                       >
+                        <td
+                          className="admin-msg-col-check"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <input
+                            type="checkbox"
+                            className="admin-msg-checkbox"
+                            checked={isBulkSelected}
+                            onChange={() => toggleRowSelection(m.id)}
+                            aria-label={`Select message from ${m.name}`}
+                          />
+                        </td>
                         <td>
                           <div className="admin-msg-sender-cell">
                             <span className="admin-msg-mini-avatar">{getInitials(m.name)}</span>
@@ -704,6 +951,62 @@ const ContactMessages = () => {
         </aside>
       </div>
 
+      {/* Bulk Status Confirmation Modal */}
+      {bulkModalMode ? (
+        <div
+          className="admin-msg-modal-backdrop"
+          role="presentation"
+          onClick={() => !busy && setBulkModalMode(null)}
+        >
+          <div
+            ref={bulkModalRef}
+            className="admin-msg-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-msg-bulk-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="admin-msg-bulk-title">
+              {bulkModalMode === "read"
+                ? `Mark ${visibleSelectedIds.length} Message${
+                    visibleSelectedIds.length === 1 ? "" : "s"
+                  } as Read`
+                : `Mark ${visibleSelectedIds.length} Message${
+                    visibleSelectedIds.length === 1 ? "" : "s"
+                  } as Replied`}
+            </h3>
+            <p>
+              {bulkModalMode === "read"
+                ? `Only Unread messages among the ${visibleSelectedIds.length} selected message(s) will be updated to Read. This updates message status only — no email will be sent.`
+                : `Update ${visibleSelectedIds.length} selected message(s) to Replied. This action updates message status only — no email will be sent to the senders.`}
+            </p>
+            <div className="admin-msg-modal-footer">
+              <button
+                ref={bulkCancelRef}
+                type="button"
+                className="admin-msg-btn-outline"
+                onClick={() => setBulkModalMode(null)}
+                disabled={busy}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="admin-msg-reply-btn"
+                onClick={handleBulkStatusUpdate}
+                disabled={busy}
+              >
+                {busy
+                  ? "Updating..."
+                  : bulkModalMode === "read"
+                    ? "Mark as Read"
+                    : "Mark as Replied"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       {/* Delete Confirmation Modal */}
       {deleteTarget ? (
         <div
@@ -712,6 +1015,7 @@ const ContactMessages = () => {
           onClick={() => !busy && setDeleteTarget(null)}
         >
           <div
+            ref={deleteModalRef}
             className="admin-msg-modal"
             role="dialog"
             aria-modal="true"
