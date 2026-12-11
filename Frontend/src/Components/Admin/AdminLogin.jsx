@@ -51,32 +51,6 @@ const getPasswordError = (value) => {
   return "";
 };
 
-const getPasswordStrength = (value) => {
-  if (!value) {
-    return "";
-  }
-
-  const strengthChecks = [
-    value.length >= PASSWORD_MIN_LENGTH,
-    /[a-z]/.test(value),
-    /[A-Z]/.test(value),
-    /\d/.test(value),
-    /[^A-Za-z0-9]/.test(value),
-    value.length >= 12,
-  ];
-  const score = strengthChecks.filter(Boolean).length;
-
-  if (score >= 5) {
-    return "strong";
-  }
-
-  if (score >= 3) {
-    return "medium";
-  }
-
-  return "weak";
-};
-
 const getCaptchaError = (value, captcha) => {
   const trimmedValue = value.trim();
 
@@ -105,7 +79,6 @@ const AdminLogin = () => {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
-  const passwordStrength = getPasswordStrength(password);
 
   const refreshCaptcha = ({ clearApi = true } = {}) => {
     setCaptcha(createCaptcha());
@@ -183,7 +156,7 @@ const AdminLogin = () => {
  
       navigate("/admin");
  
-    } catch (error) {
+    } catch {
       setErrors({ api: "Server not reachable." });
     } finally {
       setLoading(false);
@@ -271,11 +244,6 @@ const AdminLogin = () => {
               {errors.password && (
                 <small id="admin-login-password-error" className="error-text">{errors.password}</small>
               )}
-              {passwordStrength && (
-                <small className={`password-strength ${passwordStrength}`}>
-                  Password strength: {passwordStrength}
-                </small>
-              )}
             </div>
 
             <div className="admin-login-links">
@@ -323,7 +291,7 @@ const AdminLogin = () => {
             </div>
  
             {errors.api && (
-              <small className="error-text center">{errors.api}</small>
+              <small className="error-text center" role="alert">{errors.api}</small>
             )}
  
             <button type="submit" className="admin-login-submit-btn" disabled={loading}>

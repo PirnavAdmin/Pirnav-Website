@@ -53,6 +53,25 @@ body {
   font-family: var(--app-font-family);
 }
 
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[role="button"]:focus-visible,
+[role="tab"]:focus-visible,
+[role="menuitem"]:focus-visible {
+  outline: 2px solid var(--theme-primary, #0b7286);
+  outline-offset: 2px;
+}
+
 .service-page {
   width: 100%;
   padding-top: calc(var(--navbar-offset, clamp(4.5rem, 8vw, 5.5rem)) + var(--space-lg));

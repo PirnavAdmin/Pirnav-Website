@@ -405,6 +405,22 @@ const Applications = () => {
     setMenu(null);
   };
 
+  useEffect(() => {
+    const handleEscape = (e) => {
+      if (e.key !== "Escape") return;
+      if (menu) {
+        setMenu(null);
+      } else if (deleteTargets.length > 0 && !deleting) {
+        setDeleteTargets([]);
+      } else if (drawerApp) {
+        setDrawerApp(null);
+        setDrawerTab("overview");
+      }
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [menu, deleteTargets.length, deleting, drawerApp]);
+
   const dismissToast = () => setToast(null);
 
   const StatusBadge = ({ status, small = false }) => {
@@ -534,23 +550,6 @@ const Applications = () => {
             <p>Manage and track all job applications in one place.</p>
           </div>
         </div>
-        <div className="applications-header-actions">
-          <div className="app-global-search">
-            <Search size={14} aria-hidden="true" />
-            <input
-              type="text"
-              placeholder="Search across applications..."
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              aria-label="Search across applications"
-              ref={searchRef}
-            />
-            <kbd>Ctrl + K</kbd>
-          </div>
-        </div>
       </div>
 
       <div className="app-stats-grid">
@@ -619,6 +618,7 @@ const Applications = () => {
             aria-label="Search applications"
             ref={searchRef}
           />
+          <kbd>Ctrl + K</kbd>
         </div>
         <div className="app-select-wrap">
           <MapPin size={14} aria-hidden="true" className="app-select-icon" />
@@ -626,15 +626,6 @@ const Applications = () => {
             <option value="all">Position</option>
             {availablePositions.map((pos) => (
               <option key={pos} value={pos}>{pos}</option>
-            ))}
-          </select>
-        </div>
-        <div className="app-select-wrap">
-          <FileText size={14} aria-hidden="true" className="app-select-icon" />
-          <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }} aria-label="Status filter">
-            <option value="all">Status</option>
-            {STATUS_OPTIONS.map((status) => (
-              <option key={status} value={status}>{STATUS_CONFIG[status].label}</option>
             ))}
           </select>
         </div>
@@ -837,6 +828,8 @@ const Applications = () => {
         <div
           className="app-status-dropdown"
           data-appmenu="true"
+          role="menu"
+          aria-label="Application status actions"
           style={{
             position: "fixed",
             top: `${menu.top}px`,
@@ -845,19 +838,19 @@ const Applications = () => {
             zIndex: 1400,
           }}
         >
-          <div className="app-dropdown-item" onClick={() => { updateStatus(menu.appId, "reviewed"); setMenu(null); }}>
-            <Eye size={12} className="app-dropdown-icon" /> Mark as Reviewed
-          </div>
-          <div className="app-dropdown-item" onClick={() => { updateStatus(menu.appId, "shortlisted"); setMenu(null); }}>
-            <Bookmark size={12} className="app-dropdown-icon" /> Shortlist
-          </div>
-          <div className="app-dropdown-item app-dropdown-item--danger" onClick={() => { updateStatus(menu.appId, "rejected"); setMenu(null); }}>
-            <XCircle size={12} className="app-dropdown-icon" /> Reject
-          </div>
-          <div className="app-dropdown-divider" />
-          <div className="app-dropdown-item app-dropdown-item--action" onClick={() => { const cand = applications.find((a) => a.id === menu.appId); navigate("/admin/interviews", { state: { candidate: cand } }); setMenu(null); }}>
-            <Briefcase size={12} className="app-dropdown-icon" /> Move to Interview
-          </div>
+          <button type="button" role="menuitem" className="app-dropdown-item" onClick={() => { updateStatus(menu.appId, "reviewed"); setMenu(null); }}>
+            <Eye size={12} className="app-dropdown-icon" aria-hidden="true" /> Mark as Reviewed
+          </button>
+          <button type="button" role="menuitem" className="app-dropdown-item" onClick={() => { updateStatus(menu.appId, "shortlisted"); setMenu(null); }}>
+            <Bookmark size={12} className="app-dropdown-icon" aria-hidden="true" /> Shortlist
+          </button>
+          <button type="button" role="menuitem" className="app-dropdown-item app-dropdown-item--danger" onClick={() => { updateStatus(menu.appId, "rejected"); setMenu(null); }}>
+            <XCircle size={12} className="app-dropdown-icon" aria-hidden="true" /> Reject
+          </button>
+          <div className="app-dropdown-divider" role="separator" />
+          <button type="button" role="menuitem" className="app-dropdown-item app-dropdown-item--action" onClick={() => { const cand = applications.find((a) => a.id === menu.appId); navigate("/admin/interviews", { state: { candidate: cand } }); setMenu(null); }}>
+            <Briefcase size={12} className="app-dropdown-icon" aria-hidden="true" /> Move to Interview
+          </button>
         </div>
       )}
 
@@ -865,6 +858,8 @@ const Applications = () => {
         <div
           className="app-status-dropdown app-status-dropdown--bulk"
           data-appmenu="true"
+          role="menu"
+          aria-label="Bulk status actions"
           style={{
             position: "fixed",
             top: `${menu.top}px`,
@@ -876,9 +871,9 @@ const Applications = () => {
           {STATUS_OPTIONS.map((status) => {
             const Icon = STATUS_CONFIG[status].icon;
             return (
-              <div key={status} className="app-dropdown-item" onClick={() => { bulkUpdateStatus(status); }}>
-                <Icon size={12} className="app-dropdown-icon" /> {STATUS_CONFIG[status].label}
-              </div>
+              <button key={status} type="button" role="menuitem" className="app-dropdown-item" onClick={() => { bulkUpdateStatus(status); }}>
+                <Icon size={12} className="app-dropdown-icon" aria-hidden="true" /> {STATUS_CONFIG[status].label}
+              </button>
             );
           })}
         </div>
@@ -886,8 +881,14 @@ const Applications = () => {
 
       {deleteTargets.length > 0 && (
         <div className="app-modal-overlay" onClick={cancelDeleteConfirm}>
-          <div className="app-modal app-modal--confirm" onClick={(e) => e.stopPropagation()}>
-            <h3>Delete Application{(deleteTargets.length > 1 ? "s" : "")}</h3>
+          <div
+            className="app-modal app-modal--confirm"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="app-delete-modal-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="app-delete-modal-title">Delete Application{(deleteTargets.length > 1 ? "s" : "")}</h3>
             <p>
               {deleteTargets.length === 1 ? `Delete application ${deleteTargets[0]}?` : `Delete ${deleteTargets.length} selected applications?`}
             </p>
@@ -903,7 +904,13 @@ const Applications = () => {
       {/* @@PART_E@@ */}
       {drawerApp && (
         <div className="app-drawer-overlay" onClick={closeDrawer}>
-          <div className="app-drawer" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="app-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Candidate preview for ${drawerApp.name}`}
+            onClick={(e) => e.stopPropagation()}
+          >
             <button type="button" className="app-drawer-close" onClick={closeDrawer} aria-label="Close candidate preview">
               <X size={20} />
             </button>
@@ -974,11 +981,11 @@ const Applications = () => {
                   <div className="app-overview-card">
                     <h4>Application</h4>
                     <p className="app-muted">
-                      The application record is fetched from {API_BASE}. Resume:{" "}
+                      Submitted for <strong>{drawerApp.jobTitle}</strong> on {formatShortDate(drawerApp.appliedDate)}.{" "}
                       {drawerApp.resumeUrl ? (
-                        <a href={drawerApp.resumeUrl} target="_blank" rel="noopener noreferrer">Open file</a>
+                        <a href={drawerApp.resumeUrl} target="_blank" rel="noopener noreferrer">Open attached file</a>
                       ) : (
-                        <span>No resume URL recorded in the list API.</span>
+                        <span>No separate resume file link was attached.</span>
                       )}
                     </p>
                     {drawerApp.ResumeViewUrl && (
@@ -994,7 +1001,7 @@ const Applications = () => {
                   <div className="app-overview-card">
                     <h4>Notes</h4>
                     <p className="app-muted">
-                      The current application list API does not return stored notes for candidates.
+                      No reviewer notes have been recorded for this candidate yet.
                     </p>
                   </div>
                 </div>
@@ -1004,7 +1011,8 @@ const Applications = () => {
                   <div className="app-overview-card">
                     <h4>Activity</h4>
                     <p className="app-muted">
-                      Activity history is not provided by the applications API, so no timeline data is available to display.
+                      Application received on {formatShortDate(drawerApp.appliedDate)}. Current stage:{" "}
+                      <strong>{STATUS_CONFIG[drawerApp.status]?.label || drawerApp.status}</strong>.
                     </p>
                   </div>
                 </div>
@@ -1012,7 +1020,12 @@ const Applications = () => {
             </div>
             <div className="app-drawer-footer">
               <div className="app-drawer-actions">
-                <select value={drawerApp.status} onChange={(e) => updateStatus(drawerApp.id, e.target.value)} className="app-drawer-status-select">
+                <select
+                  value={drawerApp.status}
+                  onChange={(e) => updateStatus(drawerApp.id, e.target.value)}
+                  className="app-drawer-status-select"
+                  aria-label="Update candidate status"
+                >
                   {STATUS_OPTIONS.map((status) => (
                     <option key={status} value={status}>{STATUS_CONFIG[status].label}</option>
                   ))}
@@ -1024,10 +1037,7 @@ const Applications = () => {
                 </button>
               </div>
               <div className="app-drawer-secondary">
-                <button type="button" className="app-outline-btn app-outline-btn--danger" onClick={() => openResume(drawerApp.id)}>
-                  View Full Application
-                </button>
-                <button type="button" className="app-outline-btn app-outline-btn--danger app-outline-btn--secondary" onClick={() => openResume(drawerApp.id)}>
+                <button type="button" className="app-primary-btn" onClick={() => openResume(drawerApp.id)}>
                   Download CV
                 </button>
               </div>

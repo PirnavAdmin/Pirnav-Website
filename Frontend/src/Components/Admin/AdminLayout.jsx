@@ -200,8 +200,14 @@ const AdminLayout = () => {
   const [profileOpen, setProfileOpen] = useState(false);
   const [profile, setProfile] = useState(getInitialProfile);
 
+  const clearAdminSession = () => {
+    localStorage.removeItem("adminToken");
+    localStorage.removeItem("adminAuth");
+    localStorage.removeItem(ADMIN_PROFILE_STORAGE_KEY);
+  };
+
   const handleLogout = () => {
-    localStorage.clear();
+    clearAdminSession();
     navigate("/admin-login");
   };
 
@@ -220,6 +226,18 @@ const AdminLayout = () => {
   }, [location.pathname]);
 
   useEffect(() => {
+    if (!mobileOpen && !profileOpen) return undefined;
+    const handleEscape = (e) => {
+      if (e.key === "Escape") {
+        setProfileOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [mobileOpen, profileOpen]);
+
+  useEffect(() => {
     const applyProfile = (nextProfile) => {
       setProfile((current) => ({
         ...current,
@@ -236,7 +254,7 @@ const AdminLayout = () => {
       }
 
       if (isJwtExpired(token)) {
-        localStorage.clear();
+        clearAdminSession();
         navigate("/admin-login", { state: { message: "Session expired. Please login again." } });
         return;
       }
@@ -252,7 +270,7 @@ const AdminLayout = () => {
         const data = await response.json().catch(() => null);
 
         if (response.status === 401) {
-          localStorage.clear();
+          clearAdminSession();
           navigate("/admin-login", { state: { message: "Session expired. Please login again." } });
           return;
         }

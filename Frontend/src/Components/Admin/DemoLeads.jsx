@@ -122,7 +122,6 @@ const DemoLeads = () => {
   const [totalRecords, setTotalRecords] = useState(0);
 
   const [loading, setLoading] = useState(false);
-  const [selectedIds, setSelectedIds] = useState([]);
   const [activeLeadId, setActiveLeadId] = useState(null);
   const [selectedLead, setSelectedLead] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -146,6 +145,22 @@ const DemoLeads = () => {
   });
   const [activityNote, setActivityNote] = useState("");
   const [activityFollowUp, setActivityFollowUp] = useState("");
+
+  useEffect(() => {
+    if (!modalMode && !openRowMenuId && !detailMenuOpen && !filterOpen) return undefined;
+    const handleEscape = (e) => {
+      if (e.key !== "Escape") return;
+      if (modalMode && !actionBusy) {
+        setModalMode(null);
+      } else {
+        setOpenRowMenuId(null);
+        setDetailMenuOpen(false);
+        setFilterOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [modalMode, actionBusy, openRowMenuId, detailMenuOpen, filterOpen]);
 
   const getHeaders = useCallback(() => {
     const token = localStorage.getItem("adminToken");
@@ -469,20 +484,6 @@ const DemoLeads = () => {
     setFilterOpen(false);
   };
 
-  const toggleSelectAll = () => {
-    if (selectedIds.length === leads.length) {
-      setSelectedIds([]);
-    } else {
-      setSelectedIds(leads.map((l) => l.id));
-    }
-  };
-
-  const toggleRowCheck = (id) => {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
-
   const kpiCards = [
     { key: "New", label: "New Requests", value: summary.newRequests, icon: Send, tone: "new" },
     { key: "Contacted", label: "Contacted", value: summary.contacted, icon: PhoneCall, tone: "contacted" },
@@ -710,14 +711,6 @@ const DemoLeads = () => {
               <table className="admin-dl-table">
                 <thead>
                   <tr>
-                    <th style={{ width: 34 }}>
-                      <input
-                        type="checkbox"
-                        checked={leads.length > 0 && selectedIds.length === leads.length}
-                        onChange={toggleSelectAll}
-                        aria-label="Select all demo leads"
-                      />
-                    </th>
                     <th>Reference</th>
                     <th>Customer</th>
                     <th>Product</th>
@@ -734,16 +727,15 @@ const DemoLeads = () => {
                       <tr
                         key={lead.id}
                         className={isSelected ? "is-selected" : ""}
+                        tabIndex={0}
                         onClick={() => openLeadDetail(lead.id)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            openLeadDetail(lead.id);
+                          }
+                        }}
                       >
-                        <td onClick={(e) => e.stopPropagation()}>
-                          <input
-                            type="checkbox"
-                            checked={selectedIds.includes(lead.id)}
-                            onChange={() => toggleRowCheck(lead.id)}
-                            aria-label={`Select ${lead.name}`}
-                          />
-                        </td>
                         <td>
                           <span className="admin-dl-ref">{lead.referenceNumber}</span>
                         </td>
@@ -964,8 +956,8 @@ const DemoLeads = () => {
                   className="admin-dl-btn-primary"
                   onClick={() => setModalMode("status")}
                 >
-                  <PhoneCall size={14} />
-                  <span>Contact</span>
+                  <PhoneCall size={14} aria-hidden="true" />
+                  <span>Update Status</span>
                 </button>
                 <button
                   type="button"

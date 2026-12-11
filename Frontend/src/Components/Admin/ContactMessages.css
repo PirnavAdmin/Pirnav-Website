@@ -389,12 +389,7 @@
 
 .admin-msg-table-scroll {
   overflow-x: auto;
-}
-
-@media (min-width: 1181px) {
-  .admin-msg-table-scroll {
-    overflow: visible;
-  }
+  -webkit-overflow-scrolling: touch;
 }
 
 .admin-msg-table {
@@ -802,4 +797,11 @@
   .admin-msg-search {
     width: 100%;
   }
+}
+
+.admin-msg-page button:focus-visible,
+.admin-msg-page input:focus-visible,
+.admin-msg-page select:focus-visible {
+  outline: 2px solid #0b7286;
+  outline-offset: 2px;
 }

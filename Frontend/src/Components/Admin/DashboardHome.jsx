@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Activity,
+  AlertCircle,
   ArrowRight,
   BarChart3,
   Briefcase,
@@ -11,6 +12,7 @@ import {
   Mail,
   MonitorPlay,
   PieChart,
+  RefreshCw,
   Users,
   Zap,
 } from "lucide-react";
@@ -231,6 +233,14 @@ const DashboardHome = () => {
 
   const [hoveredPointIdx, setHoveredPointIdx] = useState(null);
   const [activeDistKey, setActiveDistKey] = useState(null);
+  const [loadError, setLoadError] = useState("");
+  const [failedMetrics, setFailedMetrics] = useState({
+    messages: false,
+    jobs: false,
+    applications: false,
+    demoLeads: false,
+  });
+  const [reloadTick, setReloadTick] = useState(0);
 
   const getHeaders = useCallback(() => {
     const token = localStorage.getItem("adminToken");
@@ -266,6 +276,7 @@ const DashboardHome = () => {
       if (!headers) return;
 
       setLoading(true);
+      setLoadError("");
       const fetchJson = async (url) => {
         const res = await fetch(url, { headers });
         if (res.status === 401) {
@@ -312,17 +323,24 @@ const DashboardHome = () => {
           return;
         }
 
-        const summary =
-          summaryRes.status === "fulfilled" ? summaryRes.value?.data || {} : {};
-        const demoPayload =
-          demoRes.status === "fulfilled" ? demoRes.value || {} : {};
+        const summaryOk = summaryRes.status === "fulfilled";
+        const demoOk = demoRes.status === "fulfilled";
+        const summary = summaryOk ? summaryRes.value?.data || {} : {};
+        const demoPayload = demoOk ? demoRes.value || {} : {};
         const demoCount = demoPayload?.summary?.newRequests ?? 0;
 
+        setFailedMetrics({
+          messages: !summaryOk,
+          jobs: !summaryOk,
+          applications: !summaryOk,
+          demoLeads: !demoOk,
+        });
+
         setStats({
-          messages: summary.unreadMessages ?? 0,
-          jobs: summary.openPositions ?? 0,
-          applications: summary.pendingReviews ?? 0,
-          demoLeads: demoCount,
+          messages: summaryOk ? summary.unreadMessages ?? 0 : null,
+          jobs: summaryOk ? summary.openPositions ?? 0 : null,
+          applications: summaryOk ? summary.pendingReviews ?? 0 : null,
+          demoLeads: demoOk ? demoCount : null,
         });
 
         const contactItems =
@@ -337,8 +355,7 @@ const DashboardHome = () => {
             : recentAppRes.status === "fulfilled"
             ? extractArrayPayload(recentAppRes.value)
             : [];
-        const demoItems =
-          demoRes.status === "fulfilled" ? extractArrayPayload(demoPayload) : [];
+        const demoItems = demoOk ? extractArrayPayload(demoPayload) : [];
         const jobItems =
           jobsRes.status === "fulfilled" ? extractArrayPayload(jobsRes.value) : [];
 
@@ -346,8 +363,24 @@ const DashboardHome = () => {
         setAllApplications(appItems);
         setAllDemos(demoItems);
         setAllJobs(jobItems);
+
+        const failedCount = results.filter((r) => r.status === "rejected").length;
+        if (failedCount === results.length) {
+          setLoadError("Unable to load dashboard metrics. Please check your connection and try again.");
+        } else if (!summaryOk || !demoOk) {
+          setLoadError("Some dashboard metrics could not be loaded. Retry to refresh.");
+        }
       } catch (err) {
         console.error("Dashboard load error:", err);
+        if (active) {
+          setLoadError("Unable to load dashboard metrics. Please try again.");
+          setFailedMetrics({
+            messages: true,
+            jobs: true,
+            applications: true,
+            demoLeads: true,
+          });
+        }
       } finally {
         if (active) setLoading(false);
       }
@@ -357,7 +390,7 @@ const DashboardHome = () => {
     return () => {
       active = false;
     };
-  }, [getHeaders, navigate]);
+  }, [getHeaders, navigate, reloadTick]);
 
   const statCards = useMemo(
     () => [
@@ -627,23 +660,45 @@ const DashboardHome = () => {
         </label>
       </section>
 
+      {loadError ? (
+        <div className="admin-dash-error-banner" role="alert">
+          <div className="admin-dash-error-copy">
+            <AlertCircle size={17} aria-hidden="true" />
+            <span>{loadError}</span>
+          </div>
+          <button
+            type="button"
+            className="admin-dash-retry-btn"
+            onClick={() => setReloadTick((t) => t + 1)}
+            disabled={loading}
+          >
+            <RefreshCw size={14} aria-hidden="true" />
+            <span>Retry</span>
+          </button>
+        </div>
+      ) : null}
+
       {/* Top 4 Pastel KPI Cards */}
       <section className="admin-dash-kpi-grid" aria-label="Platform metrics">
         {statCards.map((card) => {
           const Icon = card.icon;
+          const isUnavailable = failedMetrics[card.key] || card.value === null;
           return (
             <button
               key={card.key}
               type="button"
               className={`admin-dash-kpi-card is-${card.tone}`}
               onClick={() => navigate(card.path)}
+              aria-label={
+                isUnavailable ? `${card.label}: unavailable` : `${card.label}: ${card.value}`
+              }
             >
               <span className="admin-dash-kpi-icon" aria-hidden="true">
                 <Icon size={23} />
               </span>
 
               <span className="admin-dash-kpi-body">
-                <strong>{loading ? "—" : card.value}</strong>
+                <strong>{loading || isUnavailable ? "—" : card.value}</strong>
                 <span>{card.label}</span>
               </span>
 

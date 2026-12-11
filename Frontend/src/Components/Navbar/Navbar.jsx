@@ -10,7 +10,7 @@ import {
   Menu,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./Navbar.css";
 import logo from "../../assets/logo.png";
 
@@ -19,6 +19,7 @@ const Navbar = () => {
 
   const [scrolled, setScrolled] = useState(false);
   const [menuOpenPath, setMenuOpenPath] = useState(null);
+  const menuButtonRef = useRef(null);
   const isMenuOpen = menuOpenPath === location.pathname;
   const isServicesRoute = location.pathname.startsWith("/services");
   const isProductsRoute = location.pathname.startsWith("/products");
@@ -40,7 +41,22 @@ const Navbar = () => {
 
     document.body.classList.toggle("nav-menu-open", isMenuOpen);
 
+    if (!isMenuOpen) {
+      return () => {
+        document.body.classList.remove("nav-menu-open");
+      };
+    }
+
+    const handleEscape = (e) => {
+      if (e.key === "Escape") {
+        setMenuOpenPath(null);
+        menuButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", handleEscape);
+
     return () => {
+      window.removeEventListener("keydown", handleEscape);
       document.body.classList.remove("nav-menu-open");
     };
   }, [isMenuOpen]);
@@ -74,6 +90,7 @@ const Navbar = () => {
         </Link>
 
         <button
+          ref={menuButtonRef}
           type="button"
           className="nav-menu-button"
           aria-expanded={isMenuOpen}
@@ -90,6 +107,7 @@ const Navbar = () => {
 
         <nav
           id="pirnav-primary-nav"
+          aria-label="Primary navigation"
           className={`nav-links ${isMenuOpen ? "nav-links-open" : ""}`}
         >
           <NavLink to="/" className={({ isActive }) => (isActive ? "nav-item-active" : "")} onClick={() => handleLinkClick("/")}>

@@ -23,8 +23,6 @@ import "./Dashboard.css";
 import ClientsSection from "./ClientsSection.jsx";
 import securityImageMain from "../../assets/security1.png";
 import securityImageSmall from "../../assets/security2.jpg";
-import whyThreatImage from "../../assets/research.jpg";
-import whySecurityImage from "../../assets/creative-team.jpg";
 import { blogPosts } from "./blogData";
 
 const approachSteps = [
@@ -317,6 +315,10 @@ loop={true}
 <p>
 We build business software that makes daily work easier and supports growth.
 </p>
+<div className="hero-buttons">
+<Link to="/products" className="primary-btn">Explore Products</Link>
+<Link to="/services" className="secondary-btn">Our Services</Link>
+</div>
 </div>
 </div>
 </SwiperSlide>
@@ -324,10 +326,14 @@ We build business software that makes daily work easier and supports growth.
 <SwiperSlide>
 <div className="slide slide1">
 <div className="hero-content">
-<h1 className="hero-heading-up">Cloud & Digital Transformation</h1>
+<h2 className="hero-heading hero-heading-up">Cloud & Digital Transformation</h2>
 <p>
 Move to the cloud with simple, secure and scalable digital solutions.
 </p>
+<div className="hero-buttons">
+<Link to="/products" className="primary-btn">Explore Products</Link>
+<Link to="/services" className="secondary-btn">Our Services</Link>
+</div>
 </div>
 </div>
 </SwiperSlide>
@@ -335,10 +341,14 @@ Move to the cloud with simple, secure and scalable digital solutions.
 <SwiperSlide>
   <div className="slide slide3">
     <div className="hero-content">
-      <h1>End-to-End Software Development</h1>
+      <h2 className="hero-heading">End-to-End Software Development</h2>
       <p>
         From planning to launch, we build software that is simple, strong and ready to use.
       </p>
+      <div className="hero-buttons">
+        <Link to="/products" className="primary-btn">Explore Products</Link>
+        <Link to="/services" className="secondary-btn">Our Services</Link>
+      </div>
     </div>
   </div>
 </SwiperSlide>
@@ -472,6 +482,7 @@ Learn More About Pirnav
       <div className="tech-strip-track" role="list" aria-label="Technology stack">
         {[...techStack, ...techStack].map((item, index) => {
         const Icon = item.icon;
+        const isDuplicate = index >= techStack.length;
 
         return (
           <div
@@ -479,7 +490,8 @@ Learn More About Pirnav
             className={`tech-strip-card ${
               index % techStack.length === activeTechIndex ? "tech-strip-card-active" : ""
             }`}
-            role="listitem"
+            role={isDuplicate ? undefined : "listitem"}
+            aria-hidden={isDuplicate ? "true" : undefined}
             style={{ "--tech-brand": item.color }}
           >
             <Icon className="tech-strip-icon" aria-hidden="true" />

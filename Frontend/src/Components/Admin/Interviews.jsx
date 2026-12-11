@@ -467,7 +467,20 @@ const Interviews = () => {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingInterview, setEditingInterview] = useState(null);
   const [form, setForm] = useState(initialForm);
+  const [modalError, setModalError] = useState("");
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!modalOpen) return undefined;
+    const handleEscape = (e) => {
+      if (e.key === "Escape" && !saving) {
+        setModalOpen(false);
+        setModalError("");
+      }
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [modalOpen, saving]);
   const [cancelTarget, setCancelTarget] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
@@ -688,8 +701,9 @@ const Interviews = () => {
     setAppliedFilters((prev) => ({ ...prev, status: nextStatus }));
   };
 
-  const handleApplyFilters = () => {
-    setAppliedFilters({ ...draftFilters });
+  const handleFilterChange = (key, value) => {
+    setDraftFilters((prev) => ({ ...prev, [key]: value }));
+    setAppliedFilters((prev) => ({ ...prev, [key]: value }));
   };
 
   const handleResetFilters = () => {
@@ -702,6 +716,7 @@ const Interviews = () => {
 
   const openScheduleModal = () => {
     setEditingInterview(null);
+    setModalError("");
     setForm({
       ...initialForm,
       interviewDate: selectedDateKey || toLocalDateKey(new Date()),
@@ -731,6 +746,7 @@ const Interviews = () => {
     }
 
     setEditingInterview(interview);
+    setModalError("");
     setForm({
       candidateId: String(interview.applicationId ?? ""),
       interviewDate: toLocalDateKey(interview.scheduledAt || interview.interviewDate),
@@ -745,30 +761,26 @@ const Interviews = () => {
 
   const handleModalSubmit = async (e) => {
     e.preventDefault();
-
-    const failAndCloseModal = (message) => {
-      setNotice({ type: "error", message });
-      setModalOpen(false);
-    };
+    setModalError("");
 
     if (!editingInterview && !form.candidateId) {
-      failAndCloseModal("Please select a candidate.");
+      setModalError("Please select a candidate.");
       return;
     }
     if (!form.managerId) {
-      failAndCloseModal("Please select an interviewer.");
+      setModalError("Please select an interviewer.");
       return;
     }
     if (!form.interviewDate || !form.interviewTime) {
-      failAndCloseModal("Please select interview date and time.");
+      setModalError("Please select interview date and time.");
       return;
     }
     if (form.mode === "Online" && !form.meetingLink.trim()) {
-      failAndCloseModal("Meeting link is required for Online interviews.");
+      setModalError("Meeting link is required for Online interviews.");
       return;
     }
     if (form.mode === "Online" && !isValidHttpUrl(form.meetingLink)) {
-      failAndCloseModal("Invalid meeting link. Please enter a valid URL starting with https://");
+      setModalError("Invalid meeting link. Please enter a valid URL starting with https://");
       return;
     }
 
@@ -819,13 +831,13 @@ const Interviews = () => {
           : "Interview scheduled successfully.",
       });
       setModalOpen(false);
+      setModalError("");
       setEditingInterview(null);
       setForm(initialForm);
       await fetchAllData();
     } catch (err) {
       console.error("Save interview error:", err);
-      setNotice({ type: "error", message: err.message || "Unable to save interview." });
-      setModalOpen(false);
+      setModalError(err.message || "Unable to save interview.");
     } finally {
       setSaving(false);
     }
@@ -1110,9 +1122,7 @@ const Interviews = () => {
                   <select
                     id="int-filter-position"
                     value={draftFilters.position}
-                    onChange={(e) =>
-                      setDraftFilters((prev) => ({ ...prev, position: e.target.value }))
-                    }
+                    onChange={(e) => handleFilterChange("position", e.target.value)}
                   >
                     <option value="all">All Positions</option>
                     {availablePositions.map((pos) => (
@@ -1131,9 +1141,7 @@ const Interviews = () => {
                   <select
                     id="int-filter-status"
                     value={draftFilters.status}
-                    onChange={(e) =>
-                      setDraftFilters((prev) => ({ ...prev, status: e.target.value }))
-                    }
+                    onChange={(e) => handleFilterChange("status", e.target.value)}
                   >
                     <option value="all">All Status</option>
                     <option value="Scheduled">Scheduled</option>
@@ -1151,9 +1159,7 @@ const Interviews = () => {
                   <select
                     id="int-filter-mode"
                     value={draftFilters.mode}
-                    onChange={(e) =>
-                      setDraftFilters((prev) => ({ ...prev, mode: e.target.value }))
-                    }
+                    onChange={(e) => handleFilterChange("mode", e.target.value)}
                   >
                     <option value="all">All Modes</option>
                     <option value="Online">Online</option>
@@ -1165,14 +1171,6 @@ const Interviews = () => {
             </div>
 
             <div className="admin-int-filter-actions">
-              <button
-                type="button"
-                className="admin-int-apply-btn"
-                onClick={handleApplyFilters}
-              >
-                <Filter size={14} aria-hidden="true" />
-                <span>Apply Filters</span>
-              </button>
               <button
                 type="button"
                 className="admin-int-reset-btn"
@@ -1566,7 +1564,10 @@ const Interviews = () => {
               <button
                 type="button"
                 className="admin-int-modal-close"
-                onClick={() => setModalOpen(false)}
+                onClick={() => {
+                  setModalOpen(false);
+                  setModalError("");
+                }}
                 aria-label="Close modal"
               >
                 <X size={18} />
@@ -1574,6 +1575,12 @@ const Interviews = () => {
             </div>
 
             <form onSubmit={handleModalSubmit} className="admin-int-modal-form" noValidate>
+              {modalError ? (
+                <div className="admin-int-modal-error" role="alert">
+                  <XCircle size={16} aria-hidden="true" />
+                  <span>{modalError}</span>
+                </div>
+              ) : null}
               <label className="admin-int-form-field">
                 <span>Candidate *</span>
                 <select

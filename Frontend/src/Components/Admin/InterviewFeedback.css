@@ -1009,13 +1009,85 @@
 
 .admin-fb-rating-tile {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  flex-direction: column;
+  gap: 8px;
   padding: 12px 13px;
   border-radius: 13px;
   border: 1px solid #e2ebf2;
   background: #fafdff;
+}
+
+.admin-fb-rating-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.admin-fb-guide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.admin-fb-guide-head .admin-fb-panel-title {
+  margin-bottom: 0;
+}
+
+.admin-fb-unsaved-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-fb-rubric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px;
+}
+
+.admin-fb-rubric-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #e5eff5;
+  background: #f8fbfd;
+}
+
+.admin-fb-rubric-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: #0b7c8f;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.admin-fb-rubric-item strong {
+  display: block;
+  font-size: 12px;
+  color: #0f2544;
+  line-height: 1.25;
+}
+
+.admin-fb-rubric-item small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #64748b;
+  line-height: 1.3;
 }
 
 .admin-fb-tile-left {
@@ -1462,4 +1534,12 @@
     width: 100%;
     max-width: none;
   }
+}
+
+.admin-fb-page button:focus-visible,
+.admin-fb-page input:focus-visible,
+.admin-fb-page select:focus-visible,
+.admin-fb-page textarea:focus-visible {
+  outline: 2px solid #0b7286;
+  outline-offset: 2px;
 }

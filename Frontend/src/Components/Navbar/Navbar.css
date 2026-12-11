@@ -35,8 +35,10 @@
   align-items: center;
   justify-content: center;
   margin-left: auto;
-  width: 2.125rem;
-  height: 2.125rem;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
   border: 1px solid rgba(11, 114, 134, 0.16);
   border-radius: 0.875rem;
   background: #ffffff;
@@ -353,5 +355,22 @@
 
   .dropdown-open .dropdown-menu {
     display: grid;
+  }
+}
+
+.navbar a:focus-visible,
+.nav-menu-button:focus-visible {
+  outline: 2px solid #0b7286;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar,
+  .nav-links a,
+  .dropdown-trigger > a,
+  .dropdown-menu {
+    transition: none !important;
+    animation: none !important;
   }
 }

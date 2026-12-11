@@ -481,3 +481,22 @@
   font-weight: 700;
   text-decoration: none;
 }
+
+.shared-contact-card input:focus-visible,
+.shared-contact-card select:focus-visible,
+.shared-contact-card textarea:focus-visible,
+.shared-contact-card button:focus-visible,
+.demo-secondary-link:focus-visible {
+  outline: 2px solid #0b7286;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shared-contact-card *,
+  .shared-contact-card *::before,
+  .shared-contact-card *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
