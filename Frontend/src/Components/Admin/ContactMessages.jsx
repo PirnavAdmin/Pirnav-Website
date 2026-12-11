@@ -17,6 +17,7 @@ import {
 import "./Admin.css";
 import "./ContactMessages.css";
 import { buildApiUrl } from "../../config/api";
+import { useModalFocus } from "../../hooks/useModalFocus";
 
 const API_BASE = buildApiUrl("Contact");
 
@@ -81,6 +82,18 @@ const ContactMessages = () => {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
+  const deleteModalRef = useRef(null);
+  const deleteCancelRef = useRef(null);
+
+  useModalFocus({
+    isOpen: Boolean(deleteTarget),
+    onClose: () => {
+      if (!busy) setDeleteTarget(null);
+    },
+    modalRef: deleteModalRef,
+    initialFocusRef: deleteCancelRef,
+    disableEscape: busy,
+  });
   const [notice, setNotice] = useState(null);
   const [filterOpen, setFilterOpen] = useState(false);
   const [openRowMenuId, setOpenRowMenuId] = useState(null);
@@ -698,18 +711,34 @@ const ContactMessages = () => {
 
       {/* Delete Confirmation Modal */}
       {deleteTarget ? (
-        <div className="admin-msg-modal-backdrop" role="presentation">
-          <div className="admin-msg-modal" role="dialog" aria-modal="true">
-            <h3>Delete Message</h3>
-            <p>
+        <div
+          className="admin-msg-modal-backdrop"
+          role="presentation"
+          onClick={() => {
+            if (!busy) setDeleteTarget(null);
+          }}
+        >
+          <div
+            ref={deleteModalRef}
+            className="admin-msg-modal"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="msg-delete-title"
+            aria-describedby="msg-delete-desc"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="msg-delete-title">Delete Message</h3>
+            <p id="msg-delete-desc">
               Are you sure you want to permanently delete the inquiry from{" "}
               <strong>{deleteTarget.name}</strong>?
             </p>
             <div className="admin-msg-modal-footer">
               <button
+                ref={deleteCancelRef}
                 type="button"
                 className="admin-msg-btn-outline"
                 onClick={() => setDeleteTarget(null)}
+                disabled={busy}
               >
                 Cancel
               </button>

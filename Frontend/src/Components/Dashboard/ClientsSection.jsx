@@ -21,7 +21,7 @@ import persistentLogo from "../../assets/clients/persistent.png";
 import bytehubbleLogo from "../../assets/clients/bytehubble.png";
 import "./ClientsSection.css";
 
-export const CLIENT_LOGOS = [
+const CLIENT_LOGOS = [
   { id: "otis", name: "OTIS", alt: "OTIS logo", src: otisLogo },
   { id: "cbrex", name: "CBREX", alt: "CBREX logo", src: cbrexLogo },
   { id: "mountstring", name: "mountstring.com", alt: "mountstring.com logo", src: mountstringLogo },

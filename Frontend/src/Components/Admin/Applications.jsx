@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useModalFocus } from "../../hooks/useModalFocus";
 import {
   ArrowLeft,
   ArrowRight,
@@ -154,6 +155,25 @@ const Applications = () => {
   const [serverPositions, setServerPositions] = useState([]);
 
   const searchRef = useRef(null);
+  const deleteModalRef = useRef(null);
+  const deleteCancelRef = useRef(null);
+  const drawerRef = useRef(null);
+
+  useModalFocus({
+    isOpen: deleteTargets.length > 0,
+    onClose: () => {
+      if (!deleting) setDeleteTargets([]);
+    },
+    modalRef: deleteModalRef,
+    initialFocusRef: deleteCancelRef,
+    disableEscape: deleting,
+  });
+
+  useModalFocus({
+    isOpen: Boolean(drawerApp),
+    onClose: () => setDrawerApp(null),
+    modalRef: drawerRef,
+  });
 
   const normalizeApplication = (a) => {
     const skills =
@@ -885,14 +905,27 @@ const Applications = () => {
       )}
 
       {deleteTargets.length > 0 && (
-        <div className="app-modal-overlay" onClick={cancelDeleteConfirm}>
-          <div className="app-modal app-modal--confirm" onClick={(e) => e.stopPropagation()}>
-            <h3>Delete Application{(deleteTargets.length > 1 ? "s" : "")}</h3>
-            <p>
+        <div
+          className="app-modal-overlay"
+          onClick={() => {
+            if (!deleting) cancelDeleteConfirm();
+          }}
+        >
+          <div
+            ref={deleteModalRef}
+            className="app-modal app-modal--confirm"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="app-delete-title"
+            aria-describedby="app-delete-desc"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="app-delete-title">Delete Application{(deleteTargets.length > 1 ? "s" : "")}</h3>
+            <p id="app-delete-desc">
               {deleteTargets.length === 1 ? `Delete application ${deleteTargets[0]}?` : `Delete ${deleteTargets.length} selected applications?`}
             </p>
             <div className="app-modal-actions">
-              <button type="button" className="app-secondary-btn" onClick={cancelDeleteConfirm}>Cancel</button>
+              <button ref={deleteCancelRef} type="button" className="app-secondary-btn" disabled={deleting} onClick={cancelDeleteConfirm}>Cancel</button>
               <button type="button" className="app-danger-btn" disabled={deleting} onClick={handleDeleteConfirm}>
                 {deleting ? "Deleting..." : "Delete"}
               </button>
@@ -903,12 +936,19 @@ const Applications = () => {
       {/* @@PART_E@@ */}
       {drawerApp && (
         <div className="app-drawer-overlay" onClick={closeDrawer}>
-          <div className="app-drawer" onClick={(e) => e.stopPropagation()}>
+          <div
+            ref={drawerRef}
+            className="app-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="app-drawer-title"
+            onClick={(e) => e.stopPropagation()}
+          >
             <button type="button" className="app-drawer-close" onClick={closeDrawer} aria-label="Close candidate preview">
               <X size={20} />
             </button>
             <div className="app-drawer-header">
-              <h2>Candidate Preview</h2>
+              <h2 id="app-drawer-title">Candidate Preview</h2>
               <p className="app-drawer-subtitle">{drawerApp.name} · {STATUS_CONFIG[drawerApp.status]?.label}</p>
             </div>
             <div className="app-drawer-tabs">

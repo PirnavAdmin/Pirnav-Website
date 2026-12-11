@@ -3,7 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import { FaArrowLeft, FaCheckCircle } from "react-icons/fa";
 import "./Careers.css";
 import { buildApiUrl } from "../../config/api";
-import HoneypotField, { getHoneypotValue } from "../Common/HoneypotField";
+import HoneypotField from "../Common/HoneypotField";
+import { getHoneypotValue } from "../Common/honeypotUtils";
 import { LIMITS, normalizeEmailInput, validateEmail } from "../../utils/formValidation";
 import {
   formatDeadlineDate,

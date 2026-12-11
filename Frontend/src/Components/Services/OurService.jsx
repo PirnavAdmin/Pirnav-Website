@@ -1,5 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useModalFocus } from "../../hooks/useModalFocus";
 import {
   ArrowRight,
   ArrowUp,
@@ -92,6 +93,7 @@ function renderIcon(name, size = 24, className = "") {
 export default function OurService() {
   const navigate = useNavigate();
   const catalogSectionRef = useRef(null);
+  const serviceModalRef = useRef(null);
   const [activeCategory, setActiveCategory] = useState("all");
   const [showAllServices, setShowAllServices] = useState(false);
   const [selectedService, setSelectedService] = useState(() => {
@@ -116,22 +118,11 @@ export default function OurService() {
     return SERVICES_CATALOG.filter((s) => s.category === activeCategory);
   }, [activeCategory, showAllServices, featuredServices]);
 
-  useEffect(() => {
-    if (!selectedService) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") {
-        setSelectedService(null);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [selectedService]);
+  useModalFocus({
+    isOpen: Boolean(selectedService),
+    onClose: () => setSelectedService(null),
+    modalRef: serviceModalRef,
+  });
 
   const handleCategorySelect = (categoryId) => {
     setActiveCategory(categoryId);
@@ -392,6 +383,7 @@ export default function OurService() {
           onClick={() => setSelectedService(null)}
         >
           <div
+            ref={serviceModalRef}
             className="srv-modal"
             role="dialog"
             aria-modal="true"

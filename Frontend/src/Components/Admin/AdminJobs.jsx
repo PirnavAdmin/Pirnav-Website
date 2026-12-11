@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useModalFocus } from "../../hooks/useModalFocus";
 import {
   ArrowLeft,
   ArrowRight,
@@ -347,10 +348,22 @@ const AdminJobs = () => {
   const [activeTab, setActiveTab] = useState("details");
   const [previewDevice, setPreviewDevice] = useState("desktop");
   const [deleteModal, setDeleteModal] = useState(false);
+  const deleteModalRef = useRef(null);
+  const deleteCancelRef = useRef(null);
   const [editingJob, setEditingJob] = useState(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
+
+  useModalFocus({
+    isOpen: deleteModal,
+    onClose: () => {
+      if (!deleting) setDeleteModal(false);
+    },
+    modalRef: deleteModalRef,
+    initialFocusRef: deleteCancelRef,
+    disableEscape: deleting,
+  });
   const [openId, setOpenId] = useState("first");
   const [serverError, setServerError] = useState("");
 
@@ -1682,15 +1695,29 @@ const AdminJobs = () => {
       )}
 
       {deleteModal && (
-        <div className="modal-overlay">
-          <div className="modal">
-            <h3>Delete Job</h3>
-            <p>
+        <div
+          className="modal-overlay"
+          onClick={() => {
+            if (!deleting) setDeleteModal(false);
+          }}
+        >
+          <div
+            ref={deleteModalRef}
+            className="modal"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="job-delete-title"
+            aria-describedby="job-delete-desc"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="job-delete-title">Delete Job</h3>
+            <p id="job-delete-desc">
               Are you sure you want to delete{" "}
               <strong>{editingJob?.jobTitle || "this job"}</strong>?
             </p>
             <div className="modal-actions">
               <button
+                ref={deleteCancelRef}
                 type="button"
                 className="job-modal-cancel-btn"
                 onClick={() => setDeleteModal(false)}

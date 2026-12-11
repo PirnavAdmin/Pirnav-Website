@@ -39,6 +39,7 @@ import {
   TD_SECTION_NAV,
   TD_WHY_HIGHLIGHTS,
 } from "./training-development/trainingDevelopmentData.js";
+import "./shared/ServiceOverviewCommon.css";
 import "./training-development/TrainingDevelopmentPage.css";
 
 const ICON_MAP = {

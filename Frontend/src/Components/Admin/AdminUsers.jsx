@@ -20,6 +20,7 @@ import "./Admin.css";
 import "./AdminUsers.css";
 import { buildApiUrl } from "../../config/api";
 import { LIMITS, normalizeEmailInput, validateEmail } from "../../utils/formValidation";
+import { useModalFocus } from "../../hooks/useModalFocus";
 
 const ADMIN_API = buildApiUrl("Admin");
 const EMAIL_MAX_LENGTH = LIMITS.emailMax;
@@ -129,6 +130,39 @@ const AdminUsers = () => {
   const [resetPasswordVal, setResetPasswordVal] = useState("");
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [actionBusy, setActionBusy] = useState(false);
+
+  const editModalRef = useRef(null);
+  const resetModalRef = useRef(null);
+  const deleteModalRef = useRef(null);
+  const deleteCancelRef = useRef(null);
+
+  useModalFocus({
+    isOpen: Boolean(editTarget),
+    onClose: () => {
+      if (!actionBusy) setEditTarget(null);
+    },
+    modalRef: editModalRef,
+    disableEscape: actionBusy,
+  });
+
+  useModalFocus({
+    isOpen: Boolean(resetTarget),
+    onClose: () => {
+      if (!actionBusy) setResetTarget(null);
+    },
+    modalRef: resetModalRef,
+    disableEscape: actionBusy,
+  });
+
+  useModalFocus({
+    isOpen: Boolean(deleteTarget),
+    onClose: () => {
+      if (!actionBusy) setDeleteTarget(null);
+    },
+    modalRef: deleteModalRef,
+    initialFocusRef: deleteCancelRef,
+    disableEscape: actionBusy,
+  });
 
   const passwordStrength = getPasswordStrength(form.password);
 
@@ -779,10 +813,23 @@ const AdminUsers = () => {
 
       {/* Edit User Modal */}
       {editTarget ? (
-        <div className="admin-usr-modal-backdrop" role="presentation">
-          <div className="admin-usr-modal" role="dialog" aria-modal="true">
+        <div
+          className="admin-usr-modal-backdrop"
+          role="presentation"
+          onClick={() => {
+            if (!actionBusy) setEditTarget(null);
+          }}
+        >
+          <div
+            ref={editModalRef}
+            className="admin-usr-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="usr-edit-modal-title"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="admin-usr-modal-head">
-              <h3>Edit Admin User</h3>
+              <h3 id="usr-edit-modal-title">Edit Admin User</h3>
               <button
                 type="button"
                 className="admin-usr-icon-btn"
@@ -836,10 +883,23 @@ const AdminUsers = () => {
 
       {/* Reset Password Modal */}
       {resetTarget ? (
-        <div className="admin-usr-modal-backdrop" role="presentation">
-          <div className="admin-usr-modal" role="dialog" aria-modal="true">
+        <div
+          className="admin-usr-modal-backdrop"
+          role="presentation"
+          onClick={() => {
+            if (!actionBusy) setResetTarget(null);
+          }}
+        >
+          <div
+            ref={resetModalRef}
+            className="admin-usr-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="usr-reset-modal-title"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="admin-usr-modal-head">
-              <h3>Reset Password — {resetTarget.username}</h3>
+              <h3 id="usr-reset-modal-title">Reset Password — {resetTarget.username}</h3>
               <button
                 type="button"
                 className="admin-usr-icon-btn"
@@ -881,29 +941,46 @@ const AdminUsers = () => {
 
       {/* Delete Confirmation Modal */}
       {deleteTarget ? (
-        <div className="admin-usr-modal-backdrop" role="presentation">
-          <div className="admin-usr-modal" role="dialog" aria-modal="true">
+        <div
+          className="admin-usr-modal-backdrop"
+          role="presentation"
+          onClick={() => {
+            if (!actionBusy) setDeleteTarget(null);
+          }}
+        >
+          <div
+            ref={deleteModalRef}
+            className="admin-usr-modal"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="usr-delete-modal-title"
+            aria-describedby="usr-delete-modal-desc"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="admin-usr-modal-head">
-              <h3>Delete Admin User</h3>
+              <h3 id="usr-delete-modal-title">Delete Admin User</h3>
               <button
                 type="button"
                 className="admin-usr-icon-btn"
                 onClick={() => setDeleteTarget(null)}
                 aria-label="Close modal"
+                disabled={actionBusy}
               >
                 <X size={15} />
               </button>
             </div>
             <div className="admin-usr-modal-body">
-              <p style={{ margin: 0, fontSize: 13, color: "#475569" }}>
+              <p id="usr-delete-modal-desc" style={{ margin: 0, fontSize: 13, color: "#475569" }}>
                 Are you sure you want to delete <strong>{deleteTarget.username}</strong> (
                 {deleteTarget.email})?
               </p>
               <div className="admin-usr-modal-footer">
                 <button
+                  ref={deleteCancelRef}
                   type="button"
                   className="admin-usr-btn-outline"
                   onClick={() => setDeleteTarget(null)}
+                  disabled={actionBusy}
                 >
                   Cancel
                 </button>

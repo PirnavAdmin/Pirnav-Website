@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { useModalFocus } from "../../hooks/useModalFocus";
 import {
   Briefcase,
   CalendarDays,
@@ -523,6 +524,18 @@ const InterviewFeedback = () => {
   const [savingMode, setSavingMode] = useState("");
   const [notice, setNotice] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const deleteModalRef = useRef(null);
+  const deleteCancelRef = useRef(null);
+
+  useModalFocus({
+    isOpen: Boolean(deleteTarget),
+    onClose: () => {
+      if (savingMode !== "delete") setDeleteTarget(null);
+    },
+    modalRef: deleteModalRef,
+    initialFocusRef: deleteCancelRef,
+    disableEscape: savingMode === "delete",
+  });
 
   const getHeaders = useCallback(() => {
     const token = localStorage.getItem("adminToken");
@@ -1330,15 +1343,29 @@ const InterviewFeedback = () => {
 
       {/* Delete Confirmation Modal */}
       {deleteTarget ? (
-        <div className="modal-overlay">
-          <div className="modal">
-            <h3>Delete Interview Feedback</h3>
-            <p>
+        <div
+          className="modal-overlay"
+          onClick={() => {
+            if (savingMode !== "delete") setDeleteTarget(null);
+          }}
+        >
+          <div
+            ref={deleteModalRef}
+            className="modal"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="fb-delete-title"
+            aria-describedby="fb-delete-desc"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="fb-delete-title">Delete Interview Feedback</h3>
+            <p id="fb-delete-desc">
               Are you sure you want to delete feedback for{" "}
               <strong>{deleteTarget.candidateName}</strong>?
             </p>
             <div className="modal-actions">
               <button
+                ref={deleteCancelRef}
                 type="button"
                 className="job-modal-cancel-btn"
                 onClick={() => setDeleteTarget(null)}

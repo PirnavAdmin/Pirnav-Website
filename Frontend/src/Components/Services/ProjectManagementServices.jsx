@@ -51,6 +51,7 @@ import {
   PM_TOOLS,
   PM_WHY_ITEMS,
 } from "./project-management/projectManagementData.js";
+import "./shared/ServiceOverviewCommon.css";
 import "./project-management/ProjectManagementPage.css";
 
 const ICON_MAP = {

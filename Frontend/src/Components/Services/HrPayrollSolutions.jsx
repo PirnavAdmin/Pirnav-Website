@@ -52,6 +52,7 @@ import {
   HR_SHOWCASE_TABS,
   HR_WHY_ITEMS,
 } from "./hr-payroll/hrPayrollData.js";
+import "./shared/ServiceOverviewCommon.css";
 import "./hr-payroll/HrPayrollPage.css";
 
 const CAPABILITY_ICON_MAP = {

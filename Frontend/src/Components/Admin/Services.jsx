@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   Plus,
   Pencil,
@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import "./Admin.css";
 import { buildApiUrl } from "../../config/api";
+import { useModalFocus } from "../../hooks/useModalFocus";
 
 const API_BASE = buildApiUrl("Services");
 
@@ -17,6 +18,13 @@ const AdminServices = () => {
   const [showModal, setShowModal] = useState(false);
   const [editing, setEditing] = useState(null);
   const [loading, setLoading] = useState(false);
+  const serviceModalRef = useRef(null);
+
+  useModalFocus({
+    isOpen: showModal,
+    onClose: () => setShowModal(false),
+    modalRef: serviceModalRef,
+  });
 
   const [form, setForm] = useState({
     title: "",
@@ -225,9 +233,16 @@ const AdminServices = () => {
 
       {/* MODAL */}
       {showModal && (
-        <div className="modal-overlay">
-          <div className="modal">
-            <h3>{editing ? "Edit Service" : "Add Service"}</h3>
+        <div className="modal-overlay" onClick={() => setShowModal(false)}>
+          <div
+            ref={serviceModalRef}
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-srv-modal-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="admin-srv-modal-title">{editing ? "Edit Service" : "Add Service"}</h3>
 
             <input
               placeholder="Service Name"

@@ -23,8 +23,6 @@ import "./Dashboard.css";
 import ClientsSection from "./ClientsSection.jsx";
 import securityImageMain from "../../assets/security1.png";
 import securityImageSmall from "../../assets/security2.jpg";
-import whyThreatImage from "../../assets/research.jpg";
-import whySecurityImage from "../../assets/creative-team.jpg";
 import { blogPosts } from "./blogData";
 
 const approachSteps = [

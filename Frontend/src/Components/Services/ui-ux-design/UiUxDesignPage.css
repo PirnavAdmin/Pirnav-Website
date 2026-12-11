@@ -1,92 +1,22 @@
-/* Scoped styles for the UI/UX Design Full Service Overview Page */
+/* Scoped styles for the UI/UX Design Full Service Overview Page
+   (Base container, section, kicker, breadcrumb, buttons, subnav, FAQ, and CTA live in ../shared/ServiceOverviewCommon.css) */
 .ux-page {
-  --ux-navbar-h: 4rem;
-  --ux-subnav-h: 3.35rem;
-  --ux-navy-950: #071926;
-  --ux-navy-900: #0b2334;
+  --ux-navbar-h: var(--srv-navbar-h);
+  --ux-subnav-h: var(--srv-subnav-h);
+  --ux-navy-950: var(--srv-navy-950);
+  --ux-navy-900: var(--srv-navy-900);
   --ux-teal-700: #095b6b;
-  --ux-teal-600: #0b7286;
-  --ux-teal-500: #0d9488;
-  --ux-teal-300: #2dd4bf;
-  --ux-heading: #0b1f2b;
-  --ux-text: #455a69;
+  --ux-teal-600: var(--srv-teal-600);
+  --ux-teal-500: var(--srv-teal-500);
+  --ux-teal-300: var(--srv-teal-300);
+  --ux-heading: var(--srv-heading);
+  --ux-text: var(--srv-text);
   --ux-muted: #647b8c;
-  --ux-border: rgba(11, 114, 134, 0.16);
+  --ux-border: var(--srv-border);
   --ux-surface: #ffffff;
-  --ux-surface-alt: #f5f9fa;
-  --ux-shadow-sm: 0 4px 16px rgba(9, 32, 48, 0.05);
-  --ux-shadow-md: 0 12px 32px rgba(9, 32, 48, 0.09);
-  --ux-container: min(77.5rem, calc(100% - 2.5rem));
-
-  width: 100%;
-  padding-top: var(--ux-navbar-h);
-  background: #ffffff;
-  color: var(--ux-text);
-  font-family: "Segoe UI", Arial, sans-serif;
-}
-
-.ux-container {
-  width: var(--ux-container);
-  margin-inline: auto;
-}
-
-.ux-section {
-  padding-block: clamp(2.75rem, 5vw, 4.25rem);
-  scroll-margin-top: calc(var(--ux-navbar-h) + var(--ux-subnav-h) + 0.75rem);
-}
-
-.ux-section--alt {
-  background: var(--ux-surface-alt);
-  border-top: 1px solid rgba(11, 114, 134, 0.08);
-  border-bottom: 1px solid rgba(11, 114, 134, 0.08);
-}
-
-.ux-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ux-teal-600);
-}
-
-.ux-kicker::before {
-  content: "";
-  width: 1.5rem;
-  height: 2px;
-  background: var(--ux-teal-500);
-}
-
-.ux-section-title {
-  margin: 0.65rem 0 0;
-  color: var(--ux-heading);
-  font-size: clamp(1.65rem, 2.7vw, 2.25rem);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-
-.ux-section-desc {
-  margin: 0.9rem 0 0;
-  color: var(--ux-text);
-  font-size: clamp(0.95rem, 1.12vw, 1.03rem);
-  line-height: 1.72;
-}
-
-.ux-section-header {
-  max-width: 44rem;
-  margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
-}
-
-.ux-section-header--center {
-  text-align: center;
-  margin-inline: auto;
-}
-
-.ux-section-header--center .ux-kicker::before {
-  display: none;
+  --ux-surface-alt: var(--srv-surface-alt);
+  --ux-shadow-sm: var(--srv-shadow-sm);
+  --ux-shadow-md: var(--srv-shadow-md);
 }
 
 /* Subtle scroll reveal */
@@ -703,43 +633,13 @@
 /* =========================================================
    9. FAQS
    ========================================================= */
-.ux-faq-wrap {
-  max-width: 52rem;
-  margin-inline: auto;
-}
-
-.ux-faq-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
 .ux-faq-item {
   border-radius: 0.55rem;
-  background: #ffffff;
-  border: 1px solid rgba(11, 114, 134, 0.16);
-  overflow: hidden;
-  transition: border-color 0.22s ease;
-}
-
-.ux-faq-item.is-open {
-  border-color: var(--ux-teal-500);
+  border-color: rgba(11, 114, 134, 0.16);
 }
 
 .ux-faq-trigger {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.05rem 1.25rem;
-  border: none;
-  background: transparent;
-  color: var(--ux-heading);
   font-size: 0.97rem;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
 }
 
 .ux-faq-trigger:hover {
@@ -747,21 +647,8 @@
   color: var(--ux-teal-600);
 }
 
-.ux-faq-trigger:focus-visible {
-  outline: 2px solid var(--ux-teal-500);
-  outline-offset: -2px;
-}
-
 .ux-faq-icon {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
   border-radius: 0.35rem;
-  background: var(--ux-surface-alt);
-  color: var(--ux-teal-600);
 }
 
 .ux-faq-item.is-open .ux-faq-icon {
@@ -770,74 +657,28 @@
 }
 
 .ux-faq-collapse {
-  display: grid;
-  grid-template-rows: 0fr;
   transition: grid-template-rows 0.28s ease;
 }
 
-.ux-faq-item.is-open .ux-faq-collapse {
-  grid-template-rows: 1fr;
-}
-
-.ux-faq-collapse__inner {
-  overflow: hidden;
-}
-
-.ux-faq-answer {
-  margin: 0;
-  padding: 0 1.25rem 1.15rem;
-  color: var(--ux-text);
-  font-size: 0.93rem;
-  line-height: 1.65;
-}
-
 /* =========================================================
-   10. FINAL CTA BANNER
+   10. FINAL CTA BANNER (UI/UX overrides)
    ========================================================= */
 .ux-cta-section {
   padding-block: 1.5rem clamp(3rem, 5vw, 4.25rem);
 }
 
 .ux-cta-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: clamp(1.5rem, 3vw, 2.5rem);
-  padding: clamp(2rem, 4vw, 2.75rem) clamp(1.75rem, 4vw, 3rem);
   border-radius: 0.85rem;
   background: linear-gradient(120deg, #071b2a 0%, #0b2d40 54%, #0b6e7f 100%);
-  color: #ffffff;
   box-shadow: var(--ux-shadow-md);
 }
 
-.ux-cta-banner__copy {
-  max-width: 42rem;
-}
-
-.ux-cta-banner__title {
-  margin: 0;
-  font-size: clamp(1.35rem, 2.3vw, 1.9rem);
-  font-weight: 700;
-  line-height: 1.25;
-  color: #ffffff;
-}
-
-.ux-cta-banner__desc {
-  margin: 0.55rem 0 0;
-  color: rgba(226, 238, 245, 0.88);
-  font-size: 0.98rem;
-  line-height: 1.6;
-}
-
 .ux-btn--light {
-  background: #ffffff;
-  color: #0b1f2b;
   white-space: nowrap;
 }
 
 .ux-btn--light:hover {
   background: #ecfeff;
-  transform: translateY(-1px);
 }
 
 /* =========================================================

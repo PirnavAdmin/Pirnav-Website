@@ -1,90 +1,20 @@
-/* Scoped styles for the HR & Payroll Solutions Full Service Overview Page */
+/* Scoped styles for the HR & Payroll Solutions Full Service Overview Page
+   (Base container, section, kicker, breadcrumb, buttons, subnav, FAQ, and CTA live in ../shared/ServiceOverviewCommon.css) */
 .hr-page {
-  --hr-navbar-h: 4rem;
-  --hr-subnav-h: 3.35rem;
-  --hr-navy-950: #071926;
-  --hr-navy-900: #0b2334;
-  --hr-teal-600: #0b7286;
-  --hr-teal-500: #0d9488;
-  --hr-teal-300: #2dd4bf;
+  --hr-navbar-h: var(--srv-navbar-h);
+  --hr-subnav-h: var(--srv-subnav-h);
+  --hr-navy-950: var(--srv-navy-950);
+  --hr-navy-900: var(--srv-navy-900);
+  --hr-teal-600: var(--srv-teal-600);
+  --hr-teal-500: var(--srv-teal-500);
+  --hr-teal-300: var(--srv-teal-300);
   --hr-cyan-600: #0891b2;
-  --hr-heading: #0b1f2b;
-  --hr-text: #455a69;
-  --hr-border: rgba(11, 114, 134, 0.16);
-  --hr-surface-alt: #f5f9fa;
-  --hr-shadow-sm: 0 4px 16px rgba(9, 32, 48, 0.05);
-  --hr-shadow-md: 0 12px 32px rgba(9, 32, 48, 0.09);
-  --hr-container: min(77.5rem, calc(100% - 2.5rem));
-
-  width: 100%;
-  padding-top: var(--hr-navbar-h);
-  background: #ffffff;
-  color: var(--hr-text);
-  font-family: "Segoe UI", Arial, sans-serif;
-}
-
-.hr-container {
-  width: var(--hr-container);
-  margin-inline: auto;
-}
-
-.hr-section {
-  padding-block: clamp(2.75rem, 5vw, 4.25rem);
-  scroll-margin-top: calc(var(--hr-navbar-h) + var(--hr-subnav-h) + 0.75rem);
-}
-
-.hr-section--alt {
-  background: var(--hr-surface-alt);
-  border-top: 1px solid rgba(11, 114, 134, 0.08);
-  border-bottom: 1px solid rgba(11, 114, 134, 0.08);
-}
-
-.hr-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--hr-teal-600);
-}
-
-.hr-kicker::before {
-  content: "";
-  width: 1.5rem;
-  height: 2px;
-  background: var(--hr-teal-500);
-}
-
-.hr-section-title {
-  margin: 0.65rem 0 0;
-  color: var(--hr-heading);
-  font-size: clamp(1.65rem, 2.7vw, 2.25rem);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-
-.hr-section-desc {
-  margin: 0.85rem 0 0;
-  color: var(--hr-text);
-  font-size: clamp(0.95rem, 1.12vw, 1.03rem);
-  line-height: 1.72;
-}
-
-.hr-section-header {
-  max-width: 44rem;
-  margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
-}
-
-.hr-section-header--center {
-  text-align: center;
-  margin-inline: auto;
-}
-
-.hr-section-header--center .hr-kicker::before {
-  display: none;
+  --hr-heading: var(--srv-heading);
+  --hr-text: var(--srv-text);
+  --hr-border: var(--srv-border);
+  --hr-surface-alt: var(--srv-surface-alt);
+  --hr-shadow-sm: var(--srv-shadow-sm);
+  --hr-shadow-md: var(--srv-shadow-md);
 }
 
 .hr-reveal {
@@ -1050,43 +980,13 @@
 /* =========================================================
    13. FAQS & 14. FINAL CTA BANNER
    ========================================================= */
-.hr-faq-wrap {
-  max-width: 52rem;
-  margin-inline: auto;
-}
-
-.hr-faq-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
 .hr-faq-item {
   border-radius: 0.55rem;
-  background: #ffffff;
-  border: 1px solid rgba(11, 114, 134, 0.16);
-  overflow: hidden;
-  transition: border-color 0.22s ease;
-}
-
-.hr-faq-item.is-open {
-  border-color: var(--hr-teal-500);
+  border-color: rgba(11, 114, 134, 0.16);
 }
 
 .hr-faq-trigger {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.05rem 1.25rem;
-  border: none;
-  background: transparent;
-  color: var(--hr-heading);
   font-size: 0.97rem;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
 }
 
 .hr-faq-trigger:hover {
@@ -1094,21 +994,8 @@
   color: var(--hr-teal-600);
 }
 
-.hr-faq-trigger:focus-visible {
-  outline: 2px solid var(--hr-teal-500);
-  outline-offset: -2px;
-}
-
 .hr-faq-icon {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
   border-radius: 0.35rem;
-  background: var(--hr-surface-alt);
-  color: var(--hr-teal-600);
 }
 
 .hr-faq-item.is-open .hr-faq-icon {
@@ -1117,25 +1004,7 @@
 }
 
 .hr-faq-collapse {
-  display: grid;
-  grid-template-rows: 0fr;
   transition: grid-template-rows 0.28s ease;
-}
-
-.hr-faq-item.is-open .hr-faq-collapse {
-  grid-template-rows: 1fr;
-}
-
-.hr-faq-collapse__inner {
-  overflow: hidden;
-}
-
-.hr-faq-answer {
-  margin: 0;
-  padding: 0 1.25rem 1.15rem;
-  color: var(--hr-text);
-  font-size: 0.93rem;
-  line-height: 1.65;
 }
 
 .hr-cta-section {
@@ -1143,45 +1012,17 @@
 }
 
 .hr-cta-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: clamp(1.5rem, 3vw, 2.5rem);
-  padding: clamp(2rem, 4vw, 2.75rem) clamp(1.75rem, 4vw, 3rem);
   border-radius: 0.85rem;
   background: linear-gradient(120deg, #071b2a 0%, #0b2d40 54%, #0b6e7f 100%);
-  color: #ffffff;
   box-shadow: var(--hr-shadow-md);
 }
 
-.hr-cta-banner__copy {
-  max-width: 42rem;
-}
-
-.hr-cta-banner__title {
-  margin: 0;
-  font-size: clamp(1.35rem, 2.3vw, 1.9rem);
-  font-weight: 700;
-  line-height: 1.25;
-  color: #ffffff;
-}
-
-.hr-cta-banner__desc {
-  margin: 0.55rem 0 0;
-  color: rgba(226, 238, 245, 0.88);
-  font-size: 0.98rem;
-  line-height: 1.6;
-}
-
 .hr-btn--light {
-  background: #ffffff;
-  color: #0b1f2b;
   white-space: nowrap;
 }
 
 .hr-btn--light:hover {
   background: #ecfeff;
-  transform: translateY(-1px);
 }
 
 @keyframes hrFadeIn {

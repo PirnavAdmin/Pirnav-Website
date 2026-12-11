@@ -1,5 +1,6 @@
-import React, { useEffect } from "react";
+import React, { useRef } from "react";
 import { ProductPreviewContent } from "./ProductPreviewPanel";
+import { useModalFocus } from "../../hooks/useModalFocus";
 
 export default function MobileProductPreview({
   product,
@@ -9,23 +10,20 @@ export default function MobileProductPreview({
   onBookDemo,
   onClose,
 }) {
-  useEffect(() => {
-    if (!isOpen || !product) return undefined;
+  const drawerRef = useRef(null);
 
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape") {
-        onClose?.();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, product, onClose]);
+  useModalFocus({
+    isOpen: Boolean(isOpen && product),
+    onClose,
+    modalRef: drawerRef,
+  });
 
   if (!isOpen || !product) return null;
 
   return (
     <div className="prod-mobile-drawer-backdrop" onClick={onClose}>
       <div
+        ref={drawerRef}
         className="prod-mobile-drawer"
         role="dialog"
         aria-modal="true"

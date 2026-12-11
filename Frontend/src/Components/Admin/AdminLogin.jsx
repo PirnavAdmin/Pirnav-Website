@@ -183,7 +183,7 @@ const AdminLogin = () => {
  
       navigate("/admin");
  
-    } catch (error) {
+    } catch {
       setErrors({ api: "Server not reachable." });
     } finally {
       setLoading(false);

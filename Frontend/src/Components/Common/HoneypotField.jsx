@@ -9,9 +9,6 @@ const hiddenStyle = {
   overflow: "hidden",
 };
 
-export const getHoneypotValue = (formElement) =>
-  formElement?.elements?.website?.value || "";
-
 function HoneypotField() {
   return (
     <div style={hiddenStyle} aria-hidden="true">

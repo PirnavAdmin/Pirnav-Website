@@ -130,7 +130,7 @@ const ContactUs = () => {
     }, 250);
 
     return () => clearTimeout(timer);
-  }, [location.pathname, location.search, location.hash]);
+  }, [location.pathname, location.search, location.hash, location.state?.scrollToForm]);
 
   const handleCopy = async (fieldKey, value) => {
     try {

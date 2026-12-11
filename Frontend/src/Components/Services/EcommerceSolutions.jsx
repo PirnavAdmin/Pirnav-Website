@@ -39,6 +39,7 @@ import {
   EC_TECHNOLOGIES,
   EC_WORKFLOW_STEPS,
 } from "./ecommerce-solutions/ecommerceSolutionsData.js";
+import "./shared/ServiceOverviewCommon.css";
 import "./ecommerce-solutions/EcommerceSolutionsPage.css";
 
 const NAV_ICON_MAP = {

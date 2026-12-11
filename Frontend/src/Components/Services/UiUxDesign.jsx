@@ -36,6 +36,7 @@ import {
   UIUX_SHOWCASE_ITEMS,
   UIUX_TOOLS,
 } from "./ui-ux-design/uiUxDesignData.js";
+import "./shared/ServiceOverviewCommon.css";
 import "./ui-ux-design/UiUxDesignPage.css";
 
 const NAV_ICON_MAP = {

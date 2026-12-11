@@ -1,82 +1,19 @@
-/* Scoped styles for the E-Commerce Solutions Full Service Overview Page */
+/* Scoped styles for the E-Commerce Solutions Full Service Overview Page
+   (Base container, section, kicker, breadcrumb, buttons, subnav, FAQ, and CTA live in ../shared/ServiceOverviewCommon.css) */
 .ec-page {
-  --ec-navbar-h: 4rem;
-  --ec-subnav-h: 3.35rem;
-  --ec-navy-950: #071926;
-  --ec-navy-900: #0b2334;
-  --ec-teal-600: #0b7286;
-  --ec-teal-500: #0d9488;
-  --ec-teal-300: #2dd4bf;
-  --ec-heading: #0b1f2b;
-  --ec-text: #455a69;
-  --ec-border: rgba(11, 114, 134, 0.16);
-  --ec-surface-alt: #f5f9fa;
-  --ec-shadow-sm: 0 4px 16px rgba(9, 32, 48, 0.05);
-  --ec-shadow-md: 0 12px 32px rgba(9, 32, 48, 0.09);
-  --ec-container: min(77.5rem, calc(100% - 2.5rem));
-
-  width: 100%;
-  padding-top: var(--ec-navbar-h);
-  background: #ffffff;
-  color: var(--ec-text);
-  font-family: "Segoe UI", Arial, sans-serif;
-}
-
-.ec-container {
-  width: var(--ec-container);
-  margin-inline: auto;
-}
-
-.ec-section {
-  padding-block: clamp(2.75rem, 5vw, 4.25rem);
-  scroll-margin-top: calc(var(--ec-navbar-h) + var(--ec-subnav-h) + 0.75rem);
-}
-
-.ec-section--alt {
-  background: var(--ec-surface-alt);
-  border-top: 1px solid rgba(11, 114, 134, 0.08);
-  border-bottom: 1px solid rgba(11, 114, 134, 0.08);
-}
-
-.ec-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ec-teal-600);
-}
-
-.ec-kicker::before {
-  content: "";
-  width: 1.5rem;
-  height: 2px;
-  background: var(--ec-teal-500);
-}
-
-.ec-section-title {
-  margin: 0.65rem 0 0;
-  color: var(--ec-heading);
-  font-size: clamp(1.65rem, 2.7vw, 2.25rem);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
-}
-
-.ec-section-header {
-  max-width: 44rem;
-  margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
-}
-
-.ec-section-header--center {
-  text-align: center;
-  margin-inline: auto;
-}
-
-.ec-section-header--center .ec-kicker::before {
-  display: none;
+  --ec-navbar-h: var(--srv-navbar-h);
+  --ec-subnav-h: var(--srv-subnav-h);
+  --ec-navy-950: var(--srv-navy-950);
+  --ec-navy-900: var(--srv-navy-900);
+  --ec-teal-600: var(--srv-teal-600);
+  --ec-teal-500: var(--srv-teal-500);
+  --ec-teal-300: var(--srv-teal-300);
+  --ec-heading: var(--srv-heading);
+  --ec-text: var(--srv-text);
+  --ec-border: var(--srv-border);
+  --ec-surface-alt: var(--srv-surface-alt);
+  --ec-shadow-sm: var(--srv-shadow-sm);
+  --ec-shadow-md: var(--srv-shadow-md);
 }
 
 /* Scroll reveal */
@@ -738,43 +675,13 @@
 /* =========================================================
    9. FAQS
    ========================================================= */
-.ec-faq-wrap {
-  max-width: 52rem;
-  margin-inline: auto;
-}
-
-.ec-faq-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
 .ec-faq-item {
   border-radius: 0.55rem;
-  background: #ffffff;
-  border: 1px solid rgba(11, 114, 134, 0.16);
-  overflow: hidden;
-  transition: border-color 0.22s ease;
-}
-
-.ec-faq-item.is-open {
-  border-color: var(--ec-teal-500);
+  border-color: rgba(11, 114, 134, 0.16);
 }
 
 .ec-faq-trigger {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.05rem 1.25rem;
-  border: none;
-  background: transparent;
-  color: var(--ec-heading);
   font-size: 0.97rem;
-  font-weight: 600;
-  text-align: left;
-  cursor: pointer;
 }
 
 .ec-faq-trigger:hover {
@@ -782,21 +689,8 @@
   color: var(--ec-teal-600);
 }
 
-.ec-faq-trigger:focus-visible {
-  outline: 2px solid var(--ec-teal-500);
-  outline-offset: -2px;
-}
-
 .ec-faq-icon {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
   border-radius: 0.35rem;
-  background: var(--ec-surface-alt);
-  color: var(--ec-teal-600);
 }
 
 .ec-faq-item.is-open .ec-faq-icon {
@@ -805,74 +699,28 @@
 }
 
 .ec-faq-collapse {
-  display: grid;
-  grid-template-rows: 0fr;
   transition: grid-template-rows 0.28s ease;
 }
 
-.ec-faq-item.is-open .ec-faq-collapse {
-  grid-template-rows: 1fr;
-}
-
-.ec-faq-collapse__inner {
-  overflow: hidden;
-}
-
-.ec-faq-answer {
-  margin: 0;
-  padding: 0 1.25rem 1.15rem;
-  color: var(--ec-text);
-  font-size: 0.93rem;
-  line-height: 1.65;
-}
-
 /* =========================================================
-   10. FINAL CTA BANNER
+   10. FINAL CTA BANNER (E-Commerce overrides)
    ========================================================= */
 .ec-cta-section {
   padding-block: 1.5rem clamp(3rem, 5vw, 4.25rem);
 }
 
 .ec-cta-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: clamp(1.5rem, 3vw, 2.5rem);
-  padding: clamp(2rem, 4vw, 2.75rem) clamp(1.75rem, 4vw, 3rem);
   border-radius: 0.85rem;
   background: linear-gradient(120deg, #071b2a 0%, #0b2d40 54%, #0b6e7f 100%);
-  color: #ffffff;
   box-shadow: var(--ec-shadow-md);
 }
 
-.ec-cta-banner__copy {
-  max-width: 42rem;
-}
-
-.ec-cta-banner__title {
-  margin: 0;
-  font-size: clamp(1.35rem, 2.3vw, 1.9rem);
-  font-weight: 700;
-  line-height: 1.25;
-  color: #ffffff;
-}
-
-.ec-cta-banner__desc {
-  margin: 0.55rem 0 0;
-  color: rgba(226, 238, 245, 0.88);
-  font-size: 0.98rem;
-  line-height: 1.6;
-}
-
 .ec-btn--light {
-  background: #ffffff;
-  color: #0b1f2b;
   white-space: nowrap;
 }
 
 .ec-btn--light:hover {
   background: #ecfeff;
-  transform: translateY(-1px);
 }
 
 @keyframes ecFadeIn {

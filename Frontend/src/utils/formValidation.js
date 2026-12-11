@@ -16,7 +16,7 @@ const emailPattern = /^[a-zA-Z0-9._%+-]{1,40}@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 const htmlTagPattern = /<[^>]*>/;
 const urlPattern = /\b(?:https?:\/\/|www\.|[a-z0-9-]+\.(?:com|net|org|in|co|io|info|biz)\b)/i;
 const repeatedPunctuationPattern = /([!?.,])\1{3,}/;
-const contactTextPattern = /^[\p{L}\p{N}\s.,!?'"()&:;+\-/\u2013\u2014\u2018\u2019\u201C\u201D\u2022%#@_\[\]*~]+$/u;
+const contactTextPattern = /^[\p{L}\p{N}\s.,!?'"()&:;+\-/\u2013\u2014\u2018\u2019\u201C\u201D\u2022%#@_[\]*~]+$/u;
 const typoEmailDomains = new Set([
   "imal.com",
   "imail.com",
@@ -113,16 +113,6 @@ const isRepeatedSingleCharacterText = (value = "") => {
 
 const isRepeatedLetterToken = (token = "") =>
   token.length >= 3 && /^([A-Za-z])\1+$/i.test(token);
-
-const getVowelRatio = (value = "") => {
-  const letters = value.replace(/[^A-Za-z]/g, "").toLowerCase();
-
-  if (!letters) {
-    return 0;
-  }
-
-  return (letters.match(/[aeiou]/g) || []).length / letters.length;
-};
 
 const hasUnnaturalLetterShape = (token = "") => {
   const letters = token.replace(/[^A-Za-z]/g, "").toLowerCase();

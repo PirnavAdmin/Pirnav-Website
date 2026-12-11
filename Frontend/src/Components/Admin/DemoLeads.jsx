@@ -24,7 +24,8 @@ import {
 import "./Admin.css";
 import "./DemoLeads.css";
 import { buildApiUrl } from "../../config/api";
-import { PIRNAV_PRODUCTS } from "../Common/ContactForm.jsx";
+import { PIRNAV_PRODUCTS } from "../Common/pirnavProducts.js";
+import { useModalFocus } from "../../hooks/useModalFocus";
 
 const DEMO_API = buildApiUrl("Demo");
 const ADMINS_API = buildApiUrl("Admin/admins");
@@ -134,6 +135,16 @@ const DemoLeads = () => {
   const [detailMenuOpen, setDetailMenuOpen] = useState(false);
   const [modalMode, setModalMode] = useState(null); // "status" | "assign" | "add" | "full"
   const [addForm, setAddForm] = useState(initialAddForm);
+  const dlModalRef = useRef(null);
+
+  useModalFocus({
+    isOpen: Boolean(modalMode),
+    onClose: () => {
+      if (!actionBusy) setModalMode(null);
+    },
+    modalRef: dlModalRef,
+    disableEscape: Boolean(actionBusy),
+  });
 
   const [statusForm, setStatusForm] = useState({
     status: "New",
@@ -1018,10 +1029,23 @@ const DemoLeads = () => {
 
       {/* Modals: Update Status / Assign / Add Demo Lead / Full Timeline */}
       {modalMode ? (
-        <div className="admin-dl-modal-backdrop" role="presentation">
-          <div className="admin-dl-modal" role="dialog" aria-modal="true">
+        <div
+          className="admin-dl-modal-backdrop"
+          role="presentation"
+          onClick={() => {
+            if (!actionBusy) setModalMode(null);
+          }}
+        >
+          <div
+            ref={dlModalRef}
+            className="admin-dl-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="dl-modal-title"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="admin-dl-modal-head">
-              <h3>
+              <h3 id="dl-modal-title">
                 {modalMode === "add"
                   ? "Add Demo Lead"
                   : modalMode === "assign"

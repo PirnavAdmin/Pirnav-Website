@@ -196,9 +196,28 @@ const AdminLayout = () => {
   const location = useLocation();
   const profileRef = useRef(null);
   const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
+  const [mobileOpenPath, setMobileOpenPath] = useState(null);
+  const [profileOpenPath, setProfileOpenPath] = useState(null);
   const [profile, setProfile] = useState(getInitialProfile);
+
+  const mobileOpen = mobileOpenPath === location.pathname;
+  const profileOpen = profileOpenPath === location.pathname;
+
+  const setMobileOpen = (updater) => {
+    setMobileOpenPath((current) => {
+      const isOpen = current === location.pathname;
+      const next = typeof updater === "function" ? updater(isOpen) : updater;
+      return next ? location.pathname : null;
+    });
+  };
+
+  const setProfileOpen = (updater) => {
+    setProfileOpenPath((current) => {
+      const isOpen = current === location.pathname;
+      const next = typeof updater === "function" ? updater(isOpen) : updater;
+      return next ? location.pathname : null;
+    });
+  };
 
   const handleLogout = () => {
     localStorage.clear();
@@ -213,11 +232,6 @@ const AdminLayout = () => {
 
     setCollapsed((current) => !current);
   };
-
-  useEffect(() => {
-    setMobileOpen(false);
-    setProfileOpen(false);
-  }, [location.pathname]);
 
   useEffect(() => {
     const applyProfile = (nextProfile) => {
@@ -290,14 +304,14 @@ const AdminLayout = () => {
   useEffect(() => {
     const handleClick = (event) => {
       if (profileRef.current && !profileRef.current.contains(event.target)) {
-        setProfileOpen(false);
+        setProfileOpenPath(null);
       }
     };
 
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
-        setProfileOpen(false);
-        setMobileOpen(false);
+        setProfileOpenPath(null);
+        setMobileOpenPath(null);
       }
     };
 

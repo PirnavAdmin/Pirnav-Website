@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FaComments, FaPaperPlane, FaRobot, FaTimes } from "react-icons/fa";
 import "./ChatWidget.css";
 import { buildApiUrl, jsonApiHeaders } from "../../config/api";
@@ -129,12 +129,13 @@ function ChatWidget() {
   const [currentStep, setCurrentStep] = useState("start");
   const bottomRef = useRef(null);
   const sessionIdRef = useRef(getSessionId());
+  const isLoadingRef = useRef(false);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [chatMessages, isLoading, isOpen]);
 
-  const resetChatSession = () => {
+  const resetChatSession = useCallback(() => {
     const nextSessionId = createSessionId();
     sessionIdRef.current = nextSessionId;
 
@@ -145,13 +146,13 @@ function ChatWidget() {
     setChatMessages([]);
     setChatSuggestions(fallbackSuggestions);
     setCurrentStep("start");
-  };
+  }, []);
 
-  const requestChatReply = async (message, options = {}) => {
+  const requestChatReply = useCallback(async (message, options = {}) => {
     const { appendUserMessage = true } = options;
     const trimmedMessage = message.trim();
 
-    if (!trimmedMessage || isLoading) {
+    if (!trimmedMessage || isLoadingRef.current) {
       return;
     }
 
@@ -165,6 +166,7 @@ function ChatWidget() {
     setChatInput("");
 
     try {
+      isLoadingRef.current = true;
       setIsLoading(true);
 
       const response = await fetch(CHAT_API, {
@@ -210,15 +212,16 @@ function ChatWidget() {
       setChatSuggestions(fallbackSuggestions);
       setCurrentStep("done");
     } finally {
+      isLoadingRef.current = false;
       setIsLoading(false);
     }
-  };
+  }, []);
 
-  const initializeChat = () => {
+  const initializeChat = useCallback(() => {
     resetChatSession();
     setHasInitialized(true);
     requestChatReply("Hello", { appendUserMessage: false });
-  };
+  }, [requestChatReply, resetChatSession]);
 
   useEffect(() => {
     if (!isOpen || hasInitialized) {
@@ -226,7 +229,7 @@ function ChatWidget() {
     }
 
     initializeChat();
-  }, [hasInitialized, isOpen]);
+  }, [hasInitialized, initializeChat, isOpen]);
 
   const handleSubmit = (event) => {
     event.preventDefault();

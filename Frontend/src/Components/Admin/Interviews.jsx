@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useModalFocus } from "../../hooks/useModalFocus";
 import {
   Briefcase,
   Building2,
@@ -470,6 +471,35 @@ const Interviews = () => {
   const [saving, setSaving] = useState(false);
   const [cancelTarget, setCancelTarget] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+
+  const scheduleModalRef = useRef(null);
+  const cancelModalRef = useRef(null);
+  const cancelKeepBtnRef = useRef(null);
+  const deleteModalRef = useRef(null);
+  const deleteCancelRef = useRef(null);
+
+  useModalFocus({
+    isOpen: modalOpen,
+    onClose: () => {
+      if (!saving) setModalOpen(false);
+    },
+    modalRef: scheduleModalRef,
+    disableEscape: saving,
+  });
+
+  useModalFocus({
+    isOpen: Boolean(cancelTarget),
+    onClose: () => setCancelTarget(null),
+    modalRef: cancelModalRef,
+    initialFocusRef: cancelKeepBtnRef,
+  });
+
+  useModalFocus({
+    isOpen: Boolean(deleteTarget),
+    onClose: () => setDeleteTarget(null),
+    modalRef: deleteModalRef,
+    initialFocusRef: deleteCancelRef,
+  });
 
   const getHeaders = useCallback(() => {
     const token = localStorage.getItem("adminToken");
@@ -1545,12 +1575,20 @@ const Interviews = () => {
 
       {/* Schedule / Reschedule Modal */}
       {modalOpen ? (
-        <div className="admin-int-modal-backdrop" role="presentation">
+        <div
+          className="admin-int-modal-backdrop"
+          role="presentation"
+          onClick={() => {
+            if (!saving) setModalOpen(false);
+          }}
+        >
           <div
+            ref={scheduleModalRef}
             className="admin-int-modal"
             role="dialog"
             aria-modal="true"
             aria-labelledby="int-modal-heading"
+            onClick={(e) => e.stopPropagation()}
           >
             <div className="admin-int-modal-head">
               <div>
@@ -1703,16 +1741,30 @@ const Interviews = () => {
 
       {/* Cancel Confirmation Modal */}
       {cancelTarget ? (
-        <div className="modal-overlay">
-          <div className="modal">
-            <h3>Cancel Interview</h3>
-            <p>
+        <div
+          className="modal-overlay"
+          onClick={() => {
+            if (!actionBusy) setCancelTarget(null);
+          }}
+        >
+          <div
+            ref={cancelModalRef}
+            className="modal"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="int-cancel-title"
+            aria-describedby="int-cancel-desc"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="int-cancel-title">Cancel Interview</h3>
+            <p id="int-cancel-desc">
               Are you sure you want to cancel the interview for{" "}
               <strong>{cancelTarget.candidateName}</strong>? Both the candidate and interviewer will
               be notified.
             </p>
             <div className="modal-actions">
               <button
+                ref={cancelKeepBtnRef}
                 type="button"
                 className="job-modal-cancel-btn"
                 onClick={() => setCancelTarget(null)}
@@ -1735,15 +1787,29 @@ const Interviews = () => {
 
       {/* Permanent Delete Modal */}
       {deleteTarget ? (
-        <div className="modal-overlay">
-          <div className="modal">
-            <h3>Delete Interview</h3>
-            <p>
+        <div
+          className="modal-overlay"
+          onClick={() => {
+            if (actionBusy !== "delete") setDeleteTarget(null);
+          }}
+        >
+          <div
+            ref={deleteModalRef}
+            className="modal"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="int-delete-title"
+            aria-describedby="int-delete-desc"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="int-delete-title">Delete Interview</h3>
+            <p id="int-delete-desc">
               Permanently remove the interview record for{" "}
               <strong>{deleteTarget.candidateName}</strong>?
             </p>
             <div className="modal-actions">
               <button
+                ref={deleteCancelRef}
                 type="button"
                 className="job-modal-cancel-btn"
                 onClick={() => setDeleteTarget(null)}
