@@ -59,9 +59,13 @@
 .clients-card {
   justify-content: center;
   padding: 10px 14px;
-  min-width: 156px;
-  height: 76px;
+  width: clamp(188px, 13.2vw, 220px);
+  min-width: clamp(188px, 13.2vw, 220px);
+  height: 112px;
   background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  border-radius: 24px;
+  box-shadow: 0 12px 28px rgba(31, 62, 117, 0.1);
   transition:
     transform 0.26s ease,
     box-shadow 0.26s ease,
@@ -92,8 +96,9 @@
 }
 
 .clients-logo-img {
-  width: 126px;
-  height: 54px;
+  width: 100%;
+  max-width: 160px;
+  height: 72px;
   object-fit: contain;
   display: block;
   border-radius: 8px;
@@ -101,14 +106,24 @@
 
 @media (max-width: 760px) {
   .clients-card {
-    min-width: 138px;
-    height: 68px;
+    width: 164px;
+    min-width: 164px;
+    height: 88px;
     padding: 8px 12px;
+    border-radius: 18px;
   }
 
   .clients-logo-img {
-    width: 112px;
-    height: 48px;
+    max-width: 138px;
+    height: 58px;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .clients-card {
+    width: 184px;
+    min-width: 184px;
+    height: 100px;
   }
 }
 
