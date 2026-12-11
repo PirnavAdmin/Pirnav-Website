@@ -1359,7 +1359,8 @@
 
 .tech-strip-section{
   padding:18px 0 10px;
-  overflow:hidden;
+  overflow-x:clip;
+  overflow-y:visible;
   max-width:100%;
   background:
     radial-gradient(circle at top left, rgba(143, 190, 255, 0.18), transparent 26%),
@@ -1367,15 +1368,15 @@
 }
 
 .tech-strip-shell{
-  width:min(100%, 80rem);
-  max-width:100%;
-  margin:0 auto;
+  width:100vw;
+  max-width:none;
+  margin-inline:calc(50% - 50vw);
   padding:18px 0;
   box-sizing:border-box;
+  border:0;
   border-radius:0;
-  background:rgba(255,255,255,0.82);
-  border:1px solid rgba(198, 215, 242, 0.72);
-  box-shadow:0 18px 38px rgba(37, 73, 135, 0.08);
+  background:transparent;
+  box-shadow:none;
 }
 
 .tech-strip-scroll{
@@ -1383,6 +1384,8 @@
   overflow-y:visible;
   padding:10px 0 14px;
   max-width:100%;
+  -webkit-mask-image:linear-gradient(to right, transparent 0, #000 5%, #000 95%, transparent 100%);
+  mask-image:linear-gradient(to right, transparent 0, #000 5%, #000 95%, transparent 100%);
 }
 
 .tech-strip-scroll:hover .tech-strip-track,
@@ -1394,15 +1397,9 @@
   display:flex;
   gap:14px;
   width:max-content;
-  margin-inline:auto;
-  animation:techStripScroll 26s linear infinite;
-}
-
-@media (min-width: 1400px){
-  .tech-strip-scroll{
-    display:flex;
-    justify-content:center;
-  }
+  margin-inline:0;
+  animation:techStripScroll 34s linear infinite;
+  will-change:transform;
 }
 
 .tech-strip-card{
@@ -1456,6 +1453,18 @@
 
 .tech-strip-card-active .tech-strip-icon{
   transform:scale(1.08);
+}
+
+@media (prefers-reduced-motion: reduce){
+  .tech-strip-scroll{
+    overflow-x:auto;
+    scrollbar-width:thin;
+  }
+
+  .tech-strip-track{
+    animation:none;
+    will-change:auto;
+  }
 }
 
 @keyframes techStripScroll{
@@ -2865,12 +2874,12 @@ transform:translate(0) scale(1);
 
 @media (max-width: 760px){
   .tech-strip-section{
-    padding:14px 16px 6px;
+    padding:14px 0 6px;
   }
 
   .tech-strip-shell{
-    padding:14px;
-    border-radius:22px;
+    padding:8px 0;
+    border-radius:0;
   }
 
   .tech-strip-card{
@@ -3023,8 +3032,7 @@ transform:translate(0) scale(1);
 .approach-wrapper,
 .counter-shell,
 .blog-preview-shell,
-.dashboard-services-shell,
-.tech-strip-shell {
+.dashboard-services-shell {
   width: min(100%, var(--dashboard-content-width));
   max-width: 100%;
   box-sizing: border-box;
@@ -3035,7 +3043,6 @@ transform:translate(0) scale(1);
 .cta-section,
 .about-section,
 .approach-section,
-.tech-strip-section,
 .dashboard-services-section,
 .blog-preview-section,
 .counter-section {
@@ -3047,8 +3054,7 @@ transform:translate(0) scale(1);
 .approach-wrapper,
 .counter-shell,
 .blog-preview-shell,
-.dashboard-services-shell,
-.tech-strip-shell {
+.dashboard-services-shell {
   padding-inline: 0;
 }
 

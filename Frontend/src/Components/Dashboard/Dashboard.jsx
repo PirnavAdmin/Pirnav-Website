@@ -472,6 +472,7 @@ Learn More About Pirnav
       <div className="tech-strip-track" role="list" aria-label="Technology stack">
         {[...techStack, ...techStack].map((item, index) => {
         const Icon = item.icon;
+        const isDuplicate = index >= techStack.length;
 
         return (
           <div
@@ -479,7 +480,8 @@ Learn More About Pirnav
             className={`tech-strip-card ${
               index % techStack.length === activeTechIndex ? "tech-strip-card-active" : ""
             }`}
-            role="listitem"
+            role={isDuplicate ? undefined : "listitem"}
+            aria-hidden={isDuplicate ? "true" : undefined}
             style={{ "--tech-brand": item.color }}
           >
             <Icon className="tech-strip-icon" aria-hidden="true" />

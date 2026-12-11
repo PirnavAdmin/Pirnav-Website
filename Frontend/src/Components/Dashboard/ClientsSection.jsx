@@ -77,7 +77,6 @@ export default function ClientsSection() {
                   }`}
                   role={isDuplicate ? undefined : "listitem"}
                   aria-hidden={isDuplicate ? "true" : undefined}
-                  tabIndex={isDuplicate ? -1 : 0}
                 >
                   <img
                     src={client.src}
