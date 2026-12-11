@@ -77,7 +77,6 @@ const ContactMessages = () => {
   const [dateFilter, setDateFilter] = useState("all");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
-  const [selectedIds, setSelectedIds] = useState([]);
   const [selected, setSelected] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -98,6 +97,22 @@ const ContactMessages = () => {
   const [filterOpen, setFilterOpen] = useState(false);
   const [openRowMenuId, setOpenRowMenuId] = useState(null);
   const [detailMenuOpen, setDetailMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!deleteTarget && !openRowMenuId && !detailMenuOpen && !filterOpen) return undefined;
+    const handleEscape = (e) => {
+      if (e.key !== "Escape") return;
+      if (deleteTarget && !busy) {
+        setDeleteTarget(null);
+      } else {
+        setOpenRowMenuId(null);
+        setDetailMenuOpen(false);
+        setFilterOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [deleteTarget, busy, openRowMenuId, detailMenuOpen, filterOpen]);
 
   const getHeaders = useCallback(() => {
     const token = localStorage.getItem("adminToken");
@@ -493,18 +508,6 @@ const ContactMessages = () => {
               <table className="admin-msg-table">
                 <thead>
                   <tr>
-                    <th style={{ width: 34 }}>
-                      <input
-                        type="checkbox"
-                        checked={filtered.length > 0 && selectedIds.length === filtered.length}
-                        onChange={() =>
-                          setSelectedIds((prev) =>
-                            prev.length === filtered.length ? [] : filtered.map((m) => m.id)
-                          )
-                        }
-                        aria-label="Select all messages"
-                      />
-                    </th>
                     <th>Sender</th>
                     <th>Subject</th>
                     <th>Received</th>
@@ -520,22 +523,15 @@ const ContactMessages = () => {
                       <tr
                         key={m.id}
                         className={isSelected ? "is-selected" : ""}
+                        tabIndex={0}
                         onClick={() => openMessage(m)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            openMessage(m);
+                          }
+                        }}
                       >
-                        <td onClick={(e) => e.stopPropagation()}>
-                          <input
-                            type="checkbox"
-                            checked={selectedIds.includes(m.id)}
-                            onChange={() =>
-                              setSelectedIds((prev) =>
-                                prev.includes(m.id)
-                                  ? prev.filter((id) => id !== m.id)
-                                  : [...prev, m.id]
-                              )
-                            }
-                            aria-label={`Select message from ${m.name}`}
-                          />
-                        </td>
                         <td>
                           <div className="admin-msg-sender-cell">
                             <span className="admin-msg-mini-avatar">{getInitials(m.name)}</span>
@@ -635,11 +631,10 @@ const ContactMessages = () => {
                     window.location.href = `mailto:${selected.email}?subject=${encodeURIComponent(
                       `Re: ${selected.subject || "Your Inquiry"}`
                     )}`;
-                    markAsReplied(selected);
                   }}
                 >
-                  <Reply size={13} />
-                  <span>Reply</span>
+                  <Reply size={13} aria-hidden="true" />
+                  <span>Reply via Email</span>
                 </button>
                 <div className="admin-msg-menu-wrap">
                   <button
@@ -714,21 +709,17 @@ const ContactMessages = () => {
         <div
           className="admin-msg-modal-backdrop"
           role="presentation"
-          onClick={() => {
-            if (!busy) setDeleteTarget(null);
-          }}
+          onClick={() => !busy && setDeleteTarget(null)}
         >
           <div
-            ref={deleteModalRef}
             className="admin-msg-modal"
-            role="alertdialog"
+            role="dialog"
             aria-modal="true"
-            aria-labelledby="msg-delete-title"
-            aria-describedby="msg-delete-desc"
+            aria-labelledby="admin-msg-delete-title"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 id="msg-delete-title">Delete Message</h3>
-            <p id="msg-delete-desc">
+            <h3 id="admin-msg-delete-title">Delete Message</h3>
+            <p>
               Are you sure you want to permanently delete the inquiry from{" "}
               <strong>{deleteTarget.name}</strong>?
             </p>

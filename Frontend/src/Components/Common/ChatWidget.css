@@ -254,3 +254,20 @@
     align-self: flex-end;
   }
 }
+
+.global-chat-toggle:focus-visible,
+.global-chat-panel button:focus-visible,
+.global-chat-panel input:focus-visible {
+  outline: 2px solid #0b7286;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .global-chat-widget *,
+  .global-chat-widget *::before,
+  .global-chat-widget *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

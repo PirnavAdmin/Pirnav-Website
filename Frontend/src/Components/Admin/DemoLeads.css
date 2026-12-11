@@ -392,12 +392,7 @@
 
 .admin-dl-table-scroll {
   overflow-x: auto;
-}
-
-@media (min-width: 1181px) {
-  .admin-dl-table-scroll {
-    overflow: visible;
-  }
+  -webkit-overflow-scrolling: touch;
 }
 
 .admin-dl-table {
@@ -933,4 +928,12 @@
   .admin-dl-field-row {
     grid-template-columns: 1fr;
   }
+}
+
+.admin-dl-page button:focus-visible,
+.admin-dl-page input:focus-visible,
+.admin-dl-page select:focus-visible,
+.admin-dl-page textarea:focus-visible {
+  outline: 2px solid #0b7286;
+  outline-offset: 2px;
 }

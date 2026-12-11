@@ -200,27 +200,14 @@ const AdminLayout = () => {
   const [profileOpenPath, setProfileOpenPath] = useState(null);
   const [profile, setProfile] = useState(getInitialProfile);
 
-  const mobileOpen = mobileOpenPath === location.pathname;
-  const profileOpen = profileOpenPath === location.pathname;
-
-  const setMobileOpen = (updater) => {
-    setMobileOpenPath((current) => {
-      const isOpen = current === location.pathname;
-      const next = typeof updater === "function" ? updater(isOpen) : updater;
-      return next ? location.pathname : null;
-    });
-  };
-
-  const setProfileOpen = (updater) => {
-    setProfileOpenPath((current) => {
-      const isOpen = current === location.pathname;
-      const next = typeof updater === "function" ? updater(isOpen) : updater;
-      return next ? location.pathname : null;
-    });
+  const clearAdminSession = () => {
+    localStorage.removeItem("adminToken");
+    localStorage.removeItem("adminAuth");
+    localStorage.removeItem(ADMIN_PROFILE_STORAGE_KEY);
   };
 
   const handleLogout = () => {
-    localStorage.clear();
+    clearAdminSession();
     navigate("/admin-login");
   };
 
@@ -232,6 +219,23 @@ const AdminLayout = () => {
 
     setCollapsed((current) => !current);
   };
+
+  useEffect(() => {
+    setMobileOpen(false);
+    setProfileOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen && !profileOpen) return undefined;
+    const handleEscape = (e) => {
+      if (e.key === "Escape") {
+        setProfileOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [mobileOpen, profileOpen]);
 
   useEffect(() => {
     const applyProfile = (nextProfile) => {
@@ -250,7 +254,7 @@ const AdminLayout = () => {
       }
 
       if (isJwtExpired(token)) {
-        localStorage.clear();
+        clearAdminSession();
         navigate("/admin-login", { state: { message: "Session expired. Please login again." } });
         return;
       }
@@ -266,7 +270,7 @@ const AdminLayout = () => {
         const data = await response.json().catch(() => null);
 
         if (response.status === 401) {
-          localStorage.clear();
+          clearAdminSession();
           navigate("/admin-login", { state: { message: "Session expired. Please login again." } });
           return;
         }

@@ -5,7 +5,6 @@ import {
   Eye,
   EyeOff,
   KeyRound,
-  Mail,
   MoreHorizontal,
   PauseCircle,
   Plus,
@@ -126,43 +125,30 @@ const AdminUsers = () => {
 
   const [editTarget, setEditTarget] = useState(null);
   const [editForm, setEditForm] = useState({ username: "", email: "" });
+  const [editModalError, setEditModalError] = useState("");
   const [resetTarget, setResetTarget] = useState(null);
   const [resetPasswordVal, setResetPasswordVal] = useState("");
+  const [resetModalError, setResetModalError] = useState("");
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [actionBusy, setActionBusy] = useState(false);
 
-  const editModalRef = useRef(null);
-  const resetModalRef = useRef(null);
-  const deleteModalRef = useRef(null);
-  const deleteCancelRef = useRef(null);
-
-  useModalFocus({
-    isOpen: Boolean(editTarget),
-    onClose: () => {
-      if (!actionBusy) setEditTarget(null);
-    },
-    modalRef: editModalRef,
-    disableEscape: actionBusy,
-  });
-
-  useModalFocus({
-    isOpen: Boolean(resetTarget),
-    onClose: () => {
-      if (!actionBusy) setResetTarget(null);
-    },
-    modalRef: resetModalRef,
-    disableEscape: actionBusy,
-  });
-
-  useModalFocus({
-    isOpen: Boolean(deleteTarget),
-    onClose: () => {
-      if (!actionBusy) setDeleteTarget(null);
-    },
-    modalRef: deleteModalRef,
-    initialFocusRef: deleteCancelRef,
-    disableEscape: actionBusy,
-  });
+  useEffect(() => {
+    if (!editTarget && !resetTarget && !deleteTarget) return undefined;
+    const handleEscape = (e) => {
+      if (e.key !== "Escape" || actionBusy) return;
+      if (editTarget) {
+        setEditTarget(null);
+        setEditModalError("");
+      } else if (resetTarget) {
+        setResetTarget(null);
+        setResetModalError("");
+      } else if (deleteTarget) {
+        setDeleteTarget(null);
+      }
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [editTarget, resetTarget, deleteTarget, actionBusy]);
 
   const passwordStrength = getPasswordStrength(form.password);
 
@@ -312,10 +298,11 @@ const AdminUsers = () => {
   const handleEditSubmit = async (e) => {
     e.preventDefault();
     if (!editTarget) return;
+    setEditModalError("");
     const uErr = getUsernameError(editForm.username);
     const eErr = getEmailError(editForm.email);
     if (uErr || eErr) {
-      setNotice({ type: "error", text: uErr || eErr });
+      setEditModalError(uErr || eErr);
       return;
     }
 
@@ -337,10 +324,11 @@ const AdminUsers = () => {
         throw new Error(data?.message || "Unable to update admin user.");
       }
       setEditTarget(null);
+      setEditModalError("");
       setNotice({ type: "success", text: data?.message || "Admin user updated." });
       await fetchAdmins();
     } catch (err) {
-      setNotice({ type: "error", text: err.message });
+      setEditModalError(err.message || "Unable to update admin user.");
     } finally {
       setActionBusy(false);
     }
@@ -349,9 +337,10 @@ const AdminUsers = () => {
   const handleResetPasswordSubmit = async (e) => {
     e.preventDefault();
     if (!resetTarget) return;
+    setResetModalError("");
     const pwErr = getPasswordError(resetPasswordVal);
     if (pwErr) {
-      setNotice({ type: "error", text: pwErr });
+      setResetModalError(pwErr);
       return;
     }
 
@@ -370,10 +359,11 @@ const AdminUsers = () => {
         throw new Error(data?.message || "Unable to reset password.");
       }
       setResetTarget(null);
+      setResetModalError("");
       setResetPasswordVal("");
       setNotice({ type: "success", text: data?.message || "Password reset successfully." });
     } catch (err) {
-      setNotice({ type: "error", text: err.message });
+      setResetModalError(err.message || "Unable to reset password.");
     } finally {
       setActionBusy(false);
     }
@@ -434,7 +424,7 @@ const AdminUsers = () => {
       if (a.isActive) active += 1;
       else inactive += 1;
     }
-    return { total: admins.length, active, inactive, invitations: 0 };
+    return { total: admins.length, active, inactive };
   }, [admins]);
 
   const filteredAdmins = useMemo(() => {
@@ -512,20 +502,6 @@ const AdminUsers = () => {
             <span className="admin-usr-kpi-copy">
               <strong>{stats.inactive}</strong>
               <span>Inactive</span>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            className="admin-usr-kpi-card is-invites"
-            onClick={() => setStatusFilter("all")}
-          >
-            <span className="admin-usr-kpi-icon" aria-hidden="true">
-              <Mail size={17} />
-            </span>
-            <span className="admin-usr-kpi-copy">
-              <strong>{stats.invitations}</strong>
-              <span>Invitations</span>
             </span>
           </button>
         </div>
@@ -813,40 +789,38 @@ const AdminUsers = () => {
 
       {/* Edit User Modal */}
       {editTarget ? (
-        <div
-          className="admin-usr-modal-backdrop"
-          role="presentation"
-          onClick={() => {
-            if (!actionBusy) setEditTarget(null);
-          }}
-        >
-          <div
-            ref={editModalRef}
-            className="admin-usr-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="usr-edit-modal-title"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div className="admin-usr-modal-backdrop" role="presentation">
+          <div className="admin-usr-modal" role="dialog" aria-modal="true" aria-labelledby="admin-usr-edit-title">
             <div className="admin-usr-modal-head">
-              <h3 id="usr-edit-modal-title">Edit Admin User</h3>
+              <h3 id="admin-usr-edit-title">Edit Admin User</h3>
               <button
                 type="button"
                 className="admin-usr-icon-btn"
-                onClick={() => setEditTarget(null)}
+                onClick={() => {
+                  setEditTarget(null);
+                  setEditModalError("");
+                }}
                 aria-label="Close modal"
               >
                 <X size={15} />
               </button>
             </div>
-            <form className="admin-usr-modal-body" onSubmit={handleEditSubmit}>
+            <form className="admin-usr-modal-body" onSubmit={handleEditSubmit} noValidate>
+              {editModalError ? (
+                <div className="admin-usr-modal-error" role="alert">
+                  {editModalError}
+                </div>
+              ) : null}
               <label className="admin-usr-field">
                 <span>Username *</span>
                 <div className="admin-usr-input-wrap">
                   <input
                     type="text"
                     value={editForm.username}
-                    onChange={(e) => setEditForm((p) => ({ ...p, username: e.target.value }))}
+                    onChange={(e) => {
+                      setEditForm((p) => ({ ...p, username: e.target.value }));
+                      if (editModalError) setEditModalError("");
+                    }}
                     required
                   />
                 </div>
@@ -857,9 +831,10 @@ const AdminUsers = () => {
                   <input
                     type="email"
                     value={editForm.email}
-                    onChange={(e) =>
-                      setEditForm((p) => ({ ...p, email: normalizeEmailInput(e.target.value) }))
-                    }
+                    onChange={(e) => {
+                      setEditForm((p) => ({ ...p, email: normalizeEmailInput(e.target.value) }));
+                      if (editModalError) setEditModalError("");
+                    }}
                     required
                   />
                 </div>
@@ -868,7 +843,10 @@ const AdminUsers = () => {
                 <button
                   type="button"
                   className="admin-usr-btn-outline"
-                  onClick={() => setEditTarget(null)}
+                  onClick={() => {
+                    setEditTarget(null);
+                    setEditModalError("");
+                  }}
                 >
                   Cancel
                 </button>
@@ -883,33 +861,28 @@ const AdminUsers = () => {
 
       {/* Reset Password Modal */}
       {resetTarget ? (
-        <div
-          className="admin-usr-modal-backdrop"
-          role="presentation"
-          onClick={() => {
-            if (!actionBusy) setResetTarget(null);
-          }}
-        >
-          <div
-            ref={resetModalRef}
-            className="admin-usr-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="usr-reset-modal-title"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div className="admin-usr-modal-backdrop" role="presentation">
+          <div className="admin-usr-modal" role="dialog" aria-modal="true" aria-labelledby="admin-usr-reset-title">
             <div className="admin-usr-modal-head">
-              <h3 id="usr-reset-modal-title">Reset Password — {resetTarget.username}</h3>
+              <h3 id="admin-usr-reset-title">Reset Password — {resetTarget.username}</h3>
               <button
                 type="button"
                 className="admin-usr-icon-btn"
-                onClick={() => setResetTarget(null)}
+                onClick={() => {
+                  setResetTarget(null);
+                  setResetModalError("");
+                }}
                 aria-label="Close modal"
               >
                 <X size={15} />
               </button>
             </div>
-            <form className="admin-usr-modal-body" onSubmit={handleResetPasswordSubmit}>
+            <form className="admin-usr-modal-body" onSubmit={handleResetPasswordSubmit} noValidate>
+              {resetModalError ? (
+                <div className="admin-usr-modal-error" role="alert">
+                  {resetModalError}
+                </div>
+              ) : null}
               <label className="admin-usr-field">
                 <span>New Password *</span>
                 <div className="admin-usr-input-wrap">
@@ -917,7 +890,10 @@ const AdminUsers = () => {
                     type="password"
                     placeholder="Minimum 8 characters"
                     value={resetPasswordVal}
-                    onChange={(e) => setResetPasswordVal(e.target.value)}
+                    onChange={(e) => {
+                      setResetPasswordVal(e.target.value);
+                      if (resetModalError) setResetModalError("");
+                    }}
                     required
                   />
                 </div>
@@ -926,7 +902,10 @@ const AdminUsers = () => {
                 <button
                   type="button"
                   className="admin-usr-btn-outline"
-                  onClick={() => setResetTarget(null)}
+                  onClick={() => {
+                    setResetTarget(null);
+                    setResetModalError("");
+                  }}
                 >
                   Cancel
                 </button>

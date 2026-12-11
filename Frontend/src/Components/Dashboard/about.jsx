@@ -68,7 +68,7 @@ const operatingModel = [
     icon: FaClipboardCheck,
     visualClass: "about-graph-deliver",
     title: "Deliver",
-    text: "We build in simple steps with clear progress and regular feedbacks.",
+    text: "We build in simple steps with clear progress and regular feedback.",
   },
   {
     step: "04",
@@ -122,7 +122,7 @@ function About() {
           <div className="about-hero-copy fade-up">
             <h1>Technology partnerships that keep business moving.</h1>
             <p className="about-hero-text">
-              Pirnav Software Solutions helps business build, launch and
+              Pirnav Software Solutions helps businesses build, launch and
               improve digital systems with the right team and simple support.
             </p>
           </div>
@@ -132,7 +132,7 @@ function About() {
       <section className="about-intro-panel fade-up">
         <div className="about-intro-main">
           <span className="about-section-label">About Us</span>
-          <h2>Simple IT support for business that want steady growth.</h2>
+          <h2>Simple IT support for businesses that want steady growth.</h2>
           <p>
             From development and testing to staffing and support, we help teams
             move faster and work with more confidence.

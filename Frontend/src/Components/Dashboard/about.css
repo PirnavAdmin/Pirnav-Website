@@ -1,8 +1,3 @@
-body {
-  margin: 0;
-  font-family: "Segoe UI", sans-serif;
-}
-
 body:has(.about-page) {
   overflow-x: hidden;
 }
@@ -16,6 +11,7 @@ body:has(.about-page) {
 }
 
 .about-page {
+  font-family: "Segoe UI", Arial, sans-serif;
   width: 100%;
   max-width: 100%;
   min-height: 100%;
@@ -200,9 +196,9 @@ body:has(.about-page) {
 .about-feature-header h2,
 .about-cta-shell h2 {
   margin: 16px 0 16px;
-  font-size: clamp(2rem, 3vw, 3.8rem);
-  line-height: 1.02;
-  letter-spacing: -0.045em;
+  font-size: clamp(1.75rem, 2.6vw, 2.45rem);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
   color: #0b1f2b;
 }
 
@@ -853,5 +849,20 @@ body:has(.about-page) {
   .about-cta-link {
     min-width: 0;
     width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-page *,
+  .about-page *::before,
+  .about-page *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .about-page .fade-up {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }

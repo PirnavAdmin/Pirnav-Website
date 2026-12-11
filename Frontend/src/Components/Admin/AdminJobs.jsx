@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useModalFocus } from "../../hooks/useModalFocus";
 import {
+  AlertCircle,
   ArrowLeft,
   ArrowRight,
   BarChart3,
@@ -25,6 +26,7 @@ import {
   Monitor,
   Pencil,
   Plus,
+  RefreshCw,
   RotateCcw,
   Save,
   Search,
@@ -352,6 +354,7 @@ const AdminJobs = () => {
   const deleteCancelRef = useRef(null);
   const [editingJob, setEditingJob] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [listError, setListError] = useState("");
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -393,6 +396,7 @@ const AdminJobs = () => {
   const fetchJobs = useCallback(async () => {
     try {
       setLoading(true);
+      setListError("");
       const headers = getHeaders();
       if (!headers) return null;
       const res = await fetch(API_BASE, { headers });
@@ -400,13 +404,14 @@ const AdminJobs = () => {
         navigate("/admin-login");
         return null;
       }
-      if (!res.ok) throw new Error("Failed to fetch jobs");
+      if (!res.ok) throw new Error("Unable to load job openings. Please try again.");
       const data = await res.json();
       const nextJobs = Array.isArray(data) ? data : [];
       setJobs(nextJobs);
       return nextJobs;
     } catch (error) {
       console.error(error);
+      setListError(error?.message || "Unable to load job openings. Please try again.");
       return null;
     } finally {
       setLoading(false);
@@ -416,6 +421,17 @@ const AdminJobs = () => {
   useEffect(() => {
     fetchJobs();
   }, [fetchJobs]);
+
+  useEffect(() => {
+    if (!deleteModal) return undefined;
+    const handleEscape = (e) => {
+      if (e.key === "Escape" && !deleting) {
+        setDeleteModal(false);
+      }
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [deleteModal, deleting]);
 
   const openCreate = () => {
     setEditingJob(null);
@@ -662,14 +678,16 @@ const AdminJobs = () => {
           setEditingJob(null);
           return;
         }
-        alert(data?.message || "Delete failed");
+        setListError(data?.message || "Unable to delete this job opening. Please try again.");
+        setDeleteModal(false);
         return;
       }
 
       await closeDeletedJob();
     } catch (error) {
       console.error(error);
-      alert("Delete failed");
+      setListError("Unable to delete this job opening. Please try again.");
+      setDeleteModal(false);
     } finally {
       setDeleting(false);
     }
@@ -1459,8 +1477,23 @@ const AdminJobs = () => {
         </div>
       )}
 
+      {/* Error State */}
+      {!loading && listError && (
+        <div className="admin-jobs-empty-card admin-jobs-error-card" role="alert">
+          <span className="admin-jobs-empty-icon is-error" aria-hidden="true">
+            <AlertCircle size={26} />
+          </span>
+          <h3>Unable to load job openings</h3>
+          <p>{listError}</p>
+          <button type="button" className="admin-jobs-reset-btn" onClick={fetchJobs}>
+            <RefreshCw size={15} aria-hidden="true" />
+            <span>Try Again</span>
+          </button>
+        </div>
+      )}
+
       {/* Empty State */}
-      {!loading && filteredJobs.length === 0 && (
+      {!loading && !listError && filteredJobs.length === 0 && (
         <div className="admin-jobs-empty-card">
           <span className="admin-jobs-empty-icon" aria-hidden="true">
             <Briefcase size={26} />
@@ -1695,23 +1728,16 @@ const AdminJobs = () => {
       )}
 
       {deleteModal && (
-        <div
-          className="modal-overlay"
-          onClick={() => {
-            if (!deleting) setDeleteModal(false);
-          }}
-        >
+        <div className="modal-overlay" onClick={() => !deleting && setDeleteModal(false)}>
           <div
-            ref={deleteModalRef}
             className="modal"
-            role="alertdialog"
+            role="dialog"
             aria-modal="true"
-            aria-labelledby="job-delete-title"
-            aria-describedby="job-delete-desc"
+            aria-labelledby="admin-jobs-delete-title"
             onClick={(e) => e.stopPropagation()}
           >
-            <h3 id="job-delete-title">Delete Job</h3>
-            <p id="job-delete-desc">
+            <h3 id="admin-jobs-delete-title">Delete Job</h3>
+            <p>
               Are you sure you want to delete{" "}
               <strong>{editingJob?.jobTitle || "this job"}</strong>?
             </p>

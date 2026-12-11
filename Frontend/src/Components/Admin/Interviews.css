@@ -474,7 +474,7 @@
 
 .admin-int-filter-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr;
   gap: 9px;
   margin-top: clamp(9px, 1.4vh, 13px);
 }
@@ -1603,4 +1603,32 @@
     width: 100%;
     max-width: none;
   }
+}
+
+.admin-int-modal-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.admin-int-modal-error svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.admin-int-page button:focus-visible,
+.admin-int-page input:focus-visible,
+.admin-int-page select:focus-visible,
+.admin-int-page textarea:focus-visible,
+.admin-int-page a:focus-visible {
+  outline: 2px solid #0b7286;
+  outline-offset: 2px;
 }

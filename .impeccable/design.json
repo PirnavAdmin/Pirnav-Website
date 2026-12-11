@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T12:06:00+05:30",
+  "title": "Design System: Pirnav Enterprise Platform",
+  "extensions": {
+    "colorMeta": {
+      "primary-teal": {
+        "role": "primary",
+        "displayName": "Primary Coastal Teal",
+        "canonical": "#0b7286",
+        "tonalRamp": ["#04272f", "#06404d", "#08596a", "#0b7286", "#1f8fa4", "#55b1c2", "#9bd4df", "#e6f6f9"]
+      },
+      "primary-teal-bright": {
+        "role": "primary",
+        "displayName": "Bright Coastal Teal",
+        "canonical": "#0d9488",
+        "tonalRamp": ["#05322e", "#075049", "#0a7268", "#0d9488", "#26b2a6", "#60ccc2", "#a4e4de", "#eafaf8"]
+      },
+      "primary-teal-deep": {
+        "role": "primary",
+        "displayName": "Deep Teal Anchor",
+        "canonical": "#074c59",
+        "tonalRamp": ["#031b20", "#042b33", "#063b46", "#074c59", "#1d6b7a", "#4e94a1", "#93c3cc", "#e2f1f4"]
+      },
+      "accent-cyan": {
+        "role": "primary",
+        "displayName": "Luminous Hero Cyan",
+        "canonical": "#00b8b0",
+        "tonalRamp": ["#003835", "#005955", "#008580", "#00b8b0", "#2fd0c9", "#6ee2dd", "#b0f1ee", "#ebfcfb"]
+      },
+      "accent-sky": {
+        "role": "primary",
+        "displayName": "Sky Teal Highlight",
+        "canonical": "#69c7d3",
+        "tonalRamp": ["#13363b", "#1e555c", "#2d7b85", "#4ba6b2", "#69c7d3", "#8fd7e0", "#bce7ed", "#eef9fb"]
+      },
+      "secondary-amber": {
+        "role": "secondary",
+        "displayName": "Warm Highlight Amber",
+        "canonical": "#ffb020",
+        "tonalRamp": ["#4a3000", "#734c00", "#a36c00", "#d99100", "#ffb020", "#ffc557", "#ffdc99", "#fff6e5"]
+      },
+      "navy-ink": {
+        "role": "neutral",
+        "displayName": "Deep Navy Ink",
+        "canonical": "#0f2544",
+        "tonalRamp": ["#071222", "#0b1c33", "#0f2544", "#243d61", "#476082", "#788da8", "#b2c0d1", "#edf1f6"]
+      },
+      "navy-sidebar": {
+        "role": "neutral",
+        "displayName": "Sidebar Midnight Navy",
+        "canonical": "#061426",
+        "tonalRamp": ["#030a13", "#061426", "#0b1e33", "#18314d", "#344e6b", "#647c96", "#a3b4c7", "#e8edf2"]
+      },
+      "hero-navy": {
+        "role": "neutral",
+        "displayName": "Showcase Hero Navy",
+        "canonical": "#062b3d",
+        "tonalRamp": ["#03161f", "#062b3d", "#0b415c", "#1c5b7a", "#3f7d9c", "#74a6bf", "#b0cfde", "#ecf4f8"]
+      },
+      "surface-white": {
+        "role": "neutral",
+        "displayName": "Pure Surface White",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#262a2e", "#4b5259", "#737c85", "#9ca4ad", "#c2c9d1", "#dfe4ea", "#f3f5f8", "#ffffff"]
+      },
+      "surface-canvas": {
+        "role": "neutral",
+        "displayName": "Public Cool Canvas",
+        "canonical": "#f4f8fa",
+        "tonalRamp": ["#1e2b33", "#364a57", "#536c7a", "#7892a1", "#a2b7c4", "#cbd8e0", "#e6eef2", "#f4f8fa"]
+      },
+      "surface-admin": {
+        "role": "neutral",
+        "displayName": "Admin Workspace Canvas",
+        "canonical": "#f6f8fb",
+        "tonalRamp": ["#202733", "#384354", "#556378", "#79889e", "#a4b1c4", "#ccd5e3", "#e8edf5", "#f6f8fb"]
+      },
+      "surface-soft": {
+        "role": "neutral",
+        "displayName": "Soft Teal Tint",
+        "canonical": "#eef8fa",
+        "tonalRamp": ["#192e33", "#2d4f57", "#457480", "#689ca8", "#95c0c9", "#c0dde3", "#dff0f4", "#eef8fa"]
+      },
+      "text-body": {
+        "role": "neutral",
+        "displayName": "Body Slate",
+        "canonical": "#334155",
+        "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#f1f5f9"]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Muted Slate",
+        "canonical": "#64748b",
+        "tonalRamp": ["#18212e", "#2b394d", "#43556e", "#64748b", "#8596ad", "#aab6c7", "#d0d8e3", "#f1f4f8"]
+      },
+      "border-subtle": {
+        "role": "neutral",
+        "displayName": "Hairline Card Border",
+        "canonical": "#dde8f0",
+        "tonalRamp": ["#1c2a33", "#344a59", "#4f6c80", "#7390a3", "#9cb4c4", "#c2d4e0", "#dde8f0", "#f5f9fc"]
+      },
+      "border-input": {
+        "role": "neutral",
+        "displayName": "Input Border Slate",
+        "canonical": "#d4e1ec",
+        "tonalRamp": ["#192836", "#2f475e", "#496987", "#6c8cab", "#95b0c9", "#bdd0e0", "#d4e1ec", "#f2f7fb"]
+      },
+      "status-success": {
+        "role": "secondary",
+        "displayName": "Completed Green",
+        "canonical": "#15803d",
+        "tonalRamp": ["#072b14", "#0c4a23", "#116631", "#15803d", "#2ca157", "#67c488", "#a8e3bd", "#ecfdf3"]
+      },
+      "status-warning": {
+        "role": "secondary",
+        "displayName": "Rescheduled Amber",
+        "canonical": "#b45309",
+        "tonalRamp": ["#3b1a02", "#612c04", "#8a3f06", "#b45309", "#d97726", "#eba365", "#f7cfa9", "#fff9eb"]
+      },
+      "status-danger": {
+        "role": "secondary",
+        "displayName": "Alert Crimson",
+        "canonical": "#dc2626",
+        "tonalRamp": ["#450909", "#731111", "#a61a1a", "#dc2626", "#ea5454", "#f28d8d", "#f9c4c4", "#fef2f2"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Public website hero titles and major landing callouts." },
+      "headline": { "displayName": "Headline", "purpose": "Admin module page headings and section banners." },
+      "title": { "displayName": "Title", "purpose": "Card headers, modal titles, and candidate/lead names." },
+      "body": { "displayName": "Body", "purpose": "Table cells, form inputs, notes, and descriptive paragraphs." },
+      "label": { "displayName": "Label", "purpose": "Status pills, KPI labels, table headers, and button text." }
+    },
+    "shadows": [
+      { "name": "kpi-rest", "value": "0 6px 18px rgba(15, 37, 68, 0.04)", "purpose": "Resting elevation on pastel KPI summary cards." },
+      { "name": "card-surface", "value": "0 10px 26px rgba(15, 37, 68, 0.05)", "purpose": "Standard elevation for workspace cards, tables, and sticky detail panels." },
+      { "name": "popover-float", "value": "0 18px 36px rgba(15, 37, 68, 0.14)", "purpose": "Dropdown menus, filter popovers, and custom time/candidate pickers." },
+      { "name": "modal-dialog", "value": "0 24px 56px rgba(15, 23, 42, 0.22)", "purpose": "Centered modal overlays above blurred backdrop." },
+      { "name": "cta-glow", "value": "0 6px 14px rgba(11, 114, 134, 0.22)", "purpose": "Subtle teal depth beneath primary gradient pill CTAs." }
+    ],
+    "motion": [
+      { "name": "fast-ui", "value": "140ms ease", "purpose": "Hover background, border, and transform feedback on cards, rows, and buttons." },
+      { "name": "sidebar-slide", "value": "260ms ease", "purpose": "Admin sidebar collapse/expand width and main content offset." },
+      { "name": "hero-entrance", "value": "550ms ease", "purpose": "Subtle upward fade-in on public hero copy and product cards." }
+    ],
+    "breakpoints": [
+      { "name": "xl-split", "value": "1180px" },
+      { "name": "sidebar-drawer", "value": "900px" },
+      { "name": "tablet-stack", "value": "760px" },
+      { "name": "mobile", "value": "560px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Pill Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary coastal teal gradient pill CTA for creation and confirmation actions.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg><span>Schedule Interview</span></button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 18px; border-radius: 999px; border: none; background: linear-gradient(135deg, #0b7286 0%, #0d9488 100%); color: #ffffff; font-family: \"Segoe UI\", Arial, sans-serif; font-size: 12.5px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 14px rgba(11, 114, 134, 0.22); transition: transform 150ms ease, filter 150ms ease, box-shadow 150ms ease; } .ds-btn-primary:hover { transform: translateY(-1px); filter: brightness(1.05); box-shadow: 0 9px 18px rgba(11, 114, 134, 0.28); } .ds-btn-primary:focus-visible { outline: 3px solid rgba(11, 124, 143, 0.22); outline-offset: 2px; }"
+    },
+    {
+      "name": "Outline Secondary Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Crisp white secondary action button used for Reset, Assign, Reply, and Mark All as Read.",
+      "html": "<button class=\"ds-btn-outline\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 6 7 17l-5-5\"/><path d=\"m22 10-7.5 7.5L13 16\"/></svg><span>Mark All as Read</span></button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid #cfe0ec; background: #ffffff; color: #0f2544; font-family: \"Segoe UI\", Arial, sans-serif; font-size: 12.5px; font-weight: 700; cursor: pointer; transition: border-color 140ms ease, background 140ms ease, color 140ms ease; } .ds-btn-outline:hover { border-color: #0b7286; background: #eef8fa; color: #0b7286; } .ds-btn-outline:focus-visible { outline: 3px solid rgba(11, 124, 143, 0.16); outline-offset: 1px; }"
+    },
+    {
+      "name": "Search Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Compact rounded search and text input with crisp slate border and teal focus ring.",
+      "html": "<div class=\"ds-search-wrap\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input class=\"ds-input\" type=\"search\" placeholder=\"Search by candidate, company or email...\" /></div>",
+      "css": ".ds-search-wrap { position: relative; display: inline-flex; align-items: center; width: 280px; font-family: \"Segoe UI\", Arial, sans-serif; } .ds-search-wrap svg { position: absolute; left: 11px; color: #64748b; pointer-events: none; } .ds-input { width: 100%; height: 36px; box-sizing: border-box; border-radius: 10px; border: 1px solid #d4e1ec; background: #ffffff; color: #0f2544; font-family: inherit; font-size: 12.5px; padding: 0 12px 0 33px; outline: none; transition: border-color 140ms ease, box-shadow 140ms ease; } .ds-input:focus { border-color: #0b7286; box-shadow: 0 0 0 3px rgba(11, 124, 143, 0.12); }"
+    },
+    {
+      "name": "Tonal Status Pill",
+      "kind": "chip",
+      "description": "Soft pastel pill badges representing workflow states such as New, Completed, Rescheduled, and Unread.",
+      "html": "<div style=\"display:flex;gap:8px;flex-wrap:wrap;\"><span class=\"ds-pill ds-pill-teal\">Scheduled</span><span class=\"ds-pill ds-pill-green\">Completed</span><span class=\"ds-pill ds-pill-amber\">Rescheduled</span><span class=\"ds-pill ds-pill-red\">Cancelled</span></div>",
+      "css": ".ds-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; font-family: \"Segoe UI\", Arial, sans-serif; font-size: 11.5px; font-weight: 700; } .ds-pill-teal { background: #e1f4f8; color: #0b7286; } .ds-pill-green { background: #dcfce7; color: #15803d; } .ds-pill-amber { background: #fef3c7; color: #b45309; } .ds-pill-red { background: #fee2e2; color: #dc2626; }"
+    },
+    {
+      "name": "Pastel KPI Summary Card",
+      "kind": "card",
+      "refersTo": "card-surface",
+      "description": "Clickable pastel summary tile displayed across Admin operations headers.",
+      "html": "<button class=\"ds-kpi\"><span class=\"ds-kpi-icon\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 11.08V12a10 10 0 1 1-5.93-9.14\"/><path d=\"m9 11 3 3L22 4\"/></svg></span><span class=\"ds-kpi-copy\"><strong>14</strong><span>Completed</span></span></button>",
+      "css": ".ds-kpi { display: inline-flex; align-items: center; gap: 11px; padding: 11px 16px; border-radius: 15px; border: 1px solid #c5eed4; background: linear-gradient(135deg, #f3fcf6 0%, #e1f8ea 100%); font-family: \"Segoe UI\", Arial, sans-serif; text-align: left; cursor: pointer; box-shadow: 0 6px 18px rgba(15, 37, 68, 0.04); transition: transform 160ms ease, box-shadow 160ms ease; } .ds-kpi:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(15, 37, 68, 0.08); } .ds-kpi-icon { width: 36px; height: 36px; border-radius: 10px; background: #daf5e5; color: #15803d; display: inline-flex; align-items: center; justify-content: center; } .ds-kpi-copy { display: flex; flex-direction: column; } .ds-kpi-copy strong { font-size: 19px; line-height: 1.05; font-weight: 800; color: #0f2544; } .ds-kpi-copy span { font-size: 11.5px; font-weight: 600; color: #475569; }"
+    },
+    {
+      "name": "Sidebar Active Nav Pill",
+      "kind": "nav",
+      "description": "Active navigation item inside the fixed midnight-navy Admin sidebar.",
+      "html": "<div class=\"ds-sidebar-bg\"><a class=\"ds-nav-item ds-nav-active\" href=\"#\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M16 2v4\"/><path d=\"M8 2v4\"/><path d=\"M3 10h18\"/></svg><span>Interviews</span></a></div>",
+      "css": ".ds-sidebar-bg { background: linear-gradient(180deg, #061426 0%, #0b1e33 100%); padding: 12px; border-radius: 14px; width: 200px; font-family: \"Segoe UI\", Arial, sans-serif; } .ds-nav-item { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 12px; border-radius: 9px; text-decoration: none; color: #ffffff; font-size: 14px; font-weight: 500; transition: transform 180ms ease; } .ds-nav-active { background: linear-gradient(135deg, #0793a8 0%, #0d7f99 52%, #0aa7b8 100%); box-shadow: 0 12px 24px rgba(9, 154, 184, 0.34); } .ds-nav-active:hover { transform: translateX(2px); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Precision Coastal Enterprise",
+    "overview": "Pirnav Software Solutions Pvt. Ltd. bridges two distinct digital surfaces—a high-trust public showcase (Persuade mode) and a high-density recruitment and operations workspace (Operate mode)—under a unified coastal-teal and deep-navy visual language. Public pages pair expansive hero bands, subtle radial atmospheric washes, and interactive product carousels with clear conversion actions. The Admin Portal pairs a fixed deep-navy sidebar and white topbar with crisp white floating cards, pastel KPI summary tiles, split-view master-detail tables, and sticky inspection panels engineered for single-screen scanning.",
+    "keyCharacteristics": [
+      "Dual-Surface Harmony: Expressive gradients and generous vertical rhythm on public pages; compact, single-screen master-detail layouts with subtle shadows inside /admin/*.",
+      "Teal-Led Action Hierarchy: A disciplined teal gradient anchors every primary CTA, active navigation pill, and selected card border while muted slate neutrals carry data density.",
+      "Tonal Pastel Status System: Semantic KPI cards and pill badges use low-saturation pastel tints (#f3fbfd, #f3fcf6, #fffcf3, #fff6f7) rather than heavy saturated fills.",
+      "Native Windows Clarity: \"Segoe UI\" system typography across admin workspaces paired with \"Inter\" fallback on newer product/service showcases."
+    ],
+    "rules": [
+      { "name": "The Pastel KPI Rule", "body": "Summary KPI cards and status pills always use soft pastel backgrounds (5–10% tint) paired with saturated icon/text foregrounds—never solid neon blocks.", "section": "colors" },
+      { "name": "The Focused Teal Rule", "body": "Reserve the #0b7286 → #0d9488 gradient strictly for primary actions, active sidebar navigation, and active filter tabs so interactive focal points remain unmistakable.", "section": "colors" },
+      { "name": "The Button Font Inheritance Rule", "body": "Scoped admin pages must declare font-family: \"Segoe UI\", Arial, sans-serif on their root container and font-family: inherit on button descendants because native buttons otherwise fall back to Arial on Windows.", "section": "typography" },
+      { "name": "The Clean Container Overflow Rule", "body": "Data table scroll wrappers use overflow-x: auto on narrow screens and overflow: visible at desktop widths (>= 1181px) so floating action menus never clip inside table edges.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do use scoped CSS files (ModuleName.css) with .admin-<mod>-* prefixes and explicit font-family: \"Segoe UI\", Arial, sans-serif + button { font-family: inherit } so admin pages match across every control.",
+      "Do keep master-detail panels sticky (top: 94px) and viewport-balanced so desktop and laptop screens stay uncluttered.",
+      "Do validate forms cleanly, close blocking modals on API errors when appropriate, and surface readable error messages in the top page alert banner."
+    ],
+    "donts": [
+      "Don't modify Admin.css or global theme.css tokens for a single module's layout adjustment—keep adjustments scoped.",
+      "Don't leave native <select> or <input type=\"time\"> popovers where custom searchable or auto-closing Pirnav pickers are established.",
+      "Don't display fabricated metrics, placeholder counts, or heavy saturated status badges instead of the established pastel KPI and pill system."
+    ]
+  }
+}

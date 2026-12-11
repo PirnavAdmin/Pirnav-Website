@@ -59,10 +59,10 @@
 
 .admin-usr-kpi-row {
   display: grid;
-  grid-template-columns: repeat(4, minmax(112px, 1fr));
+  grid-template-columns: repeat(3, minmax(120px, 1fr));
   gap: 10px;
   flex: 1;
-  max-width: 580px;
+  max-width: 440px;
 }
 
 .admin-usr-kpi-card {
@@ -709,7 +709,7 @@
 
 @media (max-width: 760px) {
   .admin-usr-kpi-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
     max-width: none;
     width: 100%;
   }
@@ -721,4 +721,21 @@
   .admin-usr-search {
     width: 100%;
   }
+}
+
+.admin-usr-modal-error {
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.admin-usr-page button:focus-visible,
+.admin-usr-page input:focus-visible,
+.admin-usr-page select:focus-visible {
+  outline: 2px solid #0b7286;
+  outline-offset: 2px;
 }

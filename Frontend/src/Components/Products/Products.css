@@ -16,7 +16,7 @@
     ),
     linear-gradient(180deg, #f6fbfd 0%, #ffffff 50%, #f1f8fb 100%);
   color: #0f2544;
-  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-family: var(--app-font-family, "Segoe UI", system-ui, -apple-system, sans-serif);
 }
 
 .prod-container {

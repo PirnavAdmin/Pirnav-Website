@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   ArrowRight,
@@ -69,6 +69,7 @@ const formatSummary = (text = "") => {
 const Careers = () => {
   const [jobs, setJobs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [locationFilter, setLocationFilter] = useState("all");
   const [jobTypeFilter, setJobTypeFilter] = useState("all");
@@ -76,33 +77,42 @@ const Careers = () => {
 
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const fetchJobs = async () => {
-      try {
-        const response = await fetch(JOBS_PUBLIC_API, {
-          headers: {
-            "ngrok-skip-browser-warning": "true",
-          },
-        });
+  const fetchJobs = useCallback(async () => {
+    setLoading(true);
+    setFetchError("");
 
-        const data = await response.json();
+    try {
+      const response = await fetch(JOBS_PUBLIC_API, {
+        headers: {
+          "ngrok-skip-browser-warning": "true",
+        },
+      });
 
-        if (Array.isArray(data)) {
-          setJobs(data);
-        } else if (data?.$values) {
-          setJobs(data.$values);
-        } else {
-          setJobs([]);
-        }
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
+      if (!response.ok) {
+        throw new Error("Unable to load job openings right now.");
       }
-    };
 
-    fetchJobs();
+      const data = await response.json();
+
+      if (Array.isArray(data)) {
+        setJobs(data);
+      } else if (data?.$values) {
+        setJobs(data.$values);
+      } else {
+        setJobs([]);
+      }
+    } catch (error) {
+      console.error(error);
+      setJobs([]);
+      setFetchError("Unable to load job openings right now. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchJobs();
+  }, [fetchJobs]);
 
   const filterOptions = useMemo(() => {
     const locations = new Set();
@@ -302,14 +312,24 @@ const Careers = () => {
           </div>
         )}
 
-        {!loading && jobs.length === 0 && (
+        {!loading && fetchError && (
+          <div className="empty-state careers-error-state" role="alert">
+            <h3>Unable to load job openings.</h3>
+            <p>{fetchError}</p>
+            <button type="button" className="careers-reset-btn" onClick={fetchJobs}>
+              Try Again
+            </button>
+          </div>
+        )}
+
+        {!loading && !fetchError && jobs.length === 0 && (
           <div className="empty-state">
             <h3>No openings available right now.</h3>
             <p>Check back soon. We update this page whenever a new role opens up.</p>
           </div>
         )}
 
-        {!loading && jobs.length > 0 && filteredJobs.length === 0 && (
+        {!loading && !fetchError && jobs.length > 0 && filteredJobs.length === 0 && (
           <div className="empty-state">
             <h3>No matching roles found.</h3>
             <p>Try clearing a filter or searching with another skill or title.</p>
@@ -321,7 +341,7 @@ const Careers = () => {
           </div>
         )}
 
-        {!loading && filteredJobs.length > 0 && (
+        {!loading && !fetchError && filteredJobs.length > 0 && (
           <div className="jobs-list">
             {filteredJobs.map((job, index) => {
               const RoleIcon = getRoleIcon(job.jobTitle, job.department);

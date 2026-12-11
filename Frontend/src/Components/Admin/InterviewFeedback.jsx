@@ -524,18 +524,7 @@ const InterviewFeedback = () => {
   const [savingMode, setSavingMode] = useState("");
   const [notice, setNotice] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
-  const deleteModalRef = useRef(null);
-  const deleteCancelRef = useRef(null);
-
-  useModalFocus({
-    isOpen: Boolean(deleteTarget),
-    onClose: () => {
-      if (savingMode !== "delete") setDeleteTarget(null);
-    },
-    modalRef: deleteModalRef,
-    initialFocusRef: deleteCancelRef,
-    disableEscape: savingMode === "delete",
-  });
+  const [pendingSwitchRecord, setPendingSwitchRecord] = useState(null);
 
   const getHeaders = useCallback(() => {
     const token = localStorage.getItem("adminToken");
@@ -730,12 +719,27 @@ const InterviewFeedback = () => {
     return filteredRecords.find((r) => r.key === activeKey) || filteredRecords[0];
   }, [filteredRecords, activeKey]);
 
-  const handleSelectRecord = (rec) => {
+  const isDirty = useMemo(() => {
+    if (!activeRecord) return false;
+    return JSON.stringify(formState) !== JSON.stringify(buildDraftFromRecord(activeRecord));
+  }, [activeRecord, formState]);
+
+  const applyRecordSelection = (rec) => {
     setActiveKey(rec.key);
     setFormState(buildDraftFromRecord(rec));
     setNewStrength("");
     setNewImprovement("");
     setNotice(null);
+    setPendingSwitchRecord(null);
+  };
+
+  const handleSelectRecord = (rec) => {
+    if (!rec || rec.key === activeRecord?.key) return;
+    if (isDirty) {
+      setPendingSwitchRecord(rec);
+      return;
+    }
+    applyRecordSelection(rec);
   };
 
   // Live Overall Score calculation
@@ -1110,32 +1114,28 @@ const InterviewFeedback = () => {
             </article>
 
             <article className="admin-fb-panel">
-              <h2 className="admin-fb-panel-title">Competency Summary</h2>
-              <div className="admin-fb-summary-grid">
-                {COMPETENCIES.map((comp) => {
-                  const Icon = comp.icon;
-                  const val = formState.scores[comp.key];
-                  const pct = Math.max(0, Math.min(100, (val / 5) * 100));
-                  return (
-                    <div key={comp.key} className="admin-fb-summary-item">
-                      <span className="admin-fb-comp-icon" aria-hidden="true">
-                        <Icon size={17} />
-                      </span>
-                      <div className="admin-fb-summary-bar-col">
-                        <div className="admin-fb-summary-label-row">
-                          <span>{comp.label}</span>
-                          <strong>{val.toFixed(1)}/5</strong>
-                        </div>
-                        <div className="admin-fb-progress-track">
-                          <div
-                            className="admin-fb-progress-fill"
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                      </div>
+              <div className="admin-fb-guide-head">
+                <h2 className="admin-fb-panel-title">Scoring Guide (1–5 Scale)</h2>
+                {isDirty ? (
+                  <span className="admin-fb-unsaved-pill">Unsaved changes</span>
+                ) : null}
+              </div>
+              <div className="admin-fb-rubric-grid">
+                {[
+                  { score: "5", label: "Exceptional", desc: "Far exceeds expectations; sets a high bar." },
+                  { score: "4", label: "Strong", desc: "Consistently exceeds core role expectations." },
+                  { score: "3", label: "Meets Bar", desc: "Solid, capable performance across requirements." },
+                  { score: "2", label: "Below Bar", desc: "Noticeable gaps requiring coaching or support." },
+                  { score: "1", label: "Needs Work", desc: "Does not meet baseline role requirements." },
+                ].map((tier) => (
+                  <div key={tier.score} className="admin-fb-rubric-item">
+                    <span className="admin-fb-rubric-badge">{tier.score}</span>
+                    <div>
+                      <strong>{tier.label}</strong>
+                      <small>{tier.desc}</small>
                     </div>
-                  );
-                })}
+                  </div>
+                ))}
               </div>
             </article>
           </section>
@@ -1149,24 +1149,34 @@ const InterviewFeedback = () => {
                 {COMPETENCIES.map((comp) => {
                   const Icon = comp.icon;
                   const val = formState.scores[comp.key];
+                  const pct = Math.max(0, Math.min(100, (val / 5) * 100));
                   return (
                     <div key={comp.key} className="admin-fb-rating-tile">
-                      <div className="admin-fb-tile-left">
-                        <span className="admin-fb-comp-icon" aria-hidden="true">
-                          <Icon size={17} />
-                        </span>
-                        <div>
-                          <h3>{comp.label}</h3>
-                          <small>{comp.subtitle}</small>
+                      <div className="admin-fb-rating-tile-top">
+                        <div className="admin-fb-tile-left">
+                          <span className="admin-fb-comp-icon" aria-hidden="true">
+                            <Icon size={17} />
+                          </span>
+                          <div>
+                            <h3>{comp.label}</h3>
+                            <small>{comp.subtitle}</small>
+                          </div>
+                        </div>
+
+                        <div className="admin-fb-tile-right">
+                          <strong>{val.toFixed(1)}/5</strong>
+                          <HalfStarSelector
+                            value={val}
+                            onChange={(nextVal) => updateCompetencyScore(comp.key, nextVal)}
+                            label={comp.label}
+                          />
                         </div>
                       </div>
 
-                      <div className="admin-fb-tile-right">
-                        <strong>{val.toFixed(1)}/5</strong>
-                        <HalfStarSelector
-                          value={val}
-                          onChange={(nextVal) => updateCompetencyScore(comp.key, nextVal)}
-                          label={comp.label}
+                      <div className="admin-fb-progress-track" aria-hidden="true">
+                        <div
+                          className="admin-fb-progress-fill"
+                          style={{ width: `${pct}%` }}
                         />
                       </div>
                     </div>
@@ -1341,25 +1351,54 @@ const InterviewFeedback = () => {
         </>
       )}
 
+      {/* Unsaved Changes Confirmation Modal */}
+      {pendingSwitchRecord ? (
+        <div className="modal-overlay" onClick={() => setPendingSwitchRecord(null)}>
+          <div
+            className="modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="fb-unsaved-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="fb-unsaved-title">Unsaved Feedback Changes</h3>
+            <p>
+              You have unsaved evaluation changes for{" "}
+              <strong>{activeRecord?.candidateName}</strong>. Discard them and switch to{" "}
+              <strong>{pendingSwitchRecord.candidateName}</strong>?
+            </p>
+            <div className="modal-actions">
+              <button
+                type="button"
+                className="job-modal-cancel-btn"
+                onClick={() => setPendingSwitchRecord(null)}
+              >
+                Stay Here
+              </button>
+              <button
+                type="button"
+                className="delete-btn job-modal-action-btn"
+                onClick={() => applyRecordSelection(pendingSwitchRecord)}
+              >
+                Discard &amp; Switch
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       {/* Delete Confirmation Modal */}
       {deleteTarget ? (
-        <div
-          className="modal-overlay"
-          onClick={() => {
-            if (savingMode !== "delete") setDeleteTarget(null);
-          }}
-        >
+        <div className="modal-overlay" onClick={() => setDeleteTarget(null)}>
           <div
-            ref={deleteModalRef}
             className="modal"
-            role="alertdialog"
+            role="dialog"
             aria-modal="true"
             aria-labelledby="fb-delete-title"
-            aria-describedby="fb-delete-desc"
             onClick={(e) => e.stopPropagation()}
           >
             <h3 id="fb-delete-title">Delete Interview Feedback</h3>
-            <p id="fb-delete-desc">
+            <p>
               Are you sure you want to delete feedback for{" "}
               <strong>{deleteTarget.candidateName}</strong>?
             </p>

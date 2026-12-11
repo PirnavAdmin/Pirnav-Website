@@ -1878,3 +1878,16 @@
     transition: none !important;
   }
 }
+
+.careers-error-state {
+  border-color: #fecaca;
+  background: #fef2f2;
+}
+
+.careers-error-state h3 {
+  color: #991b1b;
+}
+
+.careers-error-state p {
+  color: #7f1d1d;
+}

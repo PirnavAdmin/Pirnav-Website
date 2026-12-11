@@ -4,7 +4,7 @@
   min-height: 100vh;
   background: linear-gradient(180deg, #f3fafc 0%, #f8fbfd 55%, #eef7f9 100%);
   color: #0f172a;
-  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-family: var(--app-font-family, "Segoe UI", system-ui, -apple-system, sans-serif);
   padding-top: 64px;
   padding-bottom: 56px;
 }
