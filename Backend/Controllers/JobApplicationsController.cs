@@ -210,23 +210,59 @@ namespace Pirnav.API.Controllers
             int pageSize = 10,
             string? status = null,
             string? search = null,
+            string? position = null,
+            string? dateFilter = null,
             string sortBy = "AppliedDate",
             string sortOrder = "desc")
         {
+            pageNumber = Math.Max(1, pageNumber);
+            pageSize = Math.Clamp(pageSize, 1, 100);
+
             var query = _context.JobApplications
-                .Where(x => !x.IsDeleted) 
+                .Where(x => !x.IsDeleted)
                 .AsNoTracking()
                 .Include(x => x.Job)
                 .AsQueryable();
 
-            if (!string.IsNullOrEmpty(status))
-                query = query.Where(x => x.Status == status);
-
-            if (!string.IsNullOrEmpty(search))
+            if (!string.IsNullOrWhiteSpace(status) && !string.Equals(status, "all", StringComparison.OrdinalIgnoreCase))
             {
+                var statusTerm = status.Trim().ToLowerInvariant();
+                query = query.Where(x => x.Status != null && x.Status.ToLower() == statusTerm);
+            }
+
+            if (!string.IsNullOrWhiteSpace(position) && !string.Equals(position, "all", StringComparison.OrdinalIgnoreCase))
+            {
+                var posTerm = position.Trim();
+                query = query.Where(x => x.Job != null && x.Job.JobTitle == posTerm);
+            }
+
+            if (!string.IsNullOrWhiteSpace(dateFilter) && !string.Equals(dateFilter, "all", StringComparison.OrdinalIgnoreCase))
+            {
+                var today = DateTime.Today;
+                if (string.Equals(dateFilter, "today", StringComparison.OrdinalIgnoreCase))
+                {
+                    var tomorrow = today.AddDays(1);
+                    query = query.Where(x => x.AppliedDate >= today && x.AppliedDate < tomorrow);
+                }
+                else if (string.Equals(dateFilter, "week", StringComparison.OrdinalIgnoreCase))
+                {
+                    var weekStart = today.AddDays(-6);
+                    query = query.Where(x => x.AppliedDate >= weekStart);
+                }
+                else if (string.Equals(dateFilter, "month", StringComparison.OrdinalIgnoreCase))
+                {
+                    var monthStart = new DateTime(today.Year, today.Month, 1);
+                    query = query.Where(x => x.AppliedDate >= monthStart);
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim();
                 query = query.Where(x =>
-                    x.Name.Contains(search) ||
-                    x.Email.Contains(search));
+                    x.Name.Contains(term) ||
+                    x.Email.Contains(term) ||
+                    (x.Job != null && x.Job.JobTitle.Contains(term)));
             }
 
             query = sortBy.ToLower() switch
@@ -234,12 +270,23 @@ namespace Pirnav.API.Controllers
                 "name" => sortOrder == "asc"
                     ? query.OrderBy(x => x.Name)
                     : query.OrderByDescending(x => x.Name),
+                "status" => sortOrder == "asc"
+                    ? query.OrderBy(x => x.Status).ThenByDescending(x => x.AppliedDate)
+                    : query.OrderByDescending(x => x.Status).ThenByDescending(x => x.AppliedDate),
                 _ => sortOrder == "asc"
                     ? query.OrderBy(x => x.AppliedDate)
                     : query.OrderByDescending(x => x.AppliedDate)
             };
 
             var totalRecords = await query.CountAsync();
+            var totalPages = Math.Max(1, (int)Math.Ceiling((double)totalRecords / pageSize));
+
+            var positions = await _context.JobApplications
+                .Where(x => !x.IsDeleted && x.Job != null && !string.IsNullOrEmpty(x.Job.JobTitle))
+                .Select(x => x.Job.JobTitle)
+                .Distinct()
+                .OrderBy(t => t)
+                .ToListAsync();
 
             var data = await query
                 .Skip((pageNumber - 1) * pageSize)
@@ -250,7 +297,7 @@ namespace Pirnav.API.Controllers
                     x.Name,
                     x.Email,
                     x.PhoneNumber,
-                    JobTitle = x.Job.JobTitle,
+                    JobTitle = x.Job != null ? x.Job.JobTitle : "",
                     x.Status,
                     x.AppliedDate,
                     ResumeViewUrl = $"{Request.Scheme}://{Request.Host}/api/JobApplications/view/{x.Id}",
@@ -263,7 +310,8 @@ namespace Pirnav.API.Controllers
                 totalRecords,
                 pageNumber,
                 pageSize,
-                totalPages = (int)Math.Ceiling((double)totalRecords / pageSize),
+                totalPages,
+                positions,
                 data
             });
         }
@@ -453,6 +501,7 @@ namespace Pirnav.API.Controllers
             {
                 total = _context.JobApplications.Count(x => !x.IsDeleted),
                 pending = _context.JobApplications.Count(x => x.Status == "Pending" && !x.IsDeleted),
+                reviewed = _context.JobApplications.Count(x => x.Status == "Reviewed" && !x.IsDeleted),
                 shortlisted = _context.JobApplications.Count(x => x.Status == "Shortlisted" && !x.IsDeleted),
                 rejected = _context.JobApplications.Count(x => x.Status == "Rejected" && !x.IsDeleted),
                 selected = _context.JobApplications.Count(x => x.Status == "Selected" && !x.IsDeleted)

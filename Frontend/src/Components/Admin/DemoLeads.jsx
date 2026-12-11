@@ -1,20 +1,28 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
+  Building2,
   CalendarClock,
   CheckCircle2,
   Clock3,
-  Eye,
+  ExternalLink,
+  Filter,
   Mail,
   MonitorPlay,
+  MoreHorizontal,
+  Package,
+  Phone,
   PhoneCall,
+  Plus,
   RefreshCw,
   Search,
-  Sparkles,
+  Send,
+  Tag,
   UserCheck,
   X,
 } from "lucide-react";
 import "./Admin.css";
+import "./DemoLeads.css";
 import { buildApiUrl } from "../../config/api";
 import { PIRNAV_PRODUCTS } from "../Common/ContactForm.jsx";
 
@@ -36,6 +44,13 @@ const getStatusSlug = (status = "") =>
     .trim()
     .toLowerCase()
     .replace(/\s+/g, "-");
+
+const getInitials = (name = "") => {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "DL";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+};
 
 const formatDate = (value) => {
   if (!value) return "—";
@@ -68,9 +83,20 @@ const toDateInput = (value) => {
   return date.toISOString().split("T")[0];
 };
 
+const initialAddForm = {
+  productId: PIRNAV_PRODUCTS[0]?.id || "curecode",
+  name: "",
+  email: "",
+  phone: "",
+  company: "",
+  preferredDemoDate: "",
+  message: "",
+};
+
 const DemoLeads = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const filterPopoverRef = useRef(null);
 
   const [leads, setLeads] = useState([]);
   const [summary, setSummary] = useState({
@@ -96,10 +122,18 @@ const DemoLeads = () => {
   const [totalRecords, setTotalRecords] = useState(0);
 
   const [loading, setLoading] = useState(false);
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [activeLeadId, setActiveLeadId] = useState(null);
   const [selectedLead, setSelectedLead] = useState(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
-  const [feedbackBanner, setFeedbackBanner] = useState(null);
+  const [notice, setNotice] = useState(null);
+
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [openRowMenuId, setOpenRowMenuId] = useState(null);
+  const [detailMenuOpen, setDetailMenuOpen] = useState(false);
+  const [modalMode, setModalMode] = useState(null); // "status" | "assign" | "add" | "full"
+  const [addForm, setAddForm] = useState(initialAddForm);
 
   const [statusForm, setStatusForm] = useState({
     status: "New",
@@ -133,12 +167,49 @@ const DemoLeads = () => {
       const res = await fetch(ADMINS_API, { headers });
       if (!res.ok) return;
       const data = await res.json();
-      const list = Array.isArray(data) ? data : data?.data || [];
-      setAdmins(list);
+      setAdmins(Array.isArray(data) ? data : data?.data || []);
     } catch {
-      // Non-fatal if admins list is temporarily unavailable.
+      // Non-fatal
     }
   }, [getHeaders]);
+
+  const openLeadDetail = useCallback(
+    async (id) => {
+      if (!id) return;
+      const headers = getHeaders();
+      if (!headers) return;
+
+      try {
+        setDetailLoading(true);
+        setActiveLeadId(id);
+        const res = await fetch(`${DEMO_API}/${id}`, { headers });
+        if (res.status === 401) {
+          navigate("/admin-login");
+          return;
+        }
+        if (!res.ok) throw new Error("Demo lead not found.");
+
+        const detail = await res.json();
+        setSelectedLead(detail);
+        setStatusForm({
+          status: detail.status || "New",
+          followUpDate: toDateInput(detail.followUpDate),
+          notes: "",
+        });
+        setAssignForm({
+          assignedToUserId: detail.assignedToUserId ? String(detail.assignedToUserId) : "",
+          notes: "",
+        });
+        setActivityNote("");
+        setActivityFollowUp(toDateInput(detail.followUpDate));
+      } catch (err) {
+        setNotice({ type: "error", text: err.message || "Failed to load lead details." });
+      } finally {
+        setDetailLoading(false);
+      }
+    },
+    [getHeaders, navigate]
+  );
 
   const fetchLeads = useCallback(async () => {
     const headers = getHeaders();
@@ -165,50 +236,41 @@ const DemoLeads = () => {
       if (!res.ok) throw new Error("Unable to load demo leads.");
 
       const data = await res.json();
-      setLeads(Array.isArray(data?.items) ? data.items : []);
+      const items = Array.isArray(data?.items) ? data.items : [];
+      setLeads(items);
       if (data?.summary) setSummary(data.summary);
       setTotalPages(data?.totalPages || 1);
-      setTotalRecords(data?.totalRecords ?? 0);
+      setTotalRecords(data?.totalRecords ?? items.length);
+
+      if (items.length > 0) {
+        const keepCurrent = items.find((i) => i.id === activeLeadId);
+        const target = keepCurrent || items[0];
+        if (!selectedLead || selectedLead.id !== target.id) {
+          openLeadDetail(target.id);
+        }
+      } else {
+        setSelectedLead(null);
+        setActiveLeadId(null);
+      }
     } catch (err) {
-      setFeedbackBanner({ type: "error", text: err.message || "Failed to load demo leads." });
+      setNotice({ type: "error", text: err.message || "Failed to load demo leads." });
     } finally {
       setLoading(false);
     }
-  }, [assignedFilter, fromDate, getHeaders, navigate, page, productFilter, search, statusFilter, toDate]);
-
-  const openLeadDetail = useCallback(async (id) => {
-    const headers = getHeaders();
-    if (!headers) return;
-
-    try {
-      setDetailLoading(true);
-      setFeedbackBanner(null);
-      const res = await fetch(`${DEMO_API}/${id}`, { headers });
-      if (res.status === 401) {
-        navigate("/admin-login");
-        return;
-      }
-      if (!res.ok) throw new Error("Demo lead not found.");
-
-      const detail = await res.json();
-      setSelectedLead(detail);
-      setStatusForm({
-        status: detail.status || "New",
-        followUpDate: toDateInput(detail.followUpDate),
-        notes: "",
-      });
-      setAssignForm({
-        assignedToUserId: detail.assignedToUserId ? String(detail.assignedToUserId) : "",
-        notes: "",
-      });
-      setActivityNote("");
-      setActivityFollowUp(toDateInput(detail.followUpDate));
-    } catch (err) {
-      setFeedbackBanner({ type: "error", text: err.message || "Failed to open demo lead." });
-    } finally {
-      setDetailLoading(false);
-    }
-  }, [getHeaders, navigate]);
+  }, [
+    activeLeadId,
+    assignedFilter,
+    fromDate,
+    getHeaders,
+    navigate,
+    openLeadDetail,
+    page,
+    productFilter,
+    search,
+    selectedLead,
+    statusFilter,
+    toDate,
+  ]);
 
   useEffect(() => {
     fetchAdmins();
@@ -216,15 +278,36 @@ const DemoLeads = () => {
 
   useEffect(() => {
     fetchLeads();
-  }, [fetchLeads]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [page, productFilter, statusFilter, assignedFilter, fromDate, toDate, search]);
 
   useEffect(() => {
     const deepLinkId = searchParams.get("id");
     if (deepLinkId) {
-      openLeadDetail(deepLinkId);
+      openLeadDetail(Number(deepLinkId));
       setSearchParams({}, { replace: true });
     }
   }, [openLeadDetail, searchParams, setSearchParams]);
+
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (filterPopoverRef.current && !filterPopoverRef.current.contains(e.target)) {
+        setFilterOpen(false);
+      }
+      if (!e.target.closest?.(".admin-dl-row-menu-wrap")) {
+        setOpenRowMenuId(null);
+        setDetailMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
+
+  useEffect(() => {
+    if (!notice) return undefined;
+    const t = setTimeout(() => setNotice(null), 4500);
+    return () => clearTimeout(t);
+  }, [notice]);
 
   const handleStatusSave = async (event) => {
     event.preventDefault();
@@ -246,10 +329,11 @@ const DemoLeads = () => {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.message || "Unable to update status.");
 
-      setFeedbackBanner({ type: "success", text: `Status updated to ${statusForm.status}.` });
+      setNotice({ type: "success", text: `Lead status updated to ${statusForm.status}.` });
+      setModalMode(null);
       await Promise.all([openLeadDetail(selectedLead.id), fetchLeads()]);
     } catch (err) {
-      setFeedbackBanner({ type: "error", text: err.message });
+      setNotice({ type: "error", text: err.message });
     } finally {
       setActionBusy(false);
     }
@@ -272,12 +356,13 @@ const DemoLeads = () => {
         }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data?.message || "Unable to assign employee.");
+      if (!res.ok) throw new Error(data?.message || "Unable to assign owner.");
 
-      setFeedbackBanner({ type: "success", text: data?.message || "Assignment updated." });
+      setNotice({ type: "success", text: data?.message || "Assignment updated." });
+      setModalMode(null);
       await Promise.all([openLeadDetail(selectedLead.id), fetchLeads()]);
     } catch (err) {
-      setFeedbackBanner({ type: "error", text: err.message });
+      setNotice({ type: "error", text: err.message });
     } finally {
       setActionBusy(false);
     }
@@ -300,35 +385,74 @@ const DemoLeads = () => {
         }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data?.message || "Unable to save follow-up note.");
+      if (!res.ok) throw new Error(data?.message || "Unable to save note.");
 
-      setFeedbackBanner({ type: "success", text: "Follow-up activity recorded." });
+      setNotice({ type: "success", text: "Follow-up activity recorded." });
+      setActivityNote("");
       await Promise.all([openLeadDetail(selectedLead.id), fetchLeads()]);
     } catch (err) {
-      setFeedbackBanner({ type: "error", text: err.message });
+      setNotice({ type: "error", text: err.message });
     } finally {
       setActionBusy(false);
     }
   };
 
-  const handleRetryEmails = async () => {
-    if (!selectedLead) return;
+  const handleRetryEmails = async (leadId = selectedLead?.id) => {
+    if (!leadId) return;
     const headers = getHeaders();
     if (!headers) return;
 
     try {
       setActionBusy(true);
-      const res = await fetch(`${DEMO_API}/${selectedLead.id}/retry-emails`, {
+      const res = await fetch(`${DEMO_API}/${leadId}/retry-emails`, {
         method: "POST",
         headers,
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data?.message || "Unable to queue retry.");
 
-      setFeedbackBanner({ type: "success", text: data?.message || "Emails queued for retry." });
-      await openLeadDetail(selectedLead.id);
+      setNotice({ type: "success", text: data?.message || "Emails queued for retry." });
+      if (selectedLead?.id === leadId) await openLeadDetail(leadId);
     } catch (err) {
-      setFeedbackBanner({ type: "error", text: err.message });
+      setNotice({ type: "error", text: err.message });
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const handleCreateLead = async (event) => {
+    event.preventDefault();
+    if (!addForm.name.trim() || !addForm.email.trim() || !addForm.phone.trim()) {
+      setNotice({ type: "error", text: "Customer name, email, and phone are required." });
+      return;
+    }
+
+    try {
+      setActionBusy(true);
+      const res = await fetch(DEMO_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "ngrok-skip-browser-warning": "true" },
+        body: JSON.stringify({
+          productId: addForm.productId,
+          name: addForm.name.trim(),
+          email: addForm.email.trim(),
+          phone: addForm.phone.trim(),
+          company: addForm.company.trim() || "Direct Inquiry",
+          preferredDemoDate: addForm.preferredDemoDate || null,
+          message: addForm.message.trim() || "Demo requested via Admin portal.",
+          consentAccepted: true,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.message || "Unable to add demo lead.");
+
+      setNotice({ type: "success", text: `Demo lead ${data?.referenceNumber || ""} created.` });
+      setModalMode(null);
+      setAddForm(initialAddForm);
+      setPage(1);
+      await fetchLeads();
+    } catch (err) {
+      setNotice({ type: "error", text: err.message });
     } finally {
       setActionBusy(false);
     }
@@ -342,533 +466,828 @@ const DemoLeads = () => {
     setFromDate("");
     setToDate("");
     setPage(1);
+    setFilterOpen(false);
   };
 
-  const hasActiveFilters =
-    search.trim() !== "" ||
-    productFilter !== "all" ||
-    statusFilter !== "all" ||
-    assignedFilter !== "all" ||
-    fromDate !== "" ||
-    toDate !== "";
+  const toggleSelectAll = () => {
+    if (selectedIds.length === leads.length) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(leads.map((l) => l.id));
+    }
+  };
+
+  const toggleRowCheck = (id) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
 
   const kpiCards = [
-    {
-      label: "New Requests",
-      value: summary.newRequests,
-      statusValue: "New",
-      icon: Sparkles,
-      hint: "Awaiting outreach",
-    },
-    {
-      label: "Contacted",
-      value: summary.contacted,
-      statusValue: "Contacted",
-      icon: PhoneCall,
-      hint: "In discussion",
-    },
-    {
-      label: "Demos Completed",
-      value: summary.demosCompleted,
-      statusValue: "Demo Completed",
-      icon: MonitorPlay,
-      hint: "Walkthrough done",
-    },
-    {
-      label: "Converted",
-      value: summary.converted,
-      statusValue: "Converted",
-      icon: CheckCircle2,
-      hint: "Won accounts",
-    },
+    { key: "New", label: "New Requests", value: summary.newRequests, icon: Send, tone: "new" },
+    { key: "Contacted", label: "Contacted", value: summary.contacted, icon: PhoneCall, tone: "contacted" },
+    { key: "Demo Completed", label: "Demos Completed", value: summary.demosCompleted, icon: MonitorPlay, tone: "demo" },
+    { key: "Converted", label: "Converted", value: summary.converted, icon: CheckCircle2, tone: "converted" },
   ];
 
-  return (
-    <div className="messages-wrapper demo-leads-wrapper">
-      <div className="messages-header">
-        <div>
-          <h1>Demo Leads</h1>
-          <p className="demo-leads-subtitle">
-            Centralized product demo requests, assignments, and follow-up tracking
-          </p>
-        </div>
-        <span className="unread-badge demo-new-badge">{summary.newRequests} new</span>
-      </div>
+  const tabOptions = [
+    { key: "all", label: `All Leads (${summary.total})` },
+    { key: "New", label: `New (${summary.newRequests})` },
+    { key: "Contacted", label: `Contacted (${summary.contacted})` },
+    { key: "Demo Completed", label: `Demo Done (${summary.demosCompleted})` },
+    { key: "Converted", label: `Converted (${summary.converted})` },
+  ];
 
-      {/* 4 Summary Cards */}
-      <div className="demo-kpi-grid">
-        {kpiCards.map((card) => {
-          const Icon = card.icon;
-          const isSelected = statusFilter === card.statusValue;
-          return (
+  const hasExtraFilters = productFilter !== "all" || assignedFilter !== "all" || fromDate || toDate;
+
+  const activeSummaryRow = useMemo(
+    () => leads.find((l) => l.id === activeLeadId) || selectedLead,
+    [leads, activeLeadId, selectedLead]
+  );
+
+  return (
+    <div className="admin-dl-page">
+      {/* Header Row + 4 Pastel KPI Cards */}
+      <header className="admin-dl-header">
+        <div className="admin-dl-title-block">
+          <span className="admin-dl-title-icon" aria-hidden="true">
+            <MonitorPlay size={22} />
+          </span>
+          <div>
+            <h1>Demo Leads</h1>
+            <p>Manage product demo requests, track progress, and convert to opportunities.</p>
+          </div>
+        </div>
+
+        <div className="admin-dl-kpi-row">
+          {kpiCards.map((kpi) => {
+            const Icon = kpi.icon;
+            const isActive = statusFilter === kpi.key;
+            return (
+              <button
+                key={kpi.key}
+                type="button"
+                className={`admin-dl-kpi-card is-${kpi.tone} ${isActive ? "is-active" : ""}`}
+                onClick={() => {
+                  setStatusFilter((prev) => (prev === kpi.key ? "all" : kpi.key));
+                  setPage(1);
+                }}
+              >
+                <span className="admin-dl-kpi-icon" aria-hidden="true">
+                  <Icon size={18} />
+                </span>
+                <span className="admin-dl-kpi-copy">
+                  <strong>{kpi.value}</strong>
+                  <span>{kpi.label}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </header>
+
+      {/* Filter Tabs + Search + Filter Popover + Add Demo Lead CTA */}
+      <div className="admin-dl-toolbar">
+        <div className="admin-dl-tabs" role="tablist" aria-label="Filter demo leads by status">
+          {tabOptions.map((tab) => (
             <button
-              key={card.label}
+              key={tab.key}
               type="button"
-              className={`stat-card demo-kpi-card ${isSelected ? "active" : ""}`}
+              role="tab"
+              aria-selected={statusFilter === tab.key}
+              className={`admin-dl-tab ${statusFilter === tab.key ? "is-active" : ""}`}
               onClick={() => {
-                setStatusFilter((prev) =>
-                  prev === card.statusValue ? "all" : card.statusValue
-                );
+                setStatusFilter(tab.key);
                 setPage(1);
               }}
             >
-              <div className="stat-header">
-                <span>{card.label}</span>
-                <span className="stat-icon">
-                  <Icon size={20} />
-                </span>
-              </div>
-              <div className="stat-body">
-                <h2>{card.value}</h2>
-                <span className="stat-trend">{card.hint}</span>
-              </div>
+              {tab.label}
             </button>
-          );
-        })}
-      </div>
-
-      {/* Filter Bar */}
-      <div className="filter-bar demo-filter-bar">
-        <div className="search-box">
-          <Search size={16} />
-          <input
-            placeholder="Search customer, company, email, or PIR-DEMO..."
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-          />
+          ))}
         </div>
 
-        <select
-          value={productFilter}
-          onChange={(e) => {
-            setProductFilter(e.target.value);
-            setPage(1);
-          }}
-          aria-label="Filter by product"
-        >
-          <option value="all">All Products</option>
-          {PIRNAV_PRODUCTS.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.shortName}
-            </option>
-          ))}
-        </select>
+        <div className="admin-dl-toolbar-right">
+          <div className="admin-dl-search">
+            <Search size={15} aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Search by customer, company or email..."
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              aria-label="Search demo leads"
+            />
+          </div>
 
-        <select
-          value={statusFilter}
-          onChange={(e) => {
-            setStatusFilter(e.target.value);
-            setPage(1);
-          }}
-          aria-label="Filter by status"
-        >
-          <option value="all">All Statuses</option>
-          {STATUS_OPTIONS.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </select>
+          <div className="admin-dl-filter-wrap" ref={filterPopoverRef}>
+            <button
+              type="button"
+              className={`admin-dl-filter-btn ${filterOpen || hasExtraFilters ? "is-active" : ""}`}
+              onClick={() => setFilterOpen((p) => !p)}
+              title="More filters"
+              aria-label="Toggle filters"
+            >
+              <Filter size={15} />
+            </button>
 
-        <select
-          value={assignedFilter}
-          onChange={(e) => {
-            setAssignedFilter(e.target.value);
-            setPage(1);
-          }}
-          aria-label="Filter by assigned employee"
-        >
-          <option value="all">All Employees</option>
-          <option value="0">Unassigned</option>
-          {admins.map((a) => (
-            <option key={a.id} value={String(a.id)}>
-              {a.username}
-            </option>
-          ))}
-        </select>
+            {filterOpen ? (
+              <div className="admin-dl-filter-popover">
+                <label>
+                  <span>Product</span>
+                  <select
+                    value={productFilter}
+                    onChange={(e) => {
+                      setProductFilter(e.target.value);
+                      setPage(1);
+                    }}
+                  >
+                    <option value="all">All Products</option>
+                    {PIRNAV_PRODUCTS.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
 
-        <label className="messages-date-field">
-          <CalendarClock size={15} aria-hidden="true" />
-          <span>From</span>
-          <input
-            type="date"
-            value={fromDate}
-            onChange={(e) => {
-              setFromDate(e.target.value);
-              setPage(1);
+                <label>
+                  <span>Assigned To</span>
+                  <select
+                    value={assignedFilter}
+                    onChange={(e) => {
+                      setAssignedFilter(e.target.value);
+                      setPage(1);
+                    }}
+                  >
+                    <option value="all">All Owners</option>
+                    {admins.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.username}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label>
+                  <span>From Date</span>
+                  <input
+                    type="date"
+                    value={fromDate}
+                    onChange={(e) => {
+                      setFromDate(e.target.value);
+                      setPage(1);
+                    }}
+                  />
+                </label>
+
+                <label>
+                  <span>To Date</span>
+                  <input
+                    type="date"
+                    value={toDate}
+                    min={fromDate || undefined}
+                    onChange={(e) => {
+                      setToDate(e.target.value);
+                      setPage(1);
+                    }}
+                  />
+                </label>
+
+                <div className="admin-dl-filter-pop-actions">
+                  <button type="button" className="admin-dl-btn-outline" onClick={clearFilters}>
+                    Reset
+                  </button>
+                  <button
+                    type="button"
+                    className="admin-dl-btn-primary"
+                    onClick={() => setFilterOpen(false)}
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            ) : null}
+          </div>
+
+          <button
+            type="button"
+            className="admin-dl-cta-btn"
+            onClick={() => {
+              setAddForm(initialAddForm);
+              setModalMode("add");
             }}
-          />
-        </label>
-
-        <label className="messages-date-field">
-          <CalendarClock size={15} aria-hidden="true" />
-          <span>To</span>
-          <input
-            type="date"
-            value={toDate}
-            min={fromDate || undefined}
-            onChange={(e) => {
-              setToDate(e.target.value);
-              setPage(1);
-            }}
-          />
-        </label>
-
-        {hasActiveFilters ? (
-          <button type="button" className="demo-clear-btn" onClick={clearFilters}>
-            Reset
+          >
+            <Plus size={15} aria-hidden="true" />
+            <span>Add Demo Lead</span>
           </button>
-        ) : null}
+        </div>
       </div>
 
-      {feedbackBanner && !selectedLead ? (
-        <div className={`demo-banner demo-banner-${feedbackBanner.type}`}>
-          {feedbackBanner.text}
+      {notice ? (
+        <div role="status" aria-live="polite" className={`admin-dl-toast is-${notice.type}`}>
+          <span>{notice.text}</span>
+          <button type="button" onClick={() => setNotice(null)} aria-label="Dismiss notification">
+            <X size={14} />
+          </button>
         </div>
       ) : null}
 
-      {/* Demo Leads Table */}
-      <div className="demo-table-card">
-        {loading ? (
-          <p className="demo-loading-copy">Loading demo leads...</p>
-        ) : leads.length === 0 ? (
-          <div className="demo-empty-state">
-            <MonitorPlay size={30} />
-            <strong>No demo requests match these filters</strong>
-            <p>Demo submissions from the website appear here automatically.</p>
-          </div>
-        ) : (
-          <table className="demo-leads-table">
-            <thead>
-              <tr>
-                <th>Reference</th>
-                <th>Customer</th>
-                <th>Product</th>
-                <th>Assigned To</th>
-                <th>Status</th>
-                <th>Submitted</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {leads.map((lead) => (
-                <tr key={lead.id}>
-                  <td>
-                    <span className="demo-ref-pill">{lead.referenceNumber}</span>
-                  </td>
-                  <td>
-                    <div className="demo-customer-cell">
-                      <strong>{lead.name}</strong>
-                      <small>{lead.company}</small>
-                      <small>{lead.email}</small>
-                    </div>
-                  </td>
-                  <td>
-                    <span className="demo-product-tag">{lead.productName}</span>
-                  </td>
-                  <td>
-                    <span className="demo-assignee-copy">
-                      {lead.assignedToUsername || "Unassigned"}
-                    </span>
-                  </td>
-                  <td>
-                    <span className={`demo-status-pill demo-status-${getStatusSlug(lead.status)}`}>
-                      {lead.status}
-                    </span>
-                  </td>
-                  <td>
-                    <span className="table-date">{formatDate(lead.createdAt)}</span>
-                  </td>
-                  <td>
-                    <button
-                      type="button"
-                      className="table-icon-btn demo-view-btn"
-                      onClick={() => openLeadDetail(lead.id)}
-                      title="View and manage demo lead"
-                    >
-                      <Eye size={14} />
-                      <span>Manage</span>
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-
-      {/* Pagination */}
-      <div className="demo-pagination">
-        <span>
-          Showing {leads.length} of {totalRecords} demo requests
-        </span>
-        <div className="demo-pagination-buttons">
-          <button
-            type="button"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-          >
-            Previous
-          </button>
-          <span>
-            Page {page} of {totalPages}
-          </span>
-          <button
-            type="button"
-            disabled={page >= totalPages}
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-          >
-            Next
-          </button>
-        </div>
-      </div>
-
-      {/* Lead Detail & Management Modal */}
-      {(selectedLead || detailLoading) && (
-        <div className="modal-overlay" role="dialog" aria-modal="true">
-          <div className="modal demo-detail-modal">
-            {detailLoading && !selectedLead ? (
-              <p>Loading lead details...</p>
-            ) : selectedLead ? (
-              <>
-                <div className="demo-modal-header">
-                  <div>
-                    <span className="demo-ref-pill">{selectedLead.referenceNumber}</span>
-                    <h3>{selectedLead.name} · {selectedLead.company}</h3>
-                    <p>{selectedLead.productName}</p>
-                  </div>
-                  <button
-                    type="button"
-                    className="demo-modal-close"
-                    onClick={() => setSelectedLead(null)}
-                    aria-label="Close modal"
-                  >
-                    <X size={18} />
-                  </button>
-                </div>
-
-                {feedbackBanner ? (
-                  <div className={`demo-banner demo-banner-${feedbackBanner.type}`}>
-                    {feedbackBanner.text}
-                  </div>
-                ) : null}
-
-                <div className="demo-detail-grid">
-                  <div className="demo-detail-info">
-                    <div className="demo-meta-list">
-                      <div>
-                        <small>Email</small>
-                        <strong>{selectedLead.email}</strong>
-                      </div>
-                      <div>
-                        <small>Phone</small>
-                        <strong>{selectedLead.phone}</strong>
-                      </div>
-                      <div>
-                        <small>Preferred Demo Date</small>
-                        <strong>{formatDate(selectedLead.preferredDemoDate)}</strong>
-                      </div>
-                      <div>
-                        <small>Next Follow-Up</small>
-                        <strong>{formatDate(selectedLead.followUpDate)}</strong>
-                      </div>
-                    </div>
-
-                    <div className="demo-requirements-box">
-                      <small>Customer Requirements</small>
-                      <p>{selectedLead.message}</p>
-                    </div>
-
-                    {/* Email Outbox Panel */}
-                    <div className="demo-outbox-panel">
-                      <div className="demo-panel-head">
-                        <span>
-                          <Mail size={15} /> Email Outbox Status
-                        </span>
-                        {(selectedLead.outboxEmails || []).some(
-                          (e) => e.deliveryStatus !== "Sent"
-                        ) ? (
-                          <button
-                            type="button"
-                            className="demo-retry-btn"
-                            onClick={handleRetryEmails}
-                            disabled={actionBusy}
-                          >
-                            <RefreshCw size={13} /> Retry Pending/Failed
-                          </button>
-                        ) : null}
-                      </div>
-
-                      <div className="demo-outbox-list">
-                        {(selectedLead.outboxEmails || []).map((em) => (
-                          <div key={em.id} className="demo-outbox-item">
-                            <div>
-                              <strong>{em.emailType}</strong>
-                              <small>
-                                To: {em.recipientEmail} (Attempts: {em.attemptCount})
-                              </small>
-                              {em.lastError ? (
-                                <small className="demo-outbox-error">{em.lastError}</small>
-                              ) : null}
+      {/* Split Workspace: Table + Sticky Lead Details */}
+      <div className="admin-dl-workspace">
+        <div className="admin-dl-table-card">
+          {loading ? (
+            <div className="admin-dl-empty">Loading demo leads...</div>
+          ) : leads.length === 0 ? (
+            <div className="admin-dl-empty">
+              <MonitorPlay size={28} aria-hidden="true" />
+              <strong>No demo leads found</strong>
+              <span>Try clearing your search or status filter.</span>
+            </div>
+          ) : (
+            <div className="admin-dl-table-scroll">
+              <table className="admin-dl-table">
+                <thead>
+                  <tr>
+                    <th style={{ width: 34 }}>
+                      <input
+                        type="checkbox"
+                        checked={leads.length > 0 && selectedIds.length === leads.length}
+                        onChange={toggleSelectAll}
+                        aria-label="Select all demo leads"
+                      />
+                    </th>
+                    <th>Reference</th>
+                    <th>Customer</th>
+                    <th>Product</th>
+                    <th>Assigned To</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                    <th style={{ width: 48 }} />
+                  </tr>
+                </thead>
+                <tbody>
+                  {leads.map((lead) => {
+                    const isSelected = lead.id === activeLeadId;
+                    return (
+                      <tr
+                        key={lead.id}
+                        className={isSelected ? "is-selected" : ""}
+                        onClick={() => openLeadDetail(lead.id)}
+                      >
+                        <td onClick={(e) => e.stopPropagation()}>
+                          <input
+                            type="checkbox"
+                            checked={selectedIds.includes(lead.id)}
+                            onChange={() => toggleRowCheck(lead.id)}
+                            aria-label={`Select ${lead.name}`}
+                          />
+                        </td>
+                        <td>
+                          <span className="admin-dl-ref">{lead.referenceNumber}</span>
+                        </td>
+                        <td>
+                          <div className="admin-dl-cust-cell">
+                            <span className="admin-dl-mini-avatar">{getInitials(lead.name)}</span>
+                            <div className="admin-dl-cust-copy">
+                              <strong>{lead.name}</strong>
+                              <small>{lead.email}</small>
                             </div>
-                            <span
-                              className={`demo-outbox-badge demo-outbox-${em.deliveryStatus.toLowerCase()}`}
+                          </div>
+                        </td>
+                        <td>{lead.productName}</td>
+                        <td>{lead.assignedToUsername || "Unassigned"}</td>
+                        <td>
+                          <span className={`admin-dl-status-pill is-${getStatusSlug(lead.status)}`}>
+                            {lead.status}
+                          </span>
+                        </td>
+                        <td>{formatDate(lead.createdAt)}</td>
+                        <td onClick={(e) => e.stopPropagation()}>
+                          <div className="admin-dl-row-menu-wrap">
+                            <button
+                              type="button"
+                              className="admin-dl-icon-btn"
+                              onClick={() =>
+                                setOpenRowMenuId((prev) => (prev === lead.id ? null : lead.id))
+                              }
+                              aria-label={`Actions for ${lead.name}`}
                             >
-                              {em.deliveryStatus}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Management Actions */}
-                  <div className="demo-detail-actions">
-                    <form className="demo-action-card" onSubmit={handleStatusSave}>
-                      <h4>Update Lifecycle Status</h4>
-                      <label className="demo-field">
-                        <span>Status</span>
-                        <select
-                          value={statusForm.status}
-                          onChange={(e) =>
-                            setStatusForm((p) => ({ ...p, status: e.target.value }))
-                          }
-                        >
-                          {STATUS_OPTIONS.map((s) => (
-                            <option key={s} value={s}>
-                              {s}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label className="demo-field">
-                        <span>Follow-Up Date</span>
-                        <input
-                          type="date"
-                          value={statusForm.followUpDate}
-                          onChange={(e) =>
-                            setStatusForm((p) => ({ ...p, followUpDate: e.target.value }))
-                          }
-                        />
-                      </label>
-                      <label className="demo-field">
-                        <span>Note (optional)</span>
-                        <input
-                          type="text"
-                          placeholder="Reason or next step..."
-                          value={statusForm.notes}
-                          onChange={(e) =>
-                            setStatusForm((p) => ({ ...p, notes: e.target.value }))
-                          }
-                        />
-                      </label>
-                      <button type="submit" className="demo-action-btn" disabled={actionBusy}>
-                        Save Status
-                      </button>
-                    </form>
-
-                    <form className="demo-action-card" onSubmit={handleAssignSave}>
-                      <h4>
-                        <UserCheck size={15} /> Assign Employee
-                      </h4>
-                      <label className="demo-field">
-                        <span>Assignee</span>
-                        <select
-                          value={assignForm.assignedToUserId}
-                          onChange={(e) =>
-                            setAssignForm((p) => ({ ...p, assignedToUserId: e.target.value }))
-                          }
-                        >
-                          <option value="">Unassigned</option>
-                          {admins.map((a) => (
-                            <option key={a.id} value={String(a.id)}>
-                              {a.username} ({a.role})
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <label className="demo-field">
-                        <span>Assignment Note</span>
-                        <input
-                          type="text"
-                          placeholder="Optional handoff note..."
-                          value={assignForm.notes}
-                          onChange={(e) =>
-                            setAssignForm((p) => ({ ...p, notes: e.target.value }))
-                          }
-                        />
-                      </label>
-                      <button type="submit" className="demo-action-btn" disabled={actionBusy}>
-                        Update Assignee
-                      </button>
-                    </form>
-
-                    <form className="demo-action-card" onSubmit={handleAddNote}>
-                      <h4>
-                        <Clock3 size={15} /> Add Follow-Up Note
-                      </h4>
-                      <label className="demo-field">
-                        <span>Activity Note</span>
-                        <textarea
-                          rows="2"
-                          placeholder="Call summary, demo feedback, follow-up plan..."
-                          value={activityNote}
-                          onChange={(e) => setActivityNote(e.target.value)}
-                          required
-                        />
-                      </label>
-                      <label className="demo-field">
-                        <span>Reminder / Follow-Up Date</span>
-                        <input
-                          type="date"
-                          value={activityFollowUp}
-                          onChange={(e) => setActivityFollowUp(e.target.value)}
-                        />
-                      </label>
-                      <button type="submit" className="demo-action-btn" disabled={actionBusy}>
-                        Add Activity
-                      </button>
-                    </form>
-                  </div>
-                </div>
-
-                {/* Activity History Timeline */}
-                <div className="demo-timeline-section">
-                  <h4>Activity History</h4>
-                  <div className="demo-timeline-list">
-                    {(selectedLead.activities || []).map((act) => (
-                      <div key={act.id} className="demo-timeline-item">
-                        <div className="demo-timeline-dot" />
-                        <div className="demo-timeline-body">
-                          <div className="demo-timeline-top">
-                            <strong>{act.activityType}</strong>
-                            {act.newStatus && act.previousStatus !== act.newStatus ? (
-                              <span className="demo-timeline-transition">
-                                {act.previousStatus || "None"} → {act.newStatus}
-                              </span>
-                            ) : null}
-                            <small>{formatDateTime(act.createdAt)}</small>
-                          </div>
-                          <p>{act.notes}</p>
-                          <div className="demo-timeline-meta">
-                            {act.employeeName ? <span>By: {act.employeeName}</span> : null}
-                            {act.followUpDate ? (
-                              <span>Follow-up: {formatDate(act.followUpDate)}</span>
+                              <MoreHorizontal size={15} />
+                            </button>
+                            {openRowMenuId === lead.id ? (
+                              <div className="admin-dl-dropdown-menu">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setOpenRowMenuId(null);
+                                    openLeadDetail(lead.id);
+                                  }}
+                                >
+                                  <ExternalLink size={13} />
+                                  <span>View Details</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    setOpenRowMenuId(null);
+                                    await openLeadDetail(lead.id);
+                                    setModalMode("status");
+                                  }}
+                                >
+                                  <PhoneCall size={13} />
+                                  <span>Update Status</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    setOpenRowMenuId(null);
+                                    await openLeadDetail(lead.id);
+                                    setModalMode("assign");
+                                  }}
+                                >
+                                  <UserCheck size={13} />
+                                  <span>Assign Owner</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setOpenRowMenuId(null);
+                                    handleRetryEmails(lead.id);
+                                  }}
+                                >
+                                  <RefreshCw size={13} />
+                                  <span>Retry Emails</span>
+                                </button>
+                              </div>
                             ) : null}
                           </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <div className="admin-dl-pagination">
+            <span>
+              Showing {leads.length} of {totalRecords} demo requests
+            </span>
+            <div className="admin-dl-page-btns">
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+              >
+                Previous
+              </button>
+              <span>
+                Page {page} of {totalPages}
+              </span>
+              <button
+                type="button"
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Sticky Lead Details Panel */}
+        <aside className="admin-dl-detail-card" aria-label="Lead Details">
+          <div className="admin-dl-detail-head">
+            <div className="admin-dl-detail-title">
+              <span className="admin-dl-detail-badge" aria-hidden="true">
+                <Mail size={15} />
+              </span>
+              <h2>Lead Details</h2>
+            </div>
+
+            {selectedLead ? (
+              <button
+                type="button"
+                className="admin-dl-icon-btn"
+                onClick={() => setModalMode("full")}
+                title="Open full timeline & outbox"
+                aria-label="Open full lead timeline"
+              >
+                <ExternalLink size={14} />
+              </button>
             ) : null}
           </div>
+
+          {detailLoading && !selectedLead ? (
+            <div className="admin-dl-empty">Loading details...</div>
+          ) : !activeSummaryRow ? (
+            <div className="admin-dl-empty">Select a lead to inspect details.</div>
+          ) : (
+            <>
+              <div className="admin-dl-detail-id">
+                <div className="admin-dl-detail-avatar">
+                  {getInitials(activeSummaryRow.name)}
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <h3>{activeSummaryRow.name}</h3>
+                  {activeSummaryRow.email ? (
+                    <a href={`mailto:${activeSummaryRow.email}`}>
+                      <Mail size={12} />
+                      <span>{activeSummaryRow.email}</span>
+                    </a>
+                  ) : null}
+                  {activeSummaryRow.phone ? (
+                    <a href={`tel:${activeSummaryRow.phone}`}>
+                      <Phone size={12} />
+                      <span>{activeSummaryRow.phone}</span>
+                    </a>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="admin-dl-meta-list">
+                <div className="admin-dl-meta-row">
+                  <span>
+                    <Package size={13} /> Product
+                  </span>
+                  <strong>{activeSummaryRow.productName}</strong>
+                </div>
+                <div className="admin-dl-meta-row">
+                  <span>
+                    <Tag size={13} /> Status
+                  </span>
+                  <span
+                    className={`admin-dl-status-pill is-${getStatusSlug(activeSummaryRow.status)}`}
+                    style={{ justifySelf: "start" }}
+                  >
+                    {activeSummaryRow.status}
+                  </span>
+                </div>
+                <div className="admin-dl-meta-row">
+                  <span>
+                    <Clock3 size={13} /> Reference
+                  </span>
+                  <strong>{activeSummaryRow.referenceNumber}</strong>
+                </div>
+                <div className="admin-dl-meta-row">
+                  <span>
+                    <CalendarClock size={13} /> Submitted
+                  </span>
+                  <strong>{formatDate(activeSummaryRow.createdAt)}</strong>
+                </div>
+                {activeSummaryRow.company ? (
+                  <div className="admin-dl-meta-row">
+                    <span>
+                      <Building2 size={13} /> Company
+                    </span>
+                    <strong>{activeSummaryRow.company}</strong>
+                  </div>
+                ) : null}
+                <div className="admin-dl-meta-row">
+                  <span>
+                    <UserCheck size={13} /> Assigned
+                  </span>
+                  <strong>{activeSummaryRow.assignedToUsername || "Unassigned"}</strong>
+                </div>
+              </div>
+
+              {selectedLead?.message ? (
+                <div className="admin-dl-msg-box">{selectedLead.message}</div>
+              ) : null}
+
+              <div className="admin-dl-detail-actions">
+                <button
+                  type="button"
+                  className="admin-dl-btn-primary"
+                  onClick={() => setModalMode("status")}
+                >
+                  <PhoneCall size={14} />
+                  <span>Contact</span>
+                </button>
+                <button
+                  type="button"
+                  className="admin-dl-btn-outline"
+                  onClick={() => setModalMode("assign")}
+                >
+                  <UserCheck size={14} />
+                  <span>Assign</span>
+                </button>
+                <div className="admin-dl-row-menu-wrap">
+                  <button
+                    type="button"
+                    className="admin-dl-icon-btn"
+                    style={{ width: 36, height: 36 }}
+                    onClick={() => setDetailMenuOpen((p) => !p)}
+                    aria-label="More lead actions"
+                  >
+                    <MoreHorizontal size={16} />
+                  </button>
+                  {detailMenuOpen ? (
+                    <div className="admin-dl-dropdown-menu" style={{ top: 40 }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDetailMenuOpen(false);
+                          setModalMode("full");
+                        }}
+                      >
+                        <ExternalLink size={13} />
+                        <span>Timeline &amp; Notes</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDetailMenuOpen(false);
+                          handleRetryEmails();
+                        }}
+                      >
+                        <RefreshCw size={13} />
+                        <span>Retry Emails</span>
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            </>
+          )}
+        </aside>
+      </div>
+
+      {/* Modals: Update Status / Assign / Add Demo Lead / Full Timeline */}
+      {modalMode ? (
+        <div className="admin-dl-modal-backdrop" role="presentation">
+          <div className="admin-dl-modal" role="dialog" aria-modal="true">
+            <div className="admin-dl-modal-head">
+              <h3>
+                {modalMode === "add"
+                  ? "Add Demo Lead"
+                  : modalMode === "assign"
+                  ? "Assign Lead Owner"
+                  : modalMode === "status"
+                  ? "Update Lead Status"
+                  : `${selectedLead?.referenceNumber || "Lead"} — Activity & Outbox`}
+              </h3>
+              <button
+                type="button"
+                className="admin-dl-icon-btn"
+                onClick={() => setModalMode(null)}
+                aria-label="Close modal"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {modalMode === "status" ? (
+              <form className="admin-dl-modal-body" onSubmit={handleStatusSave}>
+                <label className="admin-dl-field">
+                  <span>Status</span>
+                  <select
+                    value={statusForm.status}
+                    onChange={(e) => setStatusForm((p) => ({ ...p, status: e.target.value }))}
+                  >
+                    {STATUS_OPTIONS.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="admin-dl-field">
+                  <span>Follow-Up Date</span>
+                  <input
+                    type="date"
+                    value={statusForm.followUpDate}
+                    onChange={(e) =>
+                      setStatusForm((p) => ({ ...p, followUpDate: e.target.value }))
+                    }
+                  />
+                </label>
+                <label className="admin-dl-field">
+                  <span>Outreach Note</span>
+                  <textarea
+                    rows={3}
+                    placeholder="Call summary or next steps..."
+                    value={statusForm.notes}
+                    onChange={(e) => setStatusForm((p) => ({ ...p, notes: e.target.value }))}
+                  />
+                </label>
+                <div className="admin-dl-modal-footer">
+                  <button
+                    type="button"
+                    className="admin-dl-btn-outline"
+                    style={{ flex: "none", padding: "0 16px" }}
+                    onClick={() => setModalMode(null)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="admin-dl-btn-primary"
+                    style={{ flex: "none", padding: "0 18px" }}
+                    disabled={actionBusy}
+                  >
+                    {actionBusy ? "Saving..." : "Save Status"}
+                  </button>
+                </div>
+              </form>
+            ) : modalMode === "assign" ? (
+              <form className="admin-dl-modal-body" onSubmit={handleAssignSave}>
+                <label className="admin-dl-field">
+                  <span>Assign Owner</span>
+                  <select
+                    value={assignForm.assignedToUserId}
+                    onChange={(e) =>
+                      setAssignForm((p) => ({ ...p, assignedToUserId: e.target.value }))
+                    }
+                  >
+                    <option value="">Unassigned</option>
+                    {admins.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.username} ({a.email})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="admin-dl-field">
+                  <span>Assignment Note</span>
+                  <input
+                    type="text"
+                    placeholder="Optional handoff notes..."
+                    value={assignForm.notes}
+                    onChange={(e) => setAssignForm((p) => ({ ...p, notes: e.target.value }))}
+                  />
+                </label>
+                <div className="admin-dl-modal-footer">
+                  <button
+                    type="button"
+                    className="admin-dl-btn-outline"
+                    style={{ flex: "none", padding: "0 16px" }}
+                    onClick={() => setModalMode(null)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="admin-dl-btn-primary"
+                    style={{ flex: "none", padding: "0 18px" }}
+                    disabled={actionBusy}
+                  >
+                    {actionBusy ? "Assigning..." : "Save Assignment"}
+                  </button>
+                </div>
+              </form>
+            ) : modalMode === "add" ? (
+              <form className="admin-dl-modal-body" onSubmit={handleCreateLead}>
+                <div className="admin-dl-field-row">
+                  <label className="admin-dl-field">
+                    <span>Customer Name *</span>
+                    <input
+                      type="text"
+                      value={addForm.name}
+                      onChange={(e) => setAddForm((p) => ({ ...p, name: e.target.value }))}
+                      placeholder="Full name"
+                      required
+                    />
+                  </label>
+                  <label className="admin-dl-field">
+                    <span>Product *</span>
+                    <select
+                      value={addForm.productId}
+                      onChange={(e) => setAddForm((p) => ({ ...p, productId: e.target.value }))}
+                    >
+                      {PIRNAV_PRODUCTS.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <div className="admin-dl-field-row">
+                  <label className="admin-dl-field">
+                    <span>Email *</span>
+                    <input
+                      type="email"
+                      value={addForm.email}
+                      onChange={(e) => setAddForm((p) => ({ ...p, email: e.target.value }))}
+                      placeholder="name@company.com"
+                      required
+                    />
+                  </label>
+                  <label className="admin-dl-field">
+                    <span>Phone *</span>
+                    <input
+                      type="tel"
+                      value={addForm.phone}
+                      onChange={(e) => setAddForm((p) => ({ ...p, phone: e.target.value }))}
+                      placeholder="+91 98765 43210"
+                      required
+                    />
+                  </label>
+                </div>
+                <div className="admin-dl-field-row">
+                  <label className="admin-dl-field">
+                    <span>Company</span>
+                    <input
+                      type="text"
+                      value={addForm.company}
+                      onChange={(e) => setAddForm((p) => ({ ...p, company: e.target.value }))}
+                      placeholder="Organization"
+                    />
+                  </label>
+                  <label className="admin-dl-field">
+                    <span>Preferred Demo Date</span>
+                    <input
+                      type="date"
+                      value={addForm.preferredDemoDate}
+                      onChange={(e) =>
+                        setAddForm((p) => ({ ...p, preferredDemoDate: e.target.value }))
+                      }
+                    />
+                  </label>
+                </div>
+                <label className="admin-dl-field">
+                  <span>Requirements</span>
+                  <textarea
+                    rows={3}
+                    value={addForm.message}
+                    onChange={(e) => setAddForm((p) => ({ ...p, message: e.target.value }))}
+                    placeholder="Product requirements or notes..."
+                  />
+                </label>
+                <div className="admin-dl-modal-footer">
+                  <button
+                    type="button"
+                    className="admin-dl-btn-outline"
+                    style={{ flex: "none", padding: "0 16px" }}
+                    onClick={() => setModalMode(null)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="admin-dl-btn-primary"
+                    style={{ flex: "none", padding: "0 18px" }}
+                    disabled={actionBusy}
+                  >
+                    {actionBusy ? "Creating..." : "Create Demo Lead"}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="admin-dl-modal-body">
+                <form className="admin-dl-field" onSubmit={handleAddNote}>
+                  <span>Add Follow-Up Note</span>
+                  <div style={{ display: "flex", gap: 8 }}>
+                    <input
+                      type="text"
+                      placeholder="Record call or demo update..."
+                      value={activityNote}
+                      onChange={(e) => setActivityNote(e.target.value)}
+                    />
+                    <input
+                      type="date"
+                      style={{ width: 150 }}
+                      value={activityFollowUp}
+                      onChange={(e) => setActivityFollowUp(e.target.value)}
+                    />
+                    <button
+                      type="submit"
+                      className="admin-dl-btn-primary"
+                      style={{ flex: "none", padding: "0 14px" }}
+                      disabled={actionBusy}
+                    >
+                      Save
+                    </button>
+                  </div>
+                </form>
+
+                <div>
+                  <strong style={{ fontSize: 12.5, color: "#0f2544" }}>Activity History</strong>
+                  <div className="admin-dl-timeline" style={{ marginTop: 6 }}>
+                    {(selectedLead?.activities || []).length === 0 ? (
+                      <div className="admin-dl-timeline-item">No activities recorded yet.</div>
+                    ) : (
+                      (selectedLead?.activities || []).map((act) => (
+                        <div key={act.id} className="admin-dl-timeline-item">
+                          <div style={{ display: "flex", justifyContent: "space-between", fontWeight: 700 }}>
+                            <span>{act.actionType || "Note"}</span>
+                            <small style={{ color: "#64748b" }}>{formatDateTime(act.createdAt)}</small>
+                          </div>
+                          {act.notes ? <div style={{ marginTop: 3 }}>{act.notes}</div> : null}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 };

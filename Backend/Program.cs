@@ -36,12 +36,38 @@ builder.Services.AddSingleton<AwsSecretService>();
 // DATABASE CONFIGURATION
 // =======================
 
+var rawConnectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? "";
+var mysqlConnBuilder = new MySqlConnector.MySqlConnectionStringBuilder(rawConnectionString)
+{
+    ConnectionReset = true,
+    ConnectionIdleTimeout = 60,
+    ConnectionLifeTime = 300,
+    Keepalive = 30,
+};
+var optimizedConnectionString = mysqlConnBuilder.ConnectionString;
+
+ServerVersion cachedServerVersion;
+try
+{
+    cachedServerVersion = ServerVersion.AutoDetect(optimizedConnectionString);
+}
+catch
+{
+    cachedServerVersion = new MySqlServerVersion(new Version(8, 0, 36));
+}
+
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySql(
-        builder.Configuration.GetConnectionString("DefaultConnection"),
-        ServerVersion.AutoDetect(
-            builder.Configuration.GetConnectionString("DefaultConnection")
-        )
+        optimizedConnectionString,
+        cachedServerVersion,
+        mysqlOptions =>
+        {
+            mysqlOptions.EnableRetryOnFailure(
+                maxRetryCount: 3,
+                maxRetryDelay: TimeSpan.FromSeconds(5),
+                errorNumbersToAdd: null);
+            mysqlOptions.CommandTimeout(30);
+        }
     ));
 
 // =======================
@@ -300,6 +326,7 @@ app.MapGet("/", () => Results.Redirect("/swagger"));
 app.MapControllers();
 
 EnsureJobsSchemaColumns(app.Services, app.Logger);
+EnsureFeedbackSchemaColumns(app.Services, app.Logger);
 
 app.Run();
 
@@ -350,5 +377,80 @@ static void EnsureJobsSchemaColumns(IServiceProvider services, ILogger logger)
     catch (Exception ex)
     {
         logger.LogWarning(ex, "Could not auto-verify optional Jobs columns at startup.");
+    }
+}
+
+static void EnsureFeedbackSchemaColumns(IServiceProvider services, ILogger logger)
+{
+    try
+    {
+        using var scope = services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var conn = db.Database.GetDbConnection();
+        if (conn.State != System.Data.ConnectionState.Open)
+        {
+            conn.Open();
+        }
+
+        static bool ColumnExists(System.Data.Common.DbConnection connection, string columnName)
+        {
+            using var checkCmd = connection.CreateCommand();
+            checkCmd.CommandText = @"
+                SELECT COUNT(*)
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = DATABASE()
+                  AND TABLE_NAME = 'InterviewFeedbacks'
+                  AND COLUMN_NAME = @col;";
+            var param = checkCmd.CreateParameter();
+            param.ParameterName = "@col";
+            param.Value = columnName;
+            checkCmd.Parameters.Add(param);
+            return Convert.ToInt32(checkCmd.ExecuteScalar()) > 0;
+        }
+
+        var optionalColumns = new (string Name, string Definition)[]
+        {
+            ("OverallScore", "DECIMAL(3,1) NULL"),
+            ("TechnicalRating", "DECIMAL(3,1) NULL"),
+            ("ProblemSolvingRating", "DECIMAL(3,1) NULL"),
+            ("CommunicationRating", "DECIMAL(3,1) NULL"),
+            ("CulturalFitRating", "DECIMAL(3,1) NULL"),
+            ("InterviewStage", "VARCHAR(150) NULL"),
+            ("KeyStrengths", "TEXT NULL"),
+            ("AreasForImprovement", "TEXT NULL"),
+            ("Recommendation", "VARCHAR(80) NULL"),
+            ("IsDraft", "TINYINT(1) NOT NULL DEFAULT 0"),
+        };
+
+        foreach (var (colName, colDef) in optionalColumns)
+        {
+            if (!ColumnExists(conn, colName))
+            {
+                using var alterCmd = conn.CreateCommand();
+                alterCmd.CommandText = $"ALTER TABLE InterviewFeedbacks ADD COLUMN {colName} {colDef};";
+                alterCmd.ExecuteNonQuery();
+                logger.LogInformation("Added {Column} column to InterviewFeedbacks table.", colName);
+            }
+        }
+
+        using var adminColCheck = conn.CreateCommand();
+        adminColCheck.CommandText = @"
+            SELECT COUNT(*)
+            FROM INFORMATION_SCHEMA.COLUMNS
+            WHERE TABLE_SCHEMA = DATABASE()
+              AND TABLE_NAME = 'AdminUsers'
+              AND COLUMN_NAME = 'IsActive';";
+        var hasAdminIsActive = Convert.ToInt32(adminColCheck.ExecuteScalar()) > 0;
+        if (!hasAdminIsActive)
+        {
+            using var alterAdminCmd = conn.CreateCommand();
+            alterAdminCmd.CommandText = "ALTER TABLE AdminUsers ADD COLUMN IsActive TINYINT(1) NOT NULL DEFAULT 1;";
+            alterAdminCmd.ExecuteNonQuery();
+            logger.LogInformation("Added IsActive column to AdminUsers table.");
+        }
+    }
+    catch (Exception ex)
+    {
+        logger.LogWarning(ex, "Could not auto-verify optional InterviewFeedbacks columns at startup.");
     }
 }

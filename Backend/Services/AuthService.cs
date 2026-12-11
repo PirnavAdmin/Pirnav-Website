@@ -28,6 +28,11 @@ namespace Pirnav.API.Services
                 return (false, "Invalid email or password", null);
             }
 
+            if (!admin.IsActive)
+            {
+                return (false, "This admin account is deactivated. Please contact a SuperAdmin.", null);
+            }
+
             var token = GenerateJwtToken(admin);
 
             return (true, "Login successful", token);
@@ -51,6 +56,7 @@ namespace Pirnav.API.Services
                 Email = dto.Email,
                 PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
                 Role = "Admin",
+                IsActive = true,
                 CreatedDate = DateTime.UtcNow
             };
 

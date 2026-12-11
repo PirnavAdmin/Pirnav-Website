@@ -18,9 +18,7 @@ import {
   MessageCircle,
   MoreVertical,
   Phone,
-  Plus,
   RefreshCw,
-  Save,
   Search,
   Trash2,
   User,
@@ -33,7 +31,6 @@ import "./Admin.css";
 import { buildApiUrl } from "../../config/api";
 
 const API_BASE = buildApiUrl("JobApplications");
-const SAVED_FILTERS_STORAGE_KEY = "pirnav-applications-saved-filters";
 
 const STATUS_CONFIG = {
   pending: { label: "Pending", color: "#b45309", bg: "#fff7d6", border: "rgba(245, 158, 11, 0.4)", icon: Clock },
@@ -95,33 +92,19 @@ const formatExperience = (value) => {
   return String(value);
 };
 
-const matchesDateFilter = (value, filter) => {
-  if (filter === "all") return true;
-  if (!value) return false;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return false;
-  const now = new Date();
-  if (filter === "today") return date.toDateString() === now.toDateString();
-
-  const start = new Date(now);
-  if (filter === "week") {
-    start.setDate(now.getDate() - 6);
-  } else if (filter === "month") {
-    start.setDate(1);
-  } else {
-    return true;
-  }
-  start.setHours(0, 0, 0, 0);
-  return date >= start;
-};
-
-const loadSavedFilters = () => {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(SAVED_FILTERS_STORAGE_KEY) || "[]");
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+const getAnchoredMenuPosition = (anchorEl, menuWidth = 210, menuHeight = 190) => {
+  if (!anchorEl) return { top: 80, left: 24 };
+  const rect = anchorEl.getBoundingClientRect();
+  const spaceBelow = window.innerHeight - rect.bottom;
+  const openAbove = spaceBelow < menuHeight + 16 && rect.top > menuHeight + 16;
+  const top = openAbove
+    ? Math.max(12, rect.top - menuHeight - 6)
+    : Math.min(window.innerHeight - menuHeight - 12, rect.bottom + 6);
+  const left = Math.max(
+    12,
+    Math.min(window.innerWidth - menuWidth - 12, rect.right - menuWidth)
+  );
+  return { top, left };
 };
 
 const Applications = () => {
@@ -153,8 +136,6 @@ const Applications = () => {
   const [dateFilter, setDateFilter] = useState("all");
   const [sortBy, setSortBy] = useState("AppliedDate");
   const [sortOrder, setSortOrder] = useState("desc");
-  const [savedFilters, setSavedFilters] = useState(loadSavedFilters);
-  const [showSavedFilters, setShowSavedFilters] = useState(false);
   const [showMoreFilters, setShowMoreFilters] = useState(false);
 
   const [selectedIds, setSelectedIds] = useState(new Set());
@@ -168,6 +149,9 @@ const Applications = () => {
 
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(5);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [serverTotalPages, setServerTotalPages] = useState(1);
+  const [serverPositions, setServerPositions] = useState([]);
 
   const searchRef = useRef(null);
 
@@ -210,7 +194,9 @@ const Applications = () => {
         sortOrder,
       });
       if (statusFilter !== "all") params.set("status", statusFilter);
-      if (search) params.set("search", search);
+      if (positionFilter !== "all") params.set("position", positionFilter);
+      if (dateFilter !== "all") params.set("dateFilter", dateFilter);
+      if (search.trim()) params.set("search", search.trim());
 
       const listRes = await fetch(`${API_BASE}?${params}`, { headers });
       if (listRes.status === 401) {
@@ -221,14 +207,30 @@ const Applications = () => {
       if (!listRes.ok) throw new Error("Failed to fetch applications");
       const listData = await listRes.json();
       const listRaw = Array.isArray(listData) ? listData : listData.data || [];
+      const nextTotal =
+        typeof listData?.totalRecords === "number" ? listData.totalRecords : listRaw.length;
+      const nextPages = Math.max(
+        1,
+        typeof listData?.totalPages === "number"
+          ? listData.totalPages
+          : Math.ceil(nextTotal / pageSize)
+      );
       setApplications(listRaw.map(normalizeApplication));
+      setTotalRecords(nextTotal);
+      setServerTotalPages(nextPages);
+      if (Array.isArray(listData?.positions)) {
+        setServerPositions(listData.positions);
+      }
+      if (page > nextPages) {
+        setPage(nextPages);
+      }
     } catch (err) {
       console.error("Fetch applications error:", err);
       setError(err.message || "Unable to load applications.");
     } finally {
       setLoading(false);
     }
-  }, [token, headers, page, pageSize, statusFilter, search, sortBy, sortOrder]);
+  }, [token, headers, page, pageSize, statusFilter, positionFilter, dateFilter, search, sortBy, sortOrder]);
 
   const fetchCounts = useCallback(async () => {
     if (!token) return;
@@ -258,29 +260,21 @@ const Applications = () => {
   }, [token, fetchApplicationsFiltered, fetchCounts]);
 
   const availablePositions = useMemo(() => {
-    const set = new Set(POSITION_OPTIONS);
+    const set = new Set([...POSITION_OPTIONS, ...serverPositions]);
     applications.forEach((a) => { if (a.jobTitle) set.add(a.jobTitle); });
-    return Array.from(set);
-  }, [applications]);
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [applications, serverPositions]);
 
-  const filtered = useMemo(() => {
-    const term = search.trim().toLowerCase();
-    return applications.filter((a) => {
-      const posMatch = positionFilter === "all" || a.jobTitle === positionFilter;
-      if (!posMatch) return false;
-      if (!term) return matchesDateFilter(a.appliedDate, dateFilter);
-      const hay = [a.name, a.email, a.jobTitle].filter(Boolean).join(" ").toLowerCase();
-      return hay.includes(term) && matchesDateFilter(a.appliedDate, dateFilter);
-    });
-  }, [applications, search, positionFilter, dateFilter]);
+  const paginated = applications;
+  const totalPages = Math.max(1, serverTotalPages);
+  const pageStart = totalRecords === 0 ? 0 : (page - 1) * pageSize + 1;
+  const pageEnd =
+    totalRecords === 0 ? 0 : Math.min((page - 1) * pageSize + applications.length, totalRecords);
 
-  const paginated = useMemo(() => {
-    const start = (page - 1) * pageSize;
-    return filtered.slice(start, start + pageSize);
-  }, [filtered, page, pageSize]);
-  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const pageStart = filtered.length === 0 ? 0 : (page - 1) * pageSize + 1;
-  const pageEnd = Math.min(page * pageSize, filtered.length);
+  const selectStatusFilter = (nextStatus) => {
+    setStatusFilter(nextStatus);
+    setPage(1);
+  };
 
   const allPageSelected =
     paginated.length > 0 && paginated.every((a) => selectedIds.has(a.id));
@@ -323,6 +317,8 @@ const Applications = () => {
       if (drawerApp?.id === id) {
         setDrawerApp((prev) => (prev ? { ...prev, status } : null));
       }
+      fetchCounts();
+      fetchApplicationsFiltered();
       setToast({ type: "success", message: `Application marked as ${STATUS_CONFIG[status]?.label}.` });
       setTimeout(() => setToast(null), 3000);
     } catch (err) {
@@ -354,10 +350,12 @@ const Applications = () => {
       await Promise.all(deleteTargets.map((id) =>
         fetch(`${API_BASE}/${id}`, { method: "DELETE", headers })
       ));
-      setApplications((prev) => prev.filter((a) => !deleteTargets.includes(a.id)));
+      const deletedCount = deleteTargets.length;
       setSelectedIds(new Set());
       setDeleteTargets([]);
-      setToast({ type: "success", message: `Deleted ${deleteTargets.length} application(s).` });
+      fetchCounts();
+      fetchApplicationsFiltered();
+      setToast({ type: "success", message: `Deleted ${deletedCount} application(s).` });
       setTimeout(() => setToast(null), 3000);
     } catch (err) {
       console.error("Delete error:", err);
@@ -477,13 +475,20 @@ const Applications = () => {
         if (menu) setMenu(null);
       }
     };
+    const closeMenuOnViewportChange = () => {
+      if (menu) setMenu(null);
+    };
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("mousedown", onMouseDown);
+    window.addEventListener("scroll", closeMenuOnViewportChange, true);
+    window.addEventListener("resize", closeMenuOnViewportChange);
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("mousedown", onMouseDown);
+      window.removeEventListener("scroll", closeMenuOnViewportChange, true);
+      window.removeEventListener("resize", closeMenuOnViewportChange);
     };
-}, [menu]);
+  }, [menu]);
 
   const resetFilters = () => {
     setStatusFilter("all");
@@ -494,30 +499,6 @@ const Applications = () => {
     setPage(1);
     setSortBy("AppliedDate");
     setSortOrder("desc");
-  };
-
-  const handleSaveFilter = () => {
-    const snapshot = {
-      id: `${Date.now()}`,
-      name: search
-        ? `“${search}” ${statusFilter !== "all" ? STATUS_CONFIG[statusFilter].label : ""}`.trim()
-        : `${statusFilter !== "all" ? STATUS_CONFIG[statusFilter].label : "All"} applications`,
-      statusFilter,
-      positionFilter,
-      dateFilter,
-      search,
-      pageSize,
-    };
-    const next = [snapshot, ...savedFilters].slice(0, 20);
-    setSavedFilters(next);
-    localStorage.setItem(SAVED_FILTERS_STORAGE_KEY, JSON.stringify(next));
-    setToast({ type: "success", message: "Filter saved." });
-  };
-
-  const deleteSavedFilter = (id) => {
-    const next = savedFilters.filter((f) => f.id !== id);
-    setSavedFilters(next);
-    localStorage.setItem(SAVED_FILTERS_STORAGE_KEY, JSON.stringify(next));
   };
 
   const toastRender = toast ? (
@@ -580,10 +561,10 @@ const Applications = () => {
             <div
               key={status}
               className={`app-stat-card app-stat-${status} ${statusFilter === status ? "app-stat-active" : ""}`}
-              onClick={() => setStatusFilter(statusFilter === status ? "all" : status)}
+              onClick={() => selectStatusFilter(statusFilter === status ? "all" : status)}
               role="button"
               tabIndex={0}
-              onKeyDown={(e) => e.key === "Enter" && setStatusFilter(statusFilter === status ? "all" : status)}
+              onKeyDown={(e) => e.key === "Enter" && selectStatusFilter(statusFilter === status ? "all" : status)}
             >
               <div className="app-stat-icon">
                 <cfg.icon size={20} />
@@ -610,63 +591,19 @@ const Applications = () => {
 
       <div className="app-chip-bar">
         <div className="app-chip-group">
-          <Pill active={statusFilter === "all"} onClick={() => setStatusFilter("all")}>
+          <Pill active={statusFilter === "all"} onClick={() => selectStatusFilter("all")}>
             All Applications <span className="app-chip-count">{statusCounts.all}</span>
           </Pill>
           {STATUS_OPTIONS.map((status) => {
             const cfg = STATUS_CONFIG[status];
             return (
-              <Pill key={status} active={statusFilter === status} onClick={() => setStatusFilter(statusFilter === status ? "all" : status)}>
+              <Pill key={status} active={statusFilter === status} onClick={() => selectStatusFilter(statusFilter === status ? "all" : status)}>
                 {cfg.label} <span className="app-chip-count">{statusCounts[status]}</span>
               </Pill>
             );
           })}
         </div>
-        <div className="app-chip-actions">
-          <button type="button" className="app-outline-btn" onClick={() => setShowSavedFilters(!showSavedFilters)}>
-            <Save size={14} aria-hidden="true" />
-            Saved Filters
-          </button>
-          <button type="button" className="app-primary-btn" onClick={() => setToast({ type: "info", message: "Import / Upload is not wired to an API yet." })}>
-            <Plus size={14} aria-hidden="true" />
-            Import / Upload
-          </button>
-        </div>
       </div>
-      {/* @@PART_B@@ */}
-      {showSavedFilters && (
-        <div className="app-saved-filters-panel">
-          <div className="app-panel-head">
-            <h3>Saved Filters</h3>
-            <button type="button" className="app-icon-btn" onClick={handleSaveFilter} aria-label="Save current filter">
-              <Save size={14} aria-hidden="true" />
-            </button>
-          </div>
-          {savedFilters.length === 0 ? (
-            <p className="app-empty-text">No saved filters yet. Save your current filter above.</p>
-          ) : (
-            savedFilters.map((f) => (
-              <div key={f.id} className="app-saved-filter-item">
-                <div>
-                  <strong>{f.name}</strong>
-                  <p className="app-filter-details">
-                    {f.statusFilter !== "all" ? STATUS_CONFIG[f.statusFilter].label : "All status"} ·{" "}
-                    {f.positionFilter !== "all" ? f.positionFilter : "All positions"} ·{" "}
-                    {f.dateFilter !== "all" ? f.dateFilter.charAt(0).toUpperCase() + f.dateFilter.slice(1) : "Any date"}
-                    {f.search ? ` · Search: "${f.search}"` : ""}
-                  </p>
-                </div>
-                <button type="button" className="app-icon-btn app-icon-btn--danger" onClick={() => deleteSavedFilter(f.id)} aria-label="Remove saved filter">
-                  <X size={12} />
-                </button>
-              </div>
-            ))
-          )}
-          <div className="app-panel-actions">
-            <button type="button" className="app-secondary-btn" onClick={() => setShowSavedFilters(false)}>Close</button>
-          </div>
-        </div>
-      )}
 
       <div className="app-toolbar">
         <div className="app-search-box">
@@ -717,23 +654,19 @@ const Applications = () => {
         {showMoreFilters && (
           <div className="app-more-filters">
             <label className="app-filter-label">Sort by</label>
-            <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="app-mini-select">
+            <select value={sortBy} onChange={(e) => { setSortBy(e.target.value); setPage(1); }} className="app-mini-select">
               <option value="AppliedDate">Applied Date</option>
               <option value="Name">Candidate Name</option>
               <option value="Status">Status</option>
             </select>
             <label className="app-filter-label">Order</label>
-            <select value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} className="app-mini-select">
+            <select value={sortOrder} onChange={(e) => { setSortOrder(e.target.value); setPage(1); }} className="app-mini-select">
               <option value="desc">Newest first</option>
               <option value="asc">Oldest first</option>
             </select>
             <button type="button" className="app-secondary-btn" onClick={resetFilters}>Reset</button>
           </div>
         )}
-        <button type="button" className="app-outline-btn app-outline-btn--reset" onClick={handleSaveFilter}>
-          <Save size={14} aria-hidden="true" />
-          Save Filter
-        </button>
       </div>
       {/* @@PART_C@@ */}
       {selectedIds.size > 0 && (
@@ -748,7 +681,17 @@ const Applications = () => {
             <span>{selectedIds.size} selected</span>
           </div>
           <div className="app-bulk-actions">
-            <button type="button" className="app-outline-btn" onClick={() => setMenu({ type: "bulk" })} data-appmenu="true">
+            <button
+              type="button"
+              className="app-outline-btn"
+              onClick={(e) => {
+                const pos = getAnchoredMenuPosition(e.currentTarget, 200, 175);
+                setMenu((prev) =>
+                  prev?.type === "bulk" ? null : { type: "bulk", ...pos }
+                );
+              }}
+              data-appmenu="true"
+            >
               <RefreshCw size={14} aria-hidden="true" />
               Change Status <ChevronDown size={14} aria-hidden="true" />
             </button>
@@ -816,7 +759,12 @@ const Applications = () => {
                         className="app-table-icon-btn app-table-menu-btn"
                         onClick={(e) => {
                           e.stopPropagation();
-                          setMenu({ type: "row", appId: app.id, anchor: e.currentTarget });
+                          const pos = getAnchoredMenuPosition(e.currentTarget, 210, 190);
+                          setMenu((prev) =>
+                            prev?.type === "row" && prev.appId === app.id
+                              ? null
+                              : { type: "row", appId: app.id, ...pos }
+                          );
                         }}
                         aria-label={`Actions for ${app.name}`}
                         data-appmenu="true"
@@ -858,7 +806,7 @@ const Applications = () => {
       </div>
       {/* @@PART_D@@ */}
       <div className="app-pagination-bar">
-        <div className="app-pagination-info">Showing {pageStart} – {pageEnd} of {filtered.length} applications</div>
+        <div className="app-pagination-info">Showing {pageStart} – {pageEnd} of {totalRecords} applications</div>
         <div className="app-pagination-controls">
           <button type="button" className="app-pagination-btn" disabled={page === 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
             <ArrowLeft size={14} /> Prev
@@ -886,7 +834,17 @@ const Applications = () => {
       </div>
 
       {menu && menu.type === "row" && (
-        <div className="app-status-dropdown" data-appmenu="true">
+        <div
+          className="app-status-dropdown"
+          data-appmenu="true"
+          style={{
+            position: "fixed",
+            top: `${menu.top}px`,
+            left: `${menu.left}px`,
+            marginTop: 0,
+            zIndex: 1400,
+          }}
+        >
           <div className="app-dropdown-item" onClick={() => { updateStatus(menu.appId, "reviewed"); setMenu(null); }}>
             <Eye size={12} className="app-dropdown-icon" /> Mark as Reviewed
           </div>
@@ -904,7 +862,17 @@ const Applications = () => {
       )}
 
       {menu && menu.type === "bulk" && (
-        <div className="app-status-dropdown app-status-dropdown--bulk" data-appmenu="true">
+        <div
+          className="app-status-dropdown app-status-dropdown--bulk"
+          data-appmenu="true"
+          style={{
+            position: "fixed",
+            top: `${menu.top}px`,
+            left: `${menu.left}px`,
+            marginTop: 0,
+            zIndex: 1400,
+          }}
+        >
           {STATUS_OPTIONS.map((status) => {
             const Icon = STATUS_CONFIG[status].icon;
             return (

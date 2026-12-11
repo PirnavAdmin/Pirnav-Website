@@ -82,17 +82,96 @@ namespace Pirnav.API.Controllers
         {
             var admins = await _context.AdminUsers
                 .AsNoTracking()
+                .OrderByDescending(x => x.CreatedDate)
                 .Select(x => new
                 {
                     id = x.Id,
                     username = x.Username,
                     email = x.Email,
                     role = x.Role,
+                    isActive = x.IsActive,
+                    status = x.IsActive ? "Active" : "Inactive",
                     createdDate = x.CreatedDate
                 })
                 .ToListAsync();
 
             return Success("Admin list fetched successfully", admins);
+        }
+
+        [Authorize(Roles = "SuperAdmin")]
+        [HttpPut("update-admin/{id}")]
+        public async Task<IActionResult> UpdateAdmin(int id, [FromBody] AdminProfileUpdateDto dto)
+        {
+            if (dto == null || string.IsNullOrWhiteSpace(dto.Username) || string.IsNullOrWhiteSpace(dto.Email))
+                return Fail("Username and email are required");
+
+            var admin = await _context.AdminUsers.FindAsync(id);
+            if (admin == null)
+                return Fail("Admin not found");
+
+            var cleanUsername = dto.Username.Trim();
+            var cleanEmail = dto.Email.Trim();
+
+            var duplicateEmail = await _context.AdminUsers
+                .AnyAsync(x => x.Id != id && x.Email == cleanEmail);
+            if (duplicateEmail)
+                return Fail("Email already registered to another admin");
+
+            var duplicateUsername = await _context.AdminUsers
+                .AnyAsync(x => x.Id != id && x.Username == cleanUsername);
+            if (duplicateUsername)
+                return Fail("Username already exists");
+
+            admin.Username = cleanUsername;
+            admin.Email = cleanEmail;
+            await _context.SaveChangesAsync();
+
+            return Success("Admin user updated successfully");
+        }
+
+        [Authorize(Roles = "SuperAdmin")]
+        [HttpPut("admin-reset-password/{id}")]
+        public async Task<IActionResult> AdminResetPassword(int id, [FromBody] AdminDirectResetPasswordDto dto)
+        {
+            if (dto == null || string.IsNullOrWhiteSpace(dto.NewPassword) || dto.NewPassword.Length < 8)
+                return Fail("Password must be at least 8 characters");
+
+            var admin = await _context.AdminUsers.FindAsync(id);
+            if (admin == null)
+                return Fail("Admin not found");
+
+            admin.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword);
+            await _context.SaveChangesAsync();
+
+            return Success("Password reset successfully");
+        }
+
+        [Authorize(Roles = "SuperAdmin")]
+        [HttpPatch("toggle-status/{id}")]
+        public async Task<IActionResult> ToggleAdminStatus(int id)
+        {
+            var admin = await _context.AdminUsers.FindAsync(id);
+            if (admin == null)
+                return Fail("Admin not found");
+
+            if (string.Equals(admin.Role, "SuperAdmin", StringComparison.OrdinalIgnoreCase))
+                return Fail("SuperAdmin status cannot be changed");
+
+            var currentUserId = GetUserId();
+            if (admin.Id == currentUserId)
+                return Fail("You cannot deactivate your own account");
+
+            admin.IsActive = !admin.IsActive;
+            await _context.SaveChangesAsync();
+
+            return Success(
+                admin.IsActive ? "Admin user activated" : "Admin user deactivated",
+                new
+                {
+                    id = admin.Id,
+                    isActive = admin.IsActive,
+                    status = admin.IsActive ? "Active" : "Inactive"
+                });
         }
 
 
