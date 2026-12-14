@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
-import { Calendar, Check, CheckCircle2, Copy, Layers } from "lucide-react";
+import { Calendar, Check, CheckCircle2, Copy, Layers, Send } from "lucide-react";
 import {
   hasErrors,
   LIMITS,
@@ -125,6 +125,7 @@ function ContactForm({
   buttonLabel = "Send Message",
   compact = false,
   className = "",
+  showSendIcon = false,
   formId,
 }) {
   const location = useLocation();
@@ -746,6 +747,7 @@ function ContactForm({
           </label>
 
           <button type="submit" disabled={loading}>
+            {showSendIcon && !loading ? <Send size={19} aria-hidden="true" /> : null}
             {loading ? "Sending..." : buttonLabel}
           </button>
 
