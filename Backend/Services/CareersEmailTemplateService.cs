@@ -613,7 +613,7 @@ namespace Pirnav.API.Services
                           <img src='cid:pirnav-icon-mail-white' width='14' height='14' alt='' style='display:block;width:14px;height:14px;border:0;' />
                         </td>
                         <td valign='middle' style='padding-top:3px;'>
-                          <a href='mailto:careers@pirnav.com' style='color:#e2e8f0;text-decoration:none;font-size:12px;'>careers@pirnav.com</a>
+                          <a href='mailto:career@pirnav.com' style='color:#e2e8f0;text-decoration:none;font-size:12px;'>career@pirnav.com</a>
                         </td>
                       </tr>
                       <tr>
@@ -824,7 +824,7 @@ namespace Pirnav.API.Services
                   </td>
                   <td valign='middle' style='font-size:12px;color:#e2e8f0;font-weight:500;'>
                     India &nbsp;|&nbsp; USA &nbsp;|&nbsp; UK &nbsp;|&nbsp; Canada &nbsp;&middot;&nbsp;
-                    <a href='mailto:careers@pirnav.com' style='color:#94e2ea;text-decoration:none;'>careers@pirnav.com</a>
+                    <a href='mailto:career@pirnav.com' style='color:#94e2ea;text-decoration:none;'>career@pirnav.com</a>
                   </td>
                 </tr>
               </table>

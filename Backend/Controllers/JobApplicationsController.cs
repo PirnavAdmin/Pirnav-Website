@@ -125,7 +125,7 @@ namespace Pirnav.API.Controllers
                 ?? _config["EmailSettings:ContactEmail"];
             var hrRecipient = _config["CareersEmailSettings:InternalNotificationEmail"]
                 ?? _config["EmailSettings:CareersEmail"]
-                ?? "varaprasadd15@gmail.com";
+                ?? "career@pirnav.com";
 
             var webRoot = string.IsNullOrWhiteSpace(_environment.WebRootPath)
                 ? Path.Combine(_environment.ContentRootPath, "wwwroot")

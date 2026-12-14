@@ -130,14 +130,14 @@ export const productCatalog = [
         statusLabel: "Live Platform",
         demoTitle: "Pupil Scholar — Education & Campus ERP",
         description:
-          "A unified school ERP engineered for K-12 institutions. Manages complete student and staff lifecycles, role-based access control (RBAC), digital admissions, fee ledgers with automatic receipt generation, exam grade sheets, academic timetables, and integrated parent communication alerts.",
+          "A unified school ERP engineered for Pupil Scholar. Manages complete student and staff lifecycles, role-based access control (RBAC), digital admissions, fee ledgers with automatic receipt generation, exam grade sheets, academic timetables, and integrated parent communication alerts.",
         features: [
           "Student Lifecycle & Admissions",
           "Automated Fee Receipts & Dues",
           "Exam Grading & Report Cards",
           "Parent-Teacher Notification Portal",
         ],
-      },
+      }, 
       {
         id: "inter",
         label: "Inter",
