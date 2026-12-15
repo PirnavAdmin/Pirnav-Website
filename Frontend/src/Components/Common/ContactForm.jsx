@@ -386,16 +386,21 @@ function ContactForm({
       });
 
       if (!response.ok) {
-        let errorMessage = "Something went wrong. Please try again.";
-        try {
-          const errorData = await response.json();
-          errorMessage =
-            errorData.message ||
-            Object.values(errorData.errors || {})[0] ||
-            errorMessage;
-        } catch {
-          const errorText = await response.text();
-          errorMessage = errorText || errorMessage;
+        let errorMessage =
+          response.status >= 500
+            ? "Unable to reach the server right now. Please try again shortly."
+            : "Something went wrong. Please try again.";
+        const rawText = await response.text();
+        if (rawText) {
+          try {
+            const errorData = JSON.parse(rawText);
+            errorMessage =
+              errorData?.message ||
+              Object.values(errorData?.errors || {})[0] ||
+              errorMessage;
+          } catch {
+            errorMessage = rawText;
+          }
         }
         throw new Error(errorMessage);
       }
