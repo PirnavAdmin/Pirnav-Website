@@ -10,19 +10,15 @@ import {
   ChevronDown,
   Clock,
   Download,
-  ExternalLink,
   Eye,
-  FileText,
   Filter,
   Mail,
   MapPin,
-  MessageCircle,
   MoreVertical,
   Phone,
   RefreshCw,
   Search,
   Trash2,
-  User,
   Users,
   X,
   XCircle,
@@ -40,7 +36,7 @@ const STATUS_CONFIG = {
   rejected: { label: "Rejected", color: "#b42318", bg: "#feeceb", border: "rgba(180, 35, 24, 0.14)", icon: XCircle },
 };
 
-const STATUS_OPTIONS = ["pending", "reviewed", "shortlisted", "rejected"];
+const STATUS_OPTIONS = ["pending", "shortlisted", "rejected"];
 const POSITION_OPTIONS = [
   "Associate Software Engineer",
   "Senior Software Engineer",
@@ -141,7 +137,6 @@ const Applications = () => {
 
   const [selectedIds, setSelectedIds] = useState(new Set());
   const [drawerApp, setDrawerApp] = useState(null);
-  const [drawerTab, setDrawerTab] = useState("overview");
   const [menu, setMenu] = useState(null);
   const [deleteTargets, setDeleteTargets] = useState([]);
   const [deleting, setDeleting] = useState(false);
@@ -184,13 +179,20 @@ const Applications = () => {
       id: a.id,
       name: a.name || a.candidateName || "Unknown Candidate",
       email: a.email || "",
-      phone: a.phone || a.PhoneNumber || "",
-      location: a.location || a.CurrentLocation || "",
+      phone: a.phone || a.phoneNumber || a.PhoneNumber || "",
+      gender: a.gender || "",
+      location: a.location || a.currentLocation || a.CurrentLocation || "",
       jobTitle: a.jobTitle || a.position || a.role || "Position",
       status: String(a.status || "pending").toLowerCase(),
       appliedDate: a.appliedDate || a.appliedOn || a.createdAt || a.applicationDate || "",
       summary: a.summary || a.about || "",
-      experience: a.experience !== undefined && a.experience !== null ? a.experience : a.TotalExperience,
+      experience:
+        a.experience !== undefined && a.experience !== null
+          ? a.experience
+          : a.totalExperience ?? a.TotalExperience,
+      noticePeriod: a.noticePeriod ?? a.NoticePeriod ?? "",
+      currentCTC: a.currentCTC ?? a.CurrentCTC ?? null,
+      expectedCTC: a.expectedCTC ?? a.ExpectedCTC ?? null,
       skills,
       resumeUrl: a.resumeUrl || a.cvUrl || a.resume || "",
       avatar: a.avatar || a.profileImage || null,
@@ -390,10 +392,28 @@ const Applications = () => {
     setDeleteTargets([]);
   };
 
-  const openResume = async (id) => {
+  const viewResume = async (id) => {
     setResumeLoadingId(id);
     try {
       const res = await fetch(`${API_BASE}/view/${id}`, { headers });
+      if (!res.ok) throw new Error("Resume fetch failed");
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      window.open(url, "_blank", "noopener,noreferrer");
+      setTimeout(() => window.URL.revokeObjectURL(url), 60000);
+    } catch (err) {
+      console.error("Resume view error:", err);
+      setToast({ type: "error", message: "Resume preview is not available right now." });
+      setTimeout(() => setToast(null), 3000);
+    } finally {
+      setResumeLoadingId(null);
+    }
+  };
+
+  const openResume = async (id) => {
+    setResumeLoadingId(id);
+    try {
+      const res = await fetch(`${API_BASE}/download/${id}`, { headers });
       if (!res.ok) throw new Error("Resume fetch failed");
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
@@ -415,13 +435,11 @@ const Applications = () => {
 
   const openDrawer = (app) => {
     setDrawerApp(app);
-    setDrawerTab("overview");
     setMenu(null);
   };
 
   const closeDrawer = () => {
     setDrawerApp(null);
-    setDrawerTab("overview");
     setMenu(null);
   };
 
@@ -434,7 +452,6 @@ const Applications = () => {
         setDeleteTargets([]);
       } else if (drawerApp) {
         setDrawerApp(null);
-        setDrawerTab("overview");
       }
     };
     window.addEventListener("keydown", handleEscape);
@@ -485,13 +502,6 @@ const Applications = () => {
       {children}
     </button>
   );
-
-  const tabs = [
-    { key: "overview", label: "Overview", icon: User },
-    { key: "application", label: "Application", icon: FileText },
-    { key: "notes", label: "Notes", icon: MessageCircle },
-    { key: "activity", label: "Activity", icon: Calendar },
-  ];
 
   useEffect(() => {
     if (!toast) return;
@@ -763,8 +773,41 @@ const Applications = () => {
                     <span className="table-date">{formatShortDate(app.appliedDate)}</span>
                   </td>
                   <td className="app-cell-status">
-                    <div className="app-status-cell-wrapper">
-                      <StatusBadge status={app.status} />
+                    <StatusBadge status={app.status} />
+                  </td>
+                  <td className="app-cell-actions">
+                    <div className="app-actions-group">
+                      <button
+                        type="button"
+                        className="app-table-icon-btn app-table-view-btn"
+                        onClick={() => openDrawer(app)}
+                        aria-label={`View ${app.name}`}
+                        title="View Candidate"
+                        data-tooltip="View Candidate"
+                      >
+                        <Eye size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="app-table-icon-btn app-table-mail-btn"
+                        onClick={() => window.location.href = `mailto:${app.email}?subject=Regarding your application`}
+                        aria-label={`Email ${app.name}`}
+                        title="Send Email"
+                        data-tooltip="Send Email"
+                      >
+                        <Mail size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        className="app-table-icon-btn app-table-download-btn"
+                        onClick={() => openResume(app.id)}
+                        disabled={resumeLoadingId === app.id}
+                        aria-label={`Download CV for ${app.name}`}
+                        title="Download Resume"
+                        data-tooltip="Download Resume"
+                      >
+                        <Download size={14} />
+                      </button>
                       <button
                         type="button"
                         className="app-table-icon-btn app-table-menu-btn"
@@ -778,22 +821,13 @@ const Applications = () => {
                           );
                         }}
                         aria-label={`Actions for ${app.name}`}
+                        title="Status & Interview"
+                        data-tooltip="Status & Interview"
                         data-appmenu="true"
                       >
                         <MoreVertical size={14} />
                       </button>
                     </div>
-                  </td>
-                  <td className="app-cell-actions">
-                    <button type="button" className="app-table-icon-btn app-table-view-btn" onClick={() => openDrawer(app)} aria-label={`View ${app.name}`}>
-                      <Eye size={14} />
-                    </button>
-                    <button type="button" className="app-table-icon-btn app-table-mail-btn" onClick={() => window.location.href = `mailto:${app.email}?subject=Regarding your application`} aria-label={`Email ${app.name}`}>
-                      <Mail size={14} />
-                    </button>
-                    <button type="button" className="app-table-icon-btn app-table-download-btn" onClick={() => openResume(app.id)} disabled={resumeLoadingId === app.id} aria-label={`Download CV for ${app.name}`}>
-                      <Download size={14} />
-                    </button>
                   </td>
                 </tr>
               );
@@ -858,9 +892,6 @@ const Applications = () => {
             zIndex: 1400,
           }}
         >
-          <button type="button" role="menuitem" className="app-dropdown-item" onClick={() => { updateStatus(menu.appId, "reviewed"); setMenu(null); }}>
-            <Eye size={12} className="app-dropdown-icon" aria-hidden="true" /> Mark as Reviewed
-          </button>
           <button type="button" role="menuitem" className="app-dropdown-item" onClick={() => { updateStatus(menu.appId, "shortlisted"); setMenu(null); }}>
             <Bookmark size={12} className="app-dropdown-icon" aria-hidden="true" /> Shortlist
           </button>
@@ -868,7 +899,23 @@ const Applications = () => {
             <XCircle size={12} className="app-dropdown-icon" aria-hidden="true" /> Reject
           </button>
           <div className="app-dropdown-divider" role="separator" />
-          <button type="button" role="menuitem" className="app-dropdown-item app-dropdown-item--action" onClick={() => { const cand = applications.find((a) => a.id === menu.appId); navigate("/admin/interviews", { state: { candidate: cand } }); setMenu(null); }}>
+          <button
+            type="button"
+            role="menuitem"
+            className="app-dropdown-item app-dropdown-item--action"
+            onClick={() => {
+              const cand = applications.find((a) => a.id === menu.appId);
+              setMenu(null);
+              if (!cand || cand.status !== "shortlisted") {
+                setToast({
+                  type: "error",
+                  message: `${cand?.name || "This candidate"} is not shortlisted yet. Shortlist the candidate before moving to an interview.`,
+                });
+                return;
+              }
+              navigate("/admin/interviews", { state: { candidate: cand } });
+            }}
+          >
             <Briefcase size={12} className="app-dropdown-icon" aria-hidden="true" /> Move to Interview
           </button>
         </div>
@@ -936,129 +983,103 @@ const Applications = () => {
             </button>
             <div className="app-drawer-header">
               <h2 id="app-drawer-title">Candidate Preview</h2>
-              <p className="app-drawer-subtitle">{drawerApp.name} · {STATUS_CONFIG[drawerApp.status]?.label}</p>
-            </div>
-            <div className="app-drawer-tabs">
-              {tabs.map((tab) => (
-                <button
-                  key={tab.key}
-                  type="button"
-                  className={`app-tab-btn ${drawerTab === tab.key ? "app-tab-btn--active" : ""}`}
-                  onClick={() => setDrawerTab(tab.key)}
-                >
-                  <tab.icon size={14} aria-hidden="true" />
-                  {tab.label}
-                </button>
-              ))}
+              <p className="app-drawer-subtitle">
+                {drawerApp.name} &middot; {STATUS_CONFIG[drawerApp.status]?.label || drawerApp.status}
+              </p>
             </div>
             <div className="app-drawer-body">
-              {drawerTab === "overview" && (
-                <div className="app-tab-panel">
-                  <div className="app-overview-grid">
+              <div className="app-tab-panel">
+                <div className="app-overview-grid">
+                  <div className="app-overview-card">
+                    <h4>Position</h4>
+                    <p>{drawerApp.jobTitle}</p>
+                  </div>
+                  <div className="app-overview-card">
+                    <h4>Applied On</h4>
+                    <p>{formatShortDate(drawerApp.appliedDate)}</p>
+                  </div>
+                  <div className="app-overview-card">
+                    <h4>Experience</h4>
+                    <p>{formatExperience(drawerApp.experience)}</p>
+                  </div>
+                  <div className="app-overview-card">
+                    <h4>Location</h4>
+                    <p>{drawerApp.location || "—"}</p>
+                  </div>
+                  {drawerApp.noticePeriod && (
                     <div className="app-overview-card">
-                      <h4>Summary</h4>
-                      <p className="app-summary-text">{drawerApp.summary || "No summary available from the application data."}</p>
+                      <h4>Notice Period</h4>
+                      <p>{drawerApp.noticePeriod}</p>
                     </div>
+                  )}
+                  {(drawerApp.currentCTC !== null || drawerApp.expectedCTC !== null) && (
+                    <div className="app-overview-card">
+                      <h4>Compensation (Current / Expected)</h4>
+                      <p>
+                        {drawerApp.currentCTC !== null ? `${drawerApp.currentCTC} LPA` : "—"} /{" "}
+                        {drawerApp.expectedCTC !== null ? `${drawerApp.expectedCTC} LPA` : "—"}
+                      </p>
+                    </div>
+                  )}
+                  {drawerApp.gender && (
+                    <div className="app-overview-card">
+                      <h4>Gender</h4>
+                      <p>{drawerApp.gender}</p>
+                    </div>
+                  )}
+                  {drawerApp.skills && drawerApp.skills.length > 0 && (
                     <div className="app-overview-card">
                       <h4>Key Skills</h4>
                       <div className="app-key-skills">
-                        {(drawerApp.skills && drawerApp.skills.length > 0 ? drawerApp.skills : ["Not available from the application data."]).map((skill, idx) => (
+                        {drawerApp.skills.map((skill, idx) => (
                           <span key={idx} className="app-skill-chip">{skill}</span>
                         ))}
                       </div>
                     </div>
-                    <div className="app-overview-card">
-                      <h4>Experience</h4>
-                      <p>{formatExperience(drawerApp.experience)}</p>
-                    </div>
-                    <div className="app-overview-card">
-                      <h4>Position</h4>
-                      <p>{drawerApp.jobTitle}</p>
-                    </div>
-                    <div className="app-overview-card">
-                      <h4>Applied On</h4>
-                      <p>{formatShortDate(drawerApp.appliedDate)}</p>
-                    </div>
-                    <div className="app-overview-card">
-                      <h4>Location</h4>
-                      <p>{drawerApp.location || "Not available from the application data."}</p>
-                    </div>
-                    <div className="app-overview-card">
-                      <h4>Contact</h4>
-                      <div className="app-contact-info">
-                        <a href={`mailto:${drawerApp.email}`}>{drawerApp.email || "Not available"}</a>
-                        {drawerApp.phone && (
-                          <a href={`tel:${drawerApp.phone}`}>{drawerApp.phone}</a>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-      {/* @@PART_F@@ */}
-              {drawerTab === "application" && (
-                <div className="app-tab-panel">
+                  )}
                   <div className="app-overview-card">
-                    <h4>Application</h4>
-                    <p className="app-muted">
-                      Submitted for <strong>{drawerApp.jobTitle}</strong> on {formatShortDate(drawerApp.appliedDate)}.{" "}
-                      {drawerApp.resumeUrl ? (
-                        <a href={drawerApp.resumeUrl} target="_blank" rel="noopener noreferrer">Open attached file</a>
-                      ) : (
-                        <span>No separate resume file link was attached.</span>
+                    <h4>Contact</h4>
+                    <div className="app-contact-info">
+                      <a href={`mailto:${drawerApp.email}`}>{drawerApp.email || "—"}</a>
+                      {drawerApp.phone && (
+                        <a href={`tel:${drawerApp.phone}`}>{drawerApp.phone}</a>
                       )}
-                    </p>
-                    {drawerApp.ResumeViewUrl && (
-                      <button type="button" className="app-primary-btn" onClick={() => openResume(drawerApp.id)}>
-                        View Resume
-                      </button>
-                    )}
+                    </div>
                   </div>
                 </div>
-              )}
-              {drawerTab === "notes" && (
-                <div className="app-tab-panel">
-                  <div className="app-overview-card">
-                    <h4>Notes</h4>
-                    <p className="app-muted">
-                      No reviewer notes have been recorded for this candidate yet.
-                    </p>
-                  </div>
-                </div>
-              )}
-              {drawerTab === "activity" && (
-                <div className="app-tab-panel">
-                  <div className="app-overview-card">
-                    <h4>Activity</h4>
-                    <p className="app-muted">
-                      Application received on {formatShortDate(drawerApp.appliedDate)}. Current stage:{" "}
-                      <strong>{STATUS_CONFIG[drawerApp.status]?.label || drawerApp.status}</strong>.
-                    </p>
-                  </div>
-                </div>
-              )}
+              </div>
             </div>
             <div className="app-drawer-footer">
               <div className="app-drawer-actions">
-                <select
-                  value={drawerApp.status}
-                  onChange={(e) => updateStatus(drawerApp.id, e.target.value)}
-                  className="app-drawer-status-select"
-                  aria-label="Update candidate status"
+                <button
+                  type="button"
+                  className="app-outline-btn"
+                  onClick={() => {
+                    window.location.href = `mailto:${drawerApp.email}?subject=Regarding your application`;
+                  }}
                 >
-                  {STATUS_OPTIONS.map((status) => (
-                    <option key={status} value={status}>{STATUS_CONFIG[status].label}</option>
-                  ))}
-                </select>
-                <button type="button" className="app-outline-btn" onClick={() => {
-                  window.location.href = `mailto:${drawerApp.email}?subject=Regarding your application`;
-                }}>
+                  <Mail size={14} aria-hidden="true" />
                   Send Message
                 </button>
               </div>
               <div className="app-drawer-secondary">
-                <button type="button" className="app-primary-btn" onClick={() => openResume(drawerApp.id)}>
-                  Download CV
+                <button
+                  type="button"
+                  className="app-outline-btn"
+                  onClick={() => viewResume(drawerApp.id)}
+                  disabled={resumeLoadingId === drawerApp.id}
+                >
+                  <Eye size={14} aria-hidden="true" />
+                  View Resume
+                </button>
+                <button
+                  type="button"
+                  className="app-primary-btn"
+                  onClick={() => openResume(drawerApp.id)}
+                  disabled={resumeLoadingId === drawerApp.id}
+                >
+                  <Download size={14} aria-hidden="true" />
+                  Download Resume
                 </button>
               </div>
             </div>

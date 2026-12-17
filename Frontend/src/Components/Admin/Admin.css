@@ -2695,7 +2695,7 @@ th {
 .applications-module {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 10px;
   min-width: 0;
   position: relative;
 }
@@ -2789,18 +2789,18 @@ th {
 
 .app-stats-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
 }
 
 .app-stat-card {
   background: #fff;
   border: 1px solid #dbe7f0;
-  border-radius: 14px;
-  padding: 18px 20px;
+  border-radius: 12px;
+  padding: 10px 16px;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   cursor: pointer;
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
   outline: none;
@@ -3080,7 +3080,7 @@ th {
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  height: 44px;
+  height: 38px;
   padding: 0 14px;
   gap: 8px;
   border-radius: 12px;
@@ -3213,6 +3213,12 @@ th {
   min-width: 0;
 }
 
+@media (min-width: 1025px) {
+  .app-table-wrap {
+    overflow: visible;
+  }
+}
+
 .app-table {
   width: 100%;
   min-width: 760px;
@@ -3222,7 +3228,7 @@ th {
 
 .app-table th,
 .app-table td {
-  padding: 14px 18px;
+  padding: 7px 14px;
   border-bottom: 1px solid #eef4f8;
   text-align: left;
   vertical-align: middle;
@@ -3284,10 +3290,69 @@ th {
   white-space: nowrap;
 }
 
+.app-actions-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.app-table-icon-btn[data-tooltip] {
+  position: relative;
+}
+
+.app-table-icon-btn[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: #0f1f35;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: 0 6px 16px rgba(8, 20, 38, 0.2);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+  z-index: 1500;
+}
+
+.app-table-download-btn[data-tooltip]::after,
+.app-table-menu-btn[data-tooltip]::after {
+  left: auto;
+  right: 0;
+  transform: translateY(4px);
+}
+
+.app-table-icon-btn[data-tooltip]:hover::after,
+.app-table-icon-btn[data-tooltip]:focus-visible::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.app-table-download-btn[data-tooltip]:hover::after,
+.app-table-download-btn[data-tooltip]:focus-visible::after,
+.app-table-menu-btn[data-tooltip]:hover::after,
+.app-table-menu-btn[data-tooltip]:focus-visible::after {
+  transform: translateY(0);
+}
+
+.app-col-status,
+.app-cell-status {
+  text-align: left;
+  vertical-align: middle;
+}
+
 .app-cell-status .app-status-cell-wrapper {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 148px;
+  max-width: 168px;
 }
 
 .app-table-icon-btn {
@@ -3366,7 +3431,7 @@ th {
   justify-content: space-between;
   gap: 14px;
   flex-wrap: wrap;
-  margin-top: 4px;
+  margin-top: 0;
 }
 
 .app-pagination-info {
@@ -3540,25 +3605,43 @@ th {
   gap: 10px;
   flex-wrap: wrap;
 }
+@keyframes appDrawerOverlayFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes appDrawerSlideIn {
+  from {
+    transform: translateX(36px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
 .app-drawer-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(8, 20, 38, 0.4);
+  background: rgba(8, 20, 38, 0.42);
   z-index: 1300;
   backdrop-filter: blur(4px);
+  animation: appDrawerOverlayFade 0.22s ease-out;
 }
 
 .app-drawer {
   position: fixed;
   top: 0;
   right: 0;
-  width: min(460px, 92vw);
+  width: min(520px, 94vw);
   height: 100vh;
   background: #fff;
   z-index: 1310;
   display: flex;
   flex-direction: column;
   box-shadow: -20px 0 50px rgba(8, 20, 38, 0.22);
+  animation: appDrawerSlideIn 0.26s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .app-drawer-close {
@@ -3718,9 +3801,11 @@ th {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
-  padding: 18px 24px;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px 24px;
   border-top: 1px solid #edf1f5;
+  background: #ffffff;
 }
 
 .app-drawer-actions {
