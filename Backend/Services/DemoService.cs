@@ -146,7 +146,7 @@ namespace Pirnav.API.Services
         {
             var baseUrl = (_config["DemoEmailSettings:PublicBaseUrl"] ?? "https://www.pirnav.com").TrimEnd('/');
             var adminLink = $"{baseUrl}/admin/demo-leads?id={demo.Id}";
-            var senderEmail = _config["DemoEmailSettings:CustomerSenderEmail"] ?? "demos@pirnav.com";
+            var senderEmail = _config["DemoEmailSettings:CustomerSenderEmail"] ?? "contact@pirnav.com";
             var senderName = _config["DemoEmailSettings:CustomerSenderName"] ?? "PIRNAV Product Demos";
 
             var safeName = WebUtility.HtmlEncode(demo.Name);
@@ -202,7 +202,7 @@ namespace Pirnav.API.Services
 
         private (EmailOutbox Customer, EmailOutbox Internal) BuildCreationEmails(DemoRequest demo, DemoProductInfo product)
         {
-            var customerSenderEmail = _config["DemoEmailSettings:CustomerSenderEmail"] ?? "demos@pirnav.com";
+            var customerSenderEmail = _config["DemoEmailSettings:CustomerSenderEmail"] ?? "contact@pirnav.com";
             var customerSenderName = _config["DemoEmailSettings:CustomerSenderName"] ?? "PIRNAV Software Solutions";
             var internalRecipient = _config["DemoEmailSettings:InternalNotificationEmail"]
                 ?? _config["EmailSettings:ContactEmail"]

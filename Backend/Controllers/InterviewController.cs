@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Pirnav.API.DTOs;
@@ -98,6 +98,9 @@ namespace Pirnav.API.Controllers
             if (manager == null)
                 return BadRequest("Invalid Manager");
 
+            if (IsPastInterviewDateTime(dto.InterviewDate, dto.InterviewTime))
+                return BadRequest(new { message = "Interview date and time must be in the future." });
+
             var interview = new Interview
             {
                 ApplicationId = dto.ApplicationId,
@@ -186,7 +189,7 @@ Warm regards,<br/>
 <div style='text-align:center;padding:18px;background:#f9fafb;font-size:12px;color:#666'>
 <b>Pirnav Software Solutions Pvt Ltd</b><br/>
 India, USA, UK, Canada<br/>
-Email: contact@pirnav.com
+Email: career@pirnav.com
 </div>
 
 </div>
@@ -268,7 +271,7 @@ Regards,<br/>
 <div style='text-align:center;padding:18px;background:#f9fafb;font-size:12px;color:#666'>
 <b>Pirnav Software Solutions Pvt Ltd</b><br/>
 India, USA, UK, Canada<br/>
-Email: contact@pirnav.com
+Email: career@pirnav.com
 </div>
 
 </div>
@@ -338,22 +341,25 @@ Email: contact@pirnav.com
             if (interview == null)
                 return NotFound();
 
+            var nextStatus =
+                !string.IsNullOrWhiteSpace(dto.Status) &&
+                Enum.TryParse<InterviewStatus>(dto.Status.Trim(), true, out var parsedStatus)
+                    ? parsedStatus
+                    : InterviewStatus.Rescheduled;
+
+            if ((nextStatus == InterviewStatus.Scheduled || nextStatus == InterviewStatus.Rescheduled) &&
+                IsPastInterviewDateTime(dto.InterviewDate, dto.InterviewTime))
+            {
+                return BadRequest(new { message = "Interview date and time must be in the future." });
+            }
+
             interview.InterviewDate = dto.InterviewDate;
             interview.InterviewTime = dto.InterviewTime;
             interview.Mode = dto.Mode;
             interview.MeetingLink = dto.MeetingLink ?? "";
             interview.Notes = dto.Notes ?? "";
             interview.ManagerId = dto.ManagerId;
-
-            if (!string.IsNullOrWhiteSpace(dto.Status) &&
-                Enum.TryParse<InterviewStatus>(dto.Status.Trim(), true, out var parsedStatus))
-            {
-                interview.Status = parsedStatus;
-            }
-            else
-            {
-                interview.Status = InterviewStatus.Rescheduled;
-            }
+            interview.Status = nextStatus;
 
             await _context.SaveChangesAsync();
 
@@ -382,7 +388,7 @@ Email: contact@pirnav.com
 font-size:12px;color:#555;line-height:1.6'>
 <b>Pirnav Software Solutions Pvt Ltd</b><br/>
 India, USA, UK, Canada<br/>
-Email: contact@pirnav.com
+Email: career@pirnav.com
 </div>";
 
             string meetingLink = string.IsNullOrEmpty(interview.MeetingLink) ? "#" : interview.MeetingLink;
@@ -692,6 +698,11 @@ Regards,<br/>
             await _context.SaveChangesAsync();
 
             return Ok(new { message = "Interview deleted successfully" });
+        }
+        private static bool IsPastInterviewDateTime(DateTime interviewDate, TimeSpan interviewTime)
+        {
+            var scheduledLocal = interviewDate.Date.Add(interviewTime);
+            return scheduledLocal <= DateTime.Now;
         }
     }
 }

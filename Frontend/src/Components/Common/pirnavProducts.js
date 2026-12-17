@@ -40,14 +40,6 @@ export const PIRNAV_PRODUCTS = [
     badge: "B.Tech ERP",
   },
   {
-    id: "kini-edx",
-    shortName: "KINI",
-    title: "Kini — KiniEdx Learning Platform",
-    category: "EdTech & Skills",
-    deployedUrl: "https://kiniedx.com/",
-    badge: "Learning",
-  },
-  {
     id: "curecode-bug-tracker",
     shortName: "CureCode",
     title: "CureCode — Agile Bug Tracker & QA Suite",

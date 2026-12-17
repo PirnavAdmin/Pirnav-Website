@@ -130,6 +130,7 @@ const AdminUsers = () => {
   const [resetPasswordVal, setResetPasswordVal] = useState("");
   const [resetModalError, setResetModalError] = useState("");
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleteModalError, setDeleteModalError] = useState("");
   const [actionBusy, setActionBusy] = useState(false);
 
   const editModalRef = useRef(null);
@@ -164,7 +165,10 @@ const AdminUsers = () => {
   useModalFocus({
     isOpen: Boolean(deleteTarget),
     onClose: () => {
-      if (!actionBusy) setDeleteTarget(null);
+      if (!actionBusy) {
+        setDeleteTarget(null);
+        setDeleteModalError("");
+      }
     },
     modalRef: deleteModalRef,
     initialFocusRef: deleteCancelRef,
@@ -420,11 +424,23 @@ const AdminUsers = () => {
 
     try {
       setActionBusy(true);
+      setDeleteModalError("");
       const res = await fetch(ADMIN_ENDPOINTS.deleteAdmin(deleteTarget.id), {
         method: "DELETE",
         headers,
       });
+      if (res.status === 401) {
+        setDeleteTarget(null);
+        navigate("/admin-login");
+        return;
+      }
       const data = await res.json().catch(() => ({}));
+      if (res.status === 403) {
+        const msg = data?.message || "Only a SuperAdmin can delete admin users.";
+        setDeleteTarget(null);
+        setNotice({ type: "error", text: msg });
+        return;
+      }
       if (!res.ok || data?.success === false) {
         throw new Error(data?.message || "Unable to delete admin user.");
       }
@@ -432,6 +448,7 @@ const AdminUsers = () => {
       setNotice({ type: "success", text: data?.message || "Admin user deleted." });
       await fetchAdmins();
     } catch (err) {
+      setDeleteModalError(err.message);
       setNotice({ type: "error", text: err.message });
     } finally {
       setActionBusy(false);
@@ -787,8 +804,15 @@ const AdminUsers = () => {
                               <button
                                 type="button"
                                 className="is-danger"
+                                disabled={String(u.role || "").toLowerCase() === "superadmin"}
+                                title={
+                                  String(u.role || "").toLowerCase() === "superadmin"
+                                    ? "SuperAdmin accounts cannot be deleted"
+                                    : undefined
+                                }
                                 onClick={() => {
                                   setOpenMenuId(null);
+                                  setDeleteModalError("");
                                   setDeleteTarget(u);
                                 }}
                               >
@@ -977,7 +1001,10 @@ const AdminUsers = () => {
           className="admin-usr-modal-backdrop"
           role="presentation"
           onClick={() => {
-            if (!actionBusy) setDeleteTarget(null);
+            if (!actionBusy) {
+              setDeleteTarget(null);
+              setDeleteModalError("");
+            }
           }}
         >
           <div
@@ -994,7 +1021,10 @@ const AdminUsers = () => {
               <button
                 type="button"
                 className="admin-usr-icon-btn"
-                onClick={() => setDeleteTarget(null)}
+                onClick={() => {
+                  setDeleteTarget(null);
+                  setDeleteModalError("");
+                }}
                 aria-label="Close modal"
                 disabled={actionBusy}
               >
@@ -1002,6 +1032,11 @@ const AdminUsers = () => {
               </button>
             </div>
             <div className="admin-usr-modal-body">
+              {deleteModalError ? (
+                <div className="admin-usr-modal-error" role="alert">
+                  {deleteModalError}
+                </div>
+              ) : null}
               <p id="usr-delete-modal-desc" style={{ margin: 0, fontSize: 13, color: "#475569" }}>
                 Are you sure you want to delete <strong>{deleteTarget.username}</strong> (
                 {deleteTarget.email})?
@@ -1011,7 +1046,10 @@ const AdminUsers = () => {
                   ref={deleteCancelRef}
                   type="button"
                   className="admin-usr-btn-outline"
-                  onClick={() => setDeleteTarget(null)}
+                  onClick={() => {
+                    setDeleteTarget(null);
+                    setDeleteModalError("");
+                  }}
                   disabled={actionBusy}
                 >
                   Cancel

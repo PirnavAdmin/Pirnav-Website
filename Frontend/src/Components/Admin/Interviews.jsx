@@ -217,7 +217,18 @@ const parse24hParts = (val24) => {
   return { hour12: "10", minute: "00", period: "AM" };
 };
 
-const InterviewTimePicker = ({ value, onChange, labelledBy }) => {
+const isPastInterviewDateTime = (dateKey, timeValue) => {
+  if (!dateKey || !timeValue) return false;
+  const [year, month, day] = String(dateKey).split("-").map(Number);
+  const [hours, minutes] = String(timeValue).split(":").map(Number);
+  if (!year || !month || !day || Number.isNaN(hours) || Number.isNaN(minutes)) {
+    return false;
+  }
+  const scheduled = new Date(year, month - 1, day, hours, minutes, 0, 0);
+  return scheduled.getTime() <= Date.now();
+};
+
+const InterviewTimePicker = ({ value, onChange, labelledBy, selectedDate }) => {
   const [open, setOpen] = useState(false);
   const [customParts, setCustomParts] = useState(() => parse24hParts(value));
   const containerRef = useRef(null);
@@ -299,12 +310,15 @@ const InterviewTimePicker = ({ value, onChange, labelledBy }) => {
           <div className="admin-int-time-slots" role="listbox" aria-label="Interview time slots">
             {QUICK_TIME_SLOTS.map((slot) => {
               const selected = value?.slice(0, 5) === slot.value;
+              const isPastSlot = Boolean(selectedDate) && isPastInterviewDateTime(selectedDate, slot.value);
               return (
                 <button
                   key={slot.value}
                   type="button"
                   role="option"
                   aria-selected={selected}
+                  disabled={isPastSlot}
+                  title={isPastSlot ? "This time has already passed" : undefined}
                   className={`admin-int-time-slot ${selected ? "is-selected" : ""}`}
                   onClick={() => {
                     onChange(slot.value);
@@ -803,6 +817,15 @@ const Interviews = () => {
     }
     if (!form.interviewDate || !form.interviewTime) {
       setModalError("Please select interview date and time.");
+      return;
+    }
+    const todayKey = toLocalDateKey(new Date());
+    if (form.interviewDate < todayKey) {
+      setModalError("Interview date cannot be in the past.");
+      return;
+    }
+    if (isPastInterviewDateTime(form.interviewDate, form.interviewTime)) {
+      setModalError("Interview time cannot be in the past. Please select a future time.");
       return;
     }
     if (form.mode === "Online" && !form.meetingLink.trim()) {
@@ -1652,6 +1675,7 @@ const Interviews = () => {
                   <span>Interview Date *</span>
                   <input
                     type="date"
+                    min={toLocalDateKey(new Date())}
                     value={form.interviewDate}
                     onChange={(e) => setForm((p) => ({ ...p, interviewDate: e.target.value }))}
                     required
@@ -1664,6 +1688,7 @@ const Interviews = () => {
                     value={form.interviewTime}
                     onChange={(nextTime) => setForm((p) => ({ ...p, interviewTime: nextTime }))}
                     labelledBy="int-modal-time-label"
+                    selectedDate={form.interviewDate}
                   />
                 </div>
               </div>

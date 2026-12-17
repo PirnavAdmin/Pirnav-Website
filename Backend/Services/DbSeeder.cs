@@ -13,12 +13,12 @@ namespace Pirnav.API.Services
             context.Database.EnsureCreated();
 
             // Create default admin
-            if (!context.AdminUsers.Any(x => x.Email == "pirnav@gmail.com"))
+            if (!context.AdminUsers.Any(x => x.Email == "contact@pirnav.com"))
             {
                 var admin = new AdminUser
                 {
                     Username = "admin",
-                    Email = "pirnav@gmail.com",
+                    Email = "contact@pirnav.com",
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword("admin123"),
                     Role = "SuperAdmin",
                     CreatedDate = DateTime.UtcNow

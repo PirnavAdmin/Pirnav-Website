@@ -56,7 +56,7 @@ namespace Pirnav.API.Services
         },
         {
             "contact",
-            "You can reach our team anytime at pirnav@gmail.com"
+            "You can reach our team anytime at contact@pirnav.com"
         },
         {
             "technologies",
@@ -285,7 +285,7 @@ namespace Pirnav.API.Services
                         return await BuildResponse(
                             sessionId,
                             message,
-                            "Our support team will contact you shortly.\n\nYou can also reach us at pirnav@gmail.com",
+                            "Our support team will contact you shortly.\n\nYou can also reach us at contact@pirnav.com",
                             "done");
                     }
 
@@ -518,7 +518,7 @@ namespace Pirnav.API.Services
                     return await BuildResponse(
                         sessionId,
                         message,
-                        "🎉 Thank you! Our team will contact you soon.\n\nFor quick assistance, you can also reach us at pirnav@gmail.com",
+                        "🎉 Thank you! Our team will contact you soon.\n\nFor quick assistance, you can also reach us at contact@pirnav.com",
                         "done",
                         new List<string>
                         {
