@@ -1,6 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
-import { Calendar, Check, CheckCircle2, Copy, Layers, Send } from "lucide-react";
+import {
+  Calendar,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Copy,
+  Layers,
+  Send,
+  X,
+} from "lucide-react";
 import {
   hasErrors,
   LIMITS,
@@ -30,12 +41,38 @@ const defaultContactValues = {
   message: "",
 };
 
+const toLocalIsoDate = (date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+
+const addDaysIso = (baseDate, days) => {
+  const next = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + days);
+  return toLocalIsoDate(next);
+};
+
+const formatDisplayDate = (isoDate, todayIso) => {
+  if (!isoDate) return "Select a preferred date";
+  const [y, m, d] = isoDate.split("-").map(Number);
+  if (!y || !m || !d) return isoDate;
+  const dt = new Date(y, m - 1, d);
+  const formatted = dt.toLocaleDateString("en-IN", {
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+  return isoDate === todayIso ? `Today · ${formatted}` : formatted;
+};
+
 const defaultDemoValues = {
   name: "",
   email: "",
   phone: "",
   company: "",
-  preferredDemoDate: "",
+  preferredDemoDate: toLocalIsoDate(new Date()),
   message: "",
   consentAccepted: false,
 };
@@ -158,12 +195,60 @@ function ContactForm({
   const [demoConfirmation, setDemoConfirmation] = useState(null);
   const [copiedRef, setCopiedRef] = useState(false);
 
+  const todayIso = useMemo(() => toLocalIsoDate(new Date()), []);
+  const [datePickerOpen, setDatePickerOpen] = useState(false);
+  const [calendarMonth, setCalendarMonth] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
+  const datePickerRef = useRef(null);
+
+  useEffect(() => {
+    if (!datePickerOpen) return undefined;
+    const handleOutside = (event) => {
+      if (datePickerRef.current && !datePickerRef.current.contains(event.target)) {
+        setDatePickerOpen(false);
+      }
+    };
+    const handleEscape = (event) => {
+      if (event.key === "Escape") setDatePickerOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [datePickerOpen]);
+
+  const calendarDays = useMemo(() => {
+    const year = calendarMonth.getFullYear();
+    const month = calendarMonth.getMonth();
+    const firstDayOfWeek = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const cells = [];
+    for (let i = 0; i < firstDayOfWeek; i += 1) {
+      cells.push(null);
+    }
+    for (let d = 1; d <= daysInMonth; d += 1) {
+      cells.push(toLocalIsoDate(new Date(year, month, d)));
+    }
+    return cells;
+  }, [calendarMonth]);
+
+  const selectDemoDate = (isoValue) => {
+    setDemoData((prev) => ({ ...prev, preferredDemoDate: isoValue }));
+    if (isoValue) {
+      const [y, m] = isoValue.split("-").map(Number);
+      if (y && m) setCalendarMonth(new Date(y, m - 1, 1));
+    }
+    setDatePickerOpen(false);
+  };
+
   const selectedProduct = useMemo(
     () => resolveProduct(hasPreselectedProduct ? urlProduct : selectedProductId),
     [hasPreselectedProduct, selectedProductId, urlProduct]
   );
-
-  const todayIso = useMemo(() => new Date().toISOString().split("T")[0], []);
 
   useEffect(() => {
     if (isDemo) {
@@ -595,19 +680,143 @@ function ContactForm({
             </label>
           </div>
 
-          <label className="shared-contact-field">
+          <div className="shared-contact-field demo-date-field" ref={datePickerRef}>
             <span>
               <Calendar size={14} aria-hidden="true" style={{ marginRight: 6, verticalAlign: "-2px" }} />
               Preferred Demo Date <em className="optional-label">(Optional)</em>
             </span>
-            <input
-              type="date"
-              name="preferredDemoDate"
-              min={todayIso}
-              value={demoData.preferredDemoDate}
-              onChange={handleDemoChange}
-            />
-          </label>
+
+            <button
+              type="button"
+              className={`demo-date-trigger${datePickerOpen ? " is-open" : ""}`}
+              onClick={() => setDatePickerOpen((prev) => !prev)}
+              aria-haspopup="dialog"
+              aria-expanded={datePickerOpen}
+            >
+              <span className="demo-date-trigger-text">
+                <Calendar size={16} aria-hidden="true" className="demo-date-trigger-icon" />
+                <span>{formatDisplayDate(demoData.preferredDemoDate, todayIso)}</span>
+              </span>
+              <span className="demo-date-trigger-actions">
+                {demoData.preferredDemoDate && (
+                  <span
+                    role="button"
+                    tabIndex={0}
+                    className="demo-date-clear-chip"
+                    aria-label="Clear preferred date"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      selectDemoDate("");
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        selectDemoDate("");
+                      }
+                    }}
+                  >
+                    <X size={13} aria-hidden="true" />
+                  </span>
+                )}
+                <ChevronDown size={16} aria-hidden="true" className="demo-date-chevron" />
+              </span>
+            </button>
+
+            {datePickerOpen && (
+              <div className="demo-date-popover" role="dialog" aria-label="Choose preferred demo date">
+                <div className="demo-date-quick-row">
+                  {[
+                    { label: "Today", iso: todayIso },
+                    { label: "Tomorrow", iso: addDaysIso(new Date(), 1) },
+                    { label: "+3 Days", iso: addDaysIso(new Date(), 3) },
+                    { label: "Next Week", iso: addDaysIso(new Date(), 7) },
+                  ].map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      className={`demo-date-preset-btn${
+                        demoData.preferredDemoDate === preset.iso ? " is-active" : ""
+                      }`}
+                      onClick={() => selectDemoDate(preset.iso)}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="demo-date-cal-head">
+                  <button
+                    type="button"
+                    className="demo-date-nav-btn"
+                    onClick={() =>
+                      setCalendarMonth(
+                        (prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1)
+                      )
+                    }
+                    disabled={
+                      calendarMonth.getFullYear() === new Date().getFullYear() &&
+                      calendarMonth.getMonth() === new Date().getMonth()
+                    }
+                    aria-label="Previous month"
+                  >
+                    <ChevronLeft size={16} aria-hidden="true" />
+                  </button>
+                  <strong>
+                    {calendarMonth.toLocaleDateString("en-US", {
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </strong>
+                  <button
+                    type="button"
+                    className="demo-date-nav-btn"
+                    onClick={() =>
+                      setCalendarMonth(
+                        (prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1)
+                      )
+                    }
+                    aria-label="Next month"
+                  >
+                    <ChevronRight size={16} aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div className="demo-date-weekdays" aria-hidden="true">
+                  {["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"].map((wd) => (
+                    <span key={wd}>{wd}</span>
+                  ))}
+                </div>
+
+                <div className="demo-date-grid">
+                  {calendarDays.map((iso, idx) => {
+                    if (!iso) {
+                      return <span key={`empty-${idx}`} className="demo-date-empty" />;
+                    }
+                    const dayNum = Number(iso.split("-")[2]);
+                    const isPast = iso < todayIso;
+                    const isToday = iso === todayIso;
+                    const isSelected = iso === demoData.preferredDemoDate;
+                    return (
+                      <button
+                        key={iso}
+                        type="button"
+                        disabled={isPast}
+                        onClick={() => selectDemoDate(iso)}
+                        className={`demo-date-day${isSelected ? " is-selected" : ""}${
+                          isToday ? " is-today" : ""
+                        }`}
+                        aria-label={iso}
+                        aria-pressed={isSelected}
+                      >
+                        {dayNum}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
 
           <label className="shared-contact-field">
             <span>

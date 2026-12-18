@@ -500,3 +500,240 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Interactive Preferred Demo Date Picker */
+.demo-date-field {
+  position: relative;
+}
+
+.shared-contact-form .demo-date-field .demo-date-trigger,
+.contact-redesign-page .shared-contact-form .demo-date-field .demo-date-trigger {
+  width: 100%;
+  min-height: 40px;
+  height: 40px;
+  padding: 0 0.75rem;
+  border-radius: 0.65rem;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: #ffffff;
+  color: #0b1f2b;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  cursor: pointer;
+  box-shadow: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.shared-contact-form .demo-date-field .demo-date-trigger:hover,
+.shared-contact-form .demo-date-field .demo-date-trigger.is-open,
+.contact-redesign-page .shared-contact-form .demo-date-field .demo-date-trigger:hover,
+.contact-redesign-page .shared-contact-form .demo-date-field .demo-date-trigger.is-open {
+  border-color: #0b7286;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(11, 114, 134, 0.12);
+}
+
+.demo-date-trigger-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.demo-date-trigger-icon {
+  color: #0b7286;
+  flex-shrink: 0;
+}
+
+.demo-date-trigger-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.demo-date-clear-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(11, 114, 134, 0.1);
+  color: #0b7286;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.demo-date-clear-chip:hover {
+  background: rgba(11, 114, 134, 0.2);
+}
+
+.demo-date-chevron {
+  color: #526879;
+  transition: transform 0.2s ease;
+}
+
+.demo-date-trigger.is-open .demo-date-chevron {
+  transform: rotate(180deg);
+}
+
+@keyframes demoDatePop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.demo-date-popover {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  top: auto;
+  left: 0;
+  width: min(292px, 100%);
+  padding: 0.65rem;
+  border-radius: 0.9rem;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 16px 36px rgba(8, 26, 51, 0.16);
+  z-index: 1200;
+  animation: demoDatePop 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.demo-date-quick-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.3rem;
+  margin-bottom: 0.6rem;
+}
+
+.shared-contact-form .demo-date-field .demo-date-preset-btn,
+.contact-redesign-page .shared-contact-form .demo-date-field .demo-date-preset-btn {
+  min-height: 24px;
+  height: 24px;
+  padding: 0 0.35rem;
+  border-radius: 6px;
+  border: 1px solid rgba(11, 114, 134, 0.16);
+  background: #f4fafb;
+  color: #0b7286;
+  font-size: 0.71rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: none;
+  transition: all 0.15s ease;
+}
+
+.shared-contact-form .demo-date-field .demo-date-preset-btn:hover,
+.shared-contact-form .demo-date-field .demo-date-preset-btn.is-active,
+.contact-redesign-page .shared-contact-form .demo-date-field .demo-date-preset-btn:hover,
+.contact-redesign-page .shared-contact-form .demo-date-field .demo-date-preset-btn.is-active {
+  background: #0b7286;
+  border-color: #0b7286;
+  color: #ffffff;
+}
+
+.demo-date-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.45rem;
+}
+
+.demo-date-cal-head strong {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #0b1f2b;
+}
+
+.shared-contact-form .demo-date-field .demo-date-nav-btn,
+.contact-redesign-page .shared-contact-form .demo-date-field .demo-date-nav-btn {
+  min-height: 26px;
+  height: 26px;
+  width: 26px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: #f8fafc;
+  color: #0b1f2b;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.shared-contact-form .demo-date-field .demo-date-nav-btn:disabled,
+.contact-redesign-page .shared-contact-form .demo-date-field .demo-date-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.demo-date-weekdays,
+.demo-date-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.15rem;
+  text-align: center;
+}
+
+.demo-date-weekdays {
+  margin-bottom: 0.25rem;
+}
+
+.demo-date-weekdays span {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #64748b;
+  padding: 0.15rem 0;
+}
+
+.shared-contact-form .demo-date-field .demo-date-day,
+.contact-redesign-page .shared-contact-form .demo-date-field .demo-date-day {
+  min-height: 25px;
+  height: 25px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #0b1f2b;
+  font-size: 0.77rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.shared-contact-form .demo-date-field .demo-date-day:hover:not(:disabled),
+.contact-redesign-page .shared-contact-form .demo-date-field .demo-date-day:hover:not(:disabled) {
+  background: rgba(11, 114, 134, 0.1);
+  color: #0b7286;
+}
+
+.shared-contact-form .demo-date-field .demo-date-day.is-today:not(.is-selected),
+.contact-redesign-page .shared-contact-form .demo-date-field .demo-date-day.is-today:not(.is-selected) {
+  border-color: #0b7286;
+  color: #0b7286;
+}
+
+.shared-contact-form .demo-date-field .demo-date-day.is-selected,
+.contact-redesign-page .shared-contact-form .demo-date-field .demo-date-day.is-selected {
+  background: #0b7286;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.shared-contact-form .demo-date-field .demo-date-day:disabled,
+.contact-redesign-page .shared-contact-form .demo-date-field .demo-date-day:disabled {
+  color: #cbd5e1;
+  background: transparent;
+  cursor: not-allowed;
+}

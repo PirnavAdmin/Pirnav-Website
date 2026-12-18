@@ -35,52 +35,60 @@ namespace Pirnav.API.Services
             var cleanCompany = InputSanitizer.Clean(dto.Company.Trim());
             var cleanMessage = InputSanitizer.Clean(dto.Message.Trim());
 
-            await using var tx = await _context.Database.BeginTransactionAsync();
-
-            var entity = new DemoRequest
-            {
-                ReferenceNumber = $"TMP-{Guid.NewGuid():N}",
-                ProductId = product.Id,
-                ProductName = product.Title,
-                Name = cleanName,
-                Email = cleanEmail,
-                Phone = cleanPhone,
-                Company = cleanCompany,
-                Message = cleanMessage,
-                PreferredDemoDate = dto.PreferredDemoDate,
-                Status = "New",
-                CreatedAt = now,
-                UpdatedAt = now
-            };
-
-            _context.DemoRequests.Add(entity);
-            await _context.SaveChangesAsync();
-
-            entity.ReferenceNumber = $"PIR-DEMO-{now:yyyy}-{entity.Id:D6}";
-
-            _context.DemoActivities.Add(new DemoActivity
-            {
-                DemoRequestId = entity.Id,
-                ActivityType = "Created",
-                PreviousStatus = null,
-                NewStatus = "New",
-                Notes = $"Demo request submitted for {product.ShortName} by {cleanName} ({cleanCompany}).",
-                CreatedAt = now
-            });
-
-            var (customerEmail, internalEmail) = BuildCreationEmails(entity, product);
             var canDispatchImmediately = _emailService != null && _config.GetValue("DemoEmailSettings:EnableOutboxDelivery", true);
-            if (canDispatchImmediately)
+
+            var strategy = _context.Database.CreateExecutionStrategy();
+            var (entity, customerEmail, internalEmail) = await strategy.ExecuteAsync(async () =>
             {
-                // Mark as Processing during commit so another host polling shared DB cannot steal local delivery
-                customerEmail.DeliveryStatus = "Processing";
-                internalEmail.DeliveryStatus = "Processing";
-            }
+                _context.ChangeTracker.Clear();
+                await using var tx = await _context.Database.BeginTransactionAsync();
 
-            _context.EmailOutboxes.AddRange(customerEmail, internalEmail);
+                var created = new DemoRequest
+                {
+                    ReferenceNumber = $"TMP-{Guid.NewGuid():N}",
+                    ProductId = product.Id,
+                    ProductName = product.Title,
+                    Name = cleanName,
+                    Email = cleanEmail,
+                    Phone = cleanPhone,
+                    Company = cleanCompany,
+                    Message = cleanMessage,
+                    PreferredDemoDate = dto.PreferredDemoDate,
+                    Status = "New",
+                    CreatedAt = now,
+                    UpdatedAt = now
+                };
 
-            await _context.SaveChangesAsync();
-            await tx.CommitAsync();
+                _context.DemoRequests.Add(created);
+                await _context.SaveChangesAsync();
+
+                created.ReferenceNumber = $"PIR-DEMO-{now:yyyy}-{created.Id:D6}";
+
+                _context.DemoActivities.Add(new DemoActivity
+                {
+                    DemoRequestId = created.Id,
+                    ActivityType = "Created",
+                    PreviousStatus = null,
+                    NewStatus = "New",
+                    Notes = $"Demo request submitted for {product.ShortName} by {cleanName} ({cleanCompany}).",
+                    CreatedAt = now
+                });
+
+                var (custMail, intMail) = BuildCreationEmails(created, product);
+                if (canDispatchImmediately)
+                {
+                    // Mark as Processing during commit so another host polling shared DB cannot steal local delivery
+                    custMail.DeliveryStatus = "Processing";
+                    intMail.DeliveryStatus = "Processing";
+                }
+
+                _context.EmailOutboxes.AddRange(custMail, intMail);
+
+                await _context.SaveChangesAsync();
+                await tx.CommitAsync();
+
+                return (created, custMail, intMail);
+            });
 
             if (canDispatchImmediately)
             {
