@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { ArrowRight, Building2, Check, Copy, ExternalLink, Globe, Mail, MapPin, Phone } from "lucide-react";
+import { ArrowRight, Building2, Check, Copy, Globe, Mail, MapPin, Phone } from "lucide-react";
 import "./Contact.css";
 import ContactForm from "../Common/ContactForm.jsx";
 import contactHeroTeamImg from "../../assets/contact-hero-team.jpg";
@@ -76,7 +76,6 @@ function OfficeCard({ office }) {
       setCopied("");
     }
   };
-  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(office.address)}`;
   const addressLabel = office.id === "india" ? "Corporate Office Address" : "Sales Office Address";
 
   return (
@@ -114,15 +113,6 @@ function OfficeCard({ office }) {
                 {copied === "address" ? <Check size={14} /> : <Copy size={14} />}
                 {copied === "address" ? "Copied" : "Copy"}
               </button>
-              <a
-                className="office-action-btn"
-                href={mapUrl}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={`Open ${office.city} in Google Maps`}
-              >
-                Map <ExternalLink size={13} />
-              </a>
             </div>
           </div>
           <strong>{office.address}</strong>
