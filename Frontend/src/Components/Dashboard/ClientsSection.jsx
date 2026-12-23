@@ -36,11 +36,11 @@ const CLIENT_LOGOS = [
   { id: "tekwissen", name: "TEKWISSEN", alt: "TEKWISSEN logo", src: tekwissenLogo },
   { id: "ai-matters", name: "AI Matters", alt: "AI Matters logo", src: aiMattersLogo },
   { id: "maiora", name: "maiora", alt: "maiora logo", src: maioraLogo },
-  { id: "roboxa", name: "Roboxa", alt: "Roboxa logo", src: roboxaLogo, darkTile: true },
+  { id: "roboxa", name: "Roboxa", alt: "Roboxa logo", src: roboxaLogo },
   { id: "simpligence", name: "Simpligence", alt: "Simpligence logo", src: simpligenceLogo },
   { id: "stl", name: "STL", alt: "STL logo", src: stlLogo },
   { id: "prodigy", name: "Prodigy", alt: "Prodigy logo", src: prodigyLogo },
-  { id: "magellanicloud", name: "Magellanic Cloud", alt: "Magellanic Cloud logo", src: magellanicloudLogo, darkTile: true },
+  { id: "magellanicloud", name: "Magellanic Cloud", alt: "Magellanic Cloud logo", src: magellanicloudLogo },
   { id: "nextgen", name: "NextGen Innovation Labs", alt: "NextGen Innovation Labs logo", src: nextgenLogo },
   { id: "bytehubble", name: "ByteHubble", alt: "ByteHubble logo", src: bytehubbleLogo },
 ];
@@ -49,8 +49,13 @@ export default function ClientsSection() {
   return (
     <section className="cd-clients-section" aria-labelledby="clients-heading">
       <div className="cd-container cd-clients-shell">
-        <div className="cd-clients-label">
-          <h2 id="clients-heading">Trusted by Industry Leaders</h2>
+        <div className="cd-clients-intro">
+          <span className="cd-kicker cd-kicker--light">OUR CLIENTS</span>
+          <h2 id="clients-heading" className="cd-clients-title">
+            Trusted by
+            <br />
+            Industry Leaders
+          </h2>
         </div>
 
         <div className="cd-clients-marquee">
@@ -60,7 +65,7 @@ export default function ClientsSection() {
               return (
                 <div
                   key={`${client.id}-${index}`}
-                  className={`clients-logo-item${client.darkTile ? " clients-logo-item--dark" : ""}`}
+                  className="clients-logo-item"
                   role={isDuplicate ? undefined : "listitem"}
                   aria-hidden={isDuplicate ? "true" : undefined}
                 >

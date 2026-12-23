@@ -1,8 +1,8 @@
-import ServicePageTemplate from "./ServicePageTemplate.jsx";
-import { servicePageData } from "./servicePageData.js";
+import ServiceDetailLayout from "./shared/ServiceDetailLayout.jsx";
+import { PROFESSIONAL_SERVICE_CONFIG } from "./professional-services/professionalServicesData.js";
 
 function ProfessionalPage() {
-  return <ServicePageTemplate service={servicePageData.professional} />;
+  return <ServiceDetailLayout config={PROFESSIONAL_SERVICE_CONFIG} />;
 }
 
 export default ProfessionalPage;

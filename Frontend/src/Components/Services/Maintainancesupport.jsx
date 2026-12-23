@@ -1,8 +1,8 @@
-import ServicePageTemplate from "./ServicePageTemplate.jsx";
-import { servicePageData } from "./servicePageData.js";
+import ServiceDetailLayout from "./shared/ServiceDetailLayout.jsx";
+import { MAINTENANCE_SERVICE_CONFIG } from "./maintenance-support/maintenanceSupportData.js";
 
 function Maintainance() {
-  return <ServicePageTemplate service={servicePageData.maintenance} />;
+  return <ServiceDetailLayout config={MAINTENANCE_SERVICE_CONFIG} />;
 }
 
 export default Maintainance;

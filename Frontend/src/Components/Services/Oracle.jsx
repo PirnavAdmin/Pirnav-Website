@@ -1,8 +1,8 @@
-import ServicePageTemplate from "./ServicePageTemplate.jsx";
-import { servicePageData } from "./servicePageData.js";
+import ServiceDetailLayout from "./shared/ServiceDetailLayout.jsx";
+import { ORACLE_SERVICE_CONFIG } from "./oracle-solutions/oracleSolutionsData.js";
 
 function Oracle() {
-  return <ServicePageTemplate service={servicePageData.oracle} />;
+  return <ServiceDetailLayout config={ORACLE_SERVICE_CONFIG} />;
 }
 
 export default Oracle;

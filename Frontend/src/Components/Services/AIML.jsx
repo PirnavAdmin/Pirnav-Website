@@ -1,8 +1,8 @@
-import ServicePageTemplate from "./ServicePageTemplate.jsx";
-import { servicePageData } from "./servicePageData.js";
+import ServiceDetailLayout from "./shared/ServiceDetailLayout.jsx";
+import { AIML_SERVICE_CONFIG } from "./ai-ml/aiMlData.js";
 
 function AiMl() {
-  return <ServicePageTemplate service={servicePageData.aiml} />;
+  return <ServiceDetailLayout config={AIML_SERVICE_CONFIG} />;
 }
 
 export default AiMl;

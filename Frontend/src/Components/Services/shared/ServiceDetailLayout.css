@@ -551,7 +551,7 @@
    ========================================================= */
 .sdl-capabilities__grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--sdl-cap-cols, 3), minmax(0, 1fr));
   grid-auto-rows: 1fr;
   align-items: stretch;
   gap: 1.5rem;
@@ -621,12 +621,115 @@
 }
 
 /* =========================================================
+   4C. INTERACTIVE DATA JOURNEY WORKFLOW
+   ========================================================= */
+.sdl-journey__grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.sdl-journey-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1.15rem 1rem;
+  border-radius: 1rem;
+  background: #ffffff;
+  border: 1px solid rgba(8, 145, 178, 0.22);
+  box-shadow: var(--sdl-shadow-sm);
+  transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.sdl-journey-node:hover {
+  transform: translateY(-4px);
+  border-color: rgba(8, 145, 178, 0.5);
+  box-shadow: 0 14px 28px rgba(8, 145, 178, 0.12);
+}
+
+.sdl-journey-node__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.7rem;
+}
+
+.sdl-journey-node__step {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #0891b2;
+  background: rgba(8, 145, 178, 0.1);
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+}
+
+.sdl-journey-node__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 0.65rem;
+  background: linear-gradient(135deg, rgba(13, 148, 136, 0.12) 0%, rgba(8, 145, 178, 0.14) 100%);
+  color: #0b7286;
+}
+
+.sdl-journey-node__title {
+  margin: 0 0 0.55rem;
+  color: var(--sdl-heading);
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.sdl-journey-node__list {
+  margin: 0;
+  padding-left: 1rem;
+  color: var(--sdl-text);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.sdl-journey-node__connector {
+  position: absolute;
+  top: 50%;
+  right: -0.82rem;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid rgba(8, 145, 178, 0.35);
+  color: #0891b2;
+  animation: sdlJourneyPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes sdlJourneyPulse {
+  0%,
+  100% {
+    transform: translateY(-50%) translateX(0);
+  }
+  50% {
+    transform: translateY(-50%) translateX(2px);
+  }
+}
+
+/* =========================================================
    5. DEVELOPMENT PROCESS TIMELINE
    ========================================================= */
 .sdl-timeline {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--sdl-process-cols, 6), minmax(0, 1fr));
   gap: 1.15rem;
   padding-top: 0.5rem;
 }
@@ -839,6 +942,45 @@
   align-items: center;
 }
 
+.sdl-benefit-item--detailed {
+  align-items: flex-start;
+}
+
+.sdl-benefit-item--detailed .sdl-benefit-item__icon {
+  margin-top: 0.15rem;
+}
+
+.sdl-benefit-item__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.sdl-benefit-item__text strong {
+  color: var(--sdl-heading);
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.sdl-benefit-item__text span {
+  color: var(--sdl-text);
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.48;
+}
+
+.sdl-btn--light-outline {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.36);
+}
+
+.sdl-btn--light-outline:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.65);
+}
+
 /* =========================================================
    7. TECHNOLOGIES WE WORK WITH
    ========================================================= */
@@ -896,6 +1038,244 @@
 /* =========================================================
    8. FAQS & RELATED SERVICES
    ========================================================= */
+/* =========================================================
+   8B. SECURITY STANDARDS & COMPLIANCE (DARK CONTRAST)
+   ========================================================= */
+.sdl-section--dark {
+  background: linear-gradient(145deg, #061b2a 0%, #092a3d 55%, #0b3a4b 100%);
+  color: #ffffff;
+}
+
+.sdl-kicker--light {
+  color: #5eead4;
+}
+
+.sdl-section-title--light {
+  color: #ffffff;
+}
+
+.sdl-section-desc--light {
+  color: rgba(226, 238, 245, 0.86);
+}
+
+.sdl-standards__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--sdl-standards-cols, 5), minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+/* =========================================================
+   4A-2. INTERACTIVE ENGAGEMENT MODELS
+   ========================================================= */
+.sdl-engagement__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 1.75rem;
+}
+
+.sdl-engagement__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.72rem 1.15rem;
+  border-radius: 999px;
+  border: 1px solid rgba(94, 234, 212, 0.28);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(226, 238, 245, 0.9);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.sdl-engagement__tab:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(94, 234, 212, 0.55);
+}
+
+.sdl-engagement__tab.is-active {
+  background: linear-gradient(135deg, #0d9488 0%, #0b7286 100%);
+  border-color: rgba(94, 234, 212, 0.7);
+  color: #ffffff;
+}
+
+.sdl-engagement__panel {
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: 1.85rem;
+  border-radius: 1.15rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(94, 234, 212, 0.26);
+}
+
+.sdl-engagement__panel-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.sdl-engagement__panel-icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.85rem;
+  background: rgba(20, 184, 166, 0.18);
+  color: #5eead4;
+  border: 1px solid rgba(94, 234, 212, 0.3);
+}
+
+.sdl-engagement__panel-title {
+  margin: 0;
+  color: #ffffff;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.sdl-engagement__panel-fit {
+  margin: 0.35rem 0 0;
+  color: rgba(226, 238, 245, 0.88);
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+
+.sdl-engagement__points {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sdl-engagement__point {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  color: rgba(241, 248, 252, 0.92);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.sdl-engagement__point svg {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  color: #5eead4;
+}
+
+/* =========================================================
+   4B. PRACTICAL USE CASES GRID
+   ========================================================= */
+.sdl-usecases__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--sdl-usecases-cols, 3), minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.sdl-usecase-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.4rem 1.35rem;
+  border-radius: 1rem;
+  background: #f8fbfc;
+  border: 1px solid rgba(11, 114, 134, 0.16);
+  transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.sdl-usecase-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(13, 148, 136, 0.42);
+  box-shadow: 0 12px 26px rgba(9, 32, 48, 0.08);
+}
+
+.sdl-usecase-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.75rem;
+  background: rgba(13, 148, 136, 0.1);
+  color: var(--sdl-teal-600);
+  margin-bottom: 0.85rem;
+}
+
+.sdl-page--violet .sdl-usecase-card__icon {
+  background: rgba(124, 58, 237, 0.1);
+  color: #6d28d9;
+}
+
+.sdl-usecase-card__title {
+  margin: 0 0 0.45rem;
+  color: var(--sdl-heading);
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.sdl-usecase-card__desc {
+  margin: 0;
+  color: var(--sdl-text);
+  font-size: 0.9rem;
+  line-height: 1.58;
+}
+
+.sdl-standard-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.35rem 1.25rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(94, 234, 212, 0.22);
+  transition: transform 0.24s ease, background-color 0.24s ease, border-color 0.24s ease;
+}
+
+.sdl-standard-card:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(94, 234, 212, 0.48);
+}
+
+.sdl-standard-card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.sdl-standard-card__icon {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 0.65rem;
+  background: rgba(20, 184, 166, 0.16);
+  color: #5eead4;
+  border: 1px solid rgba(94, 234, 212, 0.28);
+}
+
+.sdl-standard-card__title {
+  margin: 0;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.sdl-standard-card__desc {
+  margin: 0;
+  color: rgba(226, 238, 245, 0.84);
+  font-size: 0.88rem;
+  line-height: 1.58;
+}
+
 .sdl-faq-related__grid {
   display: grid;
   grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
@@ -1168,6 +1548,10 @@
 .sdl-cta-banner__action {
   position: relative;
   z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
 }
 
 .sdl-btn--light {
@@ -1244,13 +1628,23 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
+  .sdl-journey__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .sdl-journey-node__connector {
+    display: none;
+  }
+
   .sdl-faq-related__grid {
     grid-template-columns: 1fr;
   }
 }
 
 @media (max-width: 1024px) {
-  .sdl-capabilities__grid {
+  .sdl-capabilities__grid,
+  .sdl-usecases__grid,
+  .sdl-standards__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -1332,6 +1726,10 @@
   }
 
   .sdl-capabilities__grid,
+  .sdl-usecases__grid,
+  .sdl-standards__grid,
+  .sdl-journey__grid,
+  .sdl-engagement__points,
   .sdl-related-grid,
   .sdl-benefits__list {
     grid-template-columns: 1fr;
@@ -1381,7 +1779,8 @@
   .sdl-reveal,
   .sdl-hero__copy,
   .sdl-hero__visual,
-  .sdl-timeline__progress {
+  .sdl-timeline__progress,
+  .sdl-journey-node__connector {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;

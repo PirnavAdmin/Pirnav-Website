@@ -1,8 +1,8 @@
-import ServicePageTemplate from "./ServicePageTemplate.jsx";
-import { servicePageData } from "./servicePageData.js";
+import ServiceDetailLayout from "./shared/ServiceDetailLayout.jsx";
+import { MICROSOFT_SERVICE_CONFIG } from "./microsoft-solutions/microsoftSolutionsData.js";
 
 function Microsoft() {
-  return <ServicePageTemplate service={servicePageData.microsoft} />;
+  return <ServiceDetailLayout config={MICROSOFT_SERVICE_CONFIG} />;
 }
 
 export default Microsoft;

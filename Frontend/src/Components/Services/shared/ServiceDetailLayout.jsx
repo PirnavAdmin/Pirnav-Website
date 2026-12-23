@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
+  Activity,
   ArrowLeftRight,
   ArrowRight,
   BarChart3,
+  Bot,
+  Brain,
   Check,
   ChevronRight,
   ClipboardList,
@@ -11,6 +14,8 @@ import {
   CloudUpload,
   Code2,
   Cpu,
+  Eye,
+  FileText,
   FlaskConical,
   Globe,
   Headphones,
@@ -20,6 +25,7 @@ import {
   Layers,
   LayoutTemplate,
   Lock,
+  MessageSquare,
   Minus,
   Monitor,
   Network,
@@ -37,6 +43,9 @@ import {
   Smartphone,
   Sparkles,
   TrendingUp,
+  Users,
+  Workflow,
+  Wrench,
 } from "lucide-react";
 import {
   FaAndroid,
@@ -50,6 +59,7 @@ import {
   FaJsSquare,
   FaMicrosoft,
   FaNodeJs,
+  FaPython,
   FaReact,
   FaWordpress,
 } from "react-icons/fa";
@@ -59,6 +69,7 @@ import {
   SiFlutter,
   SiKubernetes,
   SiNextdotjs,
+  SiOracle,
   SiSap,
   SiTypescript,
 } from "react-icons/si";
@@ -90,6 +101,8 @@ const ICON_MAP = {
   firebase: SiFirebase,
   aws: FaAws,
   azure: FaMicrosoft,
+  python: FaPython,
+  oracle: SiOracle,
   sap: SiSap,
   kubernetes: SiKubernetes,
   docker: FaDocker,
@@ -122,6 +135,15 @@ const ICON_MAP = {
   server: Server,
   sliders: SlidersHorizontal,
   lock: Lock,
+  wrench: Wrench,
+  activity: Activity,
+  users: Users,
+  eye: Eye,
+  bot: Bot,
+  brain: Brain,
+  fileText: FileText,
+  messageSquare: MessageSquare,
+  workflow: Workflow,
 };
 
 function renderIcon(key, size = 20) {
@@ -140,6 +162,9 @@ export default function ServiceDetailLayout({ config }) {
   const [isSubnavFixed, setIsSubnavFixed] = useState(false);
   const [activeSection, setActiveSection] = useState(SECTION_NAV[0].id);
   const [openFaqId, setOpenFaqId] = useState(null);
+  const [activeEngagementId, setActiveEngagementId] = useState(
+    config.engagementModels?.models?.[0]?.id || null
+  );
 
   // Measure fixed website navbar & section subnav heights dynamically
   useEffect(() => {
@@ -268,15 +293,26 @@ export default function ServiceDetailLayout({ config }) {
     config.technologies.length === 5 || config.technologies.length === 10
       ? 5
       : 8;
+  const capCols = config.capabilities.length === 8 ? 4 : 3;
+  const useCasesCols = config.useCases?.items?.length === 8 ? 4 : 3;
+  const processCols = config.processSteps.length <= 6 ? config.processSteps.length : 6;
+  const standardsCols = config.standards?.items?.length === 6 ? 3 : 5;
+  const overviewParagraphs = Array.isArray(config.overview.description)
+    ? config.overview.description
+    : [config.overview.description];
 
   return (
     <div
       ref={pageRef}
-      className="sdl-page"
+      className={`sdl-page${config.themeAccent ? ` sdl-page--${config.themeAccent}` : ""}`}
       style={{
         "--sdl-navbar-h": `${navbarHeight}px`,
         "--sdl-subnav-h": `${subnavHeight}px`,
         "--sdl-tech-cols": techCols,
+        "--sdl-cap-cols": capCols,
+        "--sdl-usecases-cols": useCasesCols,
+        "--sdl-process-cols": processCols,
+        "--sdl-standards-cols": standardsCols,
       }}
     >
       {/* 1. HERO SECTION */}
@@ -336,7 +372,7 @@ export default function ServiceDetailLayout({ config }) {
                   className="sdl-btn sdl-btn--primary"
                   onClick={handleDiscussProject}
                 >
-                  <span>Discuss Your Project</span>
+                  <span>{config.hero.primaryCtaLabel || "Discuss Your Project"}</span>
                   <ArrowRight size={17} className="sdl-btn__arrow" aria-hidden="true" />
                 </button>
 
@@ -345,7 +381,7 @@ export default function ServiceDetailLayout({ config }) {
                   className="sdl-btn sdl-btn--secondary"
                   onClick={() => scrollToSection("sdl-capabilities")}
                 >
-                  <span>Explore Our Capabilities</span>
+                  <span>{config.hero.secondaryCtaLabel || "Explore Our Capabilities"}</span>
                 </button>
               </div>
             </div>
@@ -431,7 +467,15 @@ export default function ServiceDetailLayout({ config }) {
             <h2 id="sdl-overview-heading" className="sdl-section-title">
               {config.overview.heading}
             </h2>
-            <p className="sdl-section-desc">{config.overview.description}</p>
+            {overviewParagraphs.map((paragraph, idx) => (
+              <p
+                key={paragraph}
+                className="sdl-section-desc"
+                style={idx > 0 ? { marginTop: "0.9rem" } : undefined}
+              >
+                {paragraph}
+              </p>
+            ))}
 
             <div className="sdl-overview__pillars">
               {config.overview.pillars.map((pillar) => (
@@ -456,7 +500,7 @@ export default function ServiceDetailLayout({ config }) {
         <div className="sdl-container">
           <div className="sdl-section-header sdl-section-header--center sdl-reveal">
             <h2 id="sdl-capabilities-heading" className="sdl-section-title">
-              Our Core Capabilities
+              {config.capabilitiesHeading || "Our Core Capabilities"}
             </h2>
             <p className="sdl-section-desc">{config.capabilitiesDescription}</p>
           </div>
@@ -481,6 +525,167 @@ export default function ServiceDetailLayout({ config }) {
         </div>
       </section>
 
+      {/* 4A-2. INTERACTIVE ENGAGEMENT MODELS (OPTIONAL) */}
+      {config.engagementModels && (
+        <section
+          id="sdl-engagement-models"
+          className="sdl-section sdl-section--dark"
+          aria-labelledby="sdl-engagement-heading"
+        >
+          <div className="sdl-container">
+            <div className="sdl-section-header sdl-section-header--center sdl-reveal">
+              <span className="sdl-kicker sdl-kicker--light">
+                {config.engagementModels.kicker || "FLEXIBLE ENGAGEMENT MODELS"}
+              </span>
+              <h2 id="sdl-engagement-heading" className="sdl-section-title sdl-section-title--light">
+                {config.engagementModels.heading}
+              </h2>
+              {config.engagementModels.description && (
+                <p className="sdl-section-desc sdl-section-desc--light">
+                  {config.engagementModels.description}
+                </p>
+              )}
+            </div>
+
+            <div className="sdl-engagement__tabs" role="tablist" aria-label={config.engagementModels.heading}>
+              {config.engagementModels.models.map((model) => {
+                const isActive = model.id === activeEngagementId;
+                return (
+                  <button
+                    key={model.id}
+                    id={`sdl-eng-tab-${model.id}`}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-controls={`sdl-eng-panel-${model.id}`}
+                    className={`sdl-engagement__tab${isActive ? " is-active" : ""}`}
+                    onClick={() => setActiveEngagementId(model.id)}
+                  >
+                    {renderIcon(model.iconKey || "users", 17)}
+                    <span>{model.title}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {config.engagementModels.models.map((model) => {
+              if (model.id !== activeEngagementId) return null;
+              return (
+                <div
+                  key={model.id}
+                  id={`sdl-eng-panel-${model.id}`}
+                  role="tabpanel"
+                  aria-labelledby={`sdl-eng-tab-${model.id}`}
+                  className="sdl-engagement__panel"
+                >
+                  <div className="sdl-engagement__panel-head">
+                    <span className="sdl-engagement__panel-icon" aria-hidden="true">
+                      {renderIcon(model.iconKey || "users", 24)}
+                    </span>
+                    <div>
+                      <h3 className="sdl-engagement__panel-title">{model.title}</h3>
+                      <p className="sdl-engagement__panel-fit">
+                        <strong>Best suited for:</strong> {model.bestSuitedFor}
+                      </p>
+                    </div>
+                  </div>
+                  <ul className="sdl-engagement__points">
+                    {model.points.map((point) => (
+                      <li key={point} className="sdl-engagement__point">
+                        <Check size={16} aria-hidden="true" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* 4B. PRACTICAL USE CASES (OPTIONAL) */}
+      {config.useCases && (
+        <section
+          id="sdl-use-cases"
+          className="sdl-section sdl-section--surface"
+          aria-labelledby="sdl-usecases-heading"
+        >
+          <div className="sdl-container">
+            <div className="sdl-section-header sdl-section-header--center sdl-reveal">
+              <span className="sdl-kicker">{config.useCases.kicker || "PRACTICAL APPLICATIONS"}</span>
+              <h2 id="sdl-usecases-heading" className="sdl-section-title">
+                {config.useCases.heading}
+              </h2>
+              {config.useCases.description && (
+                <p className="sdl-section-desc">{config.useCases.description}</p>
+              )}
+            </div>
+
+            <div className="sdl-usecases__grid">
+              {config.useCases.items.map((item, index) => (
+                <article
+                  key={item.id}
+                  className="sdl-usecase-card sdl-reveal"
+                  style={{ "--sdl-delay": `${index * 60}ms` }}
+                >
+                  <span className="sdl-usecase-card__icon" aria-hidden="true">
+                    {renderIcon(item.iconKey || "sparkles", 20)}
+                  </span>
+                  <h3 className="sdl-usecase-card__title">{item.title}</h3>
+                  <p className="sdl-usecase-card__desc">{item.description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 4C. INTERACTIVE DATA JOURNEY (OPTIONAL) */}
+      {config.dataJourney && (
+        <section
+          id="sdl-data-journey"
+          className="sdl-section sdl-section--tinted"
+          aria-labelledby="sdl-journey-heading"
+        >
+          <div className="sdl-container">
+            <div className="sdl-section-header sdl-section-header--center sdl-reveal">
+              <span className="sdl-kicker">{config.dataJourney.kicker || "ILLUSTRATIVE DATA WORKFLOW"}</span>
+              <h2 id="sdl-journey-heading" className="sdl-section-title">
+                {config.dataJourney.heading}
+              </h2>
+              {config.dataJourney.description && (
+                <p className="sdl-section-desc">{config.dataJourney.description}</p>
+              )}
+            </div>
+
+            <div className="sdl-journey__grid sdl-reveal">
+              {config.dataJourney.stages.map((stage, idx) => (
+                <div key={stage.id} className="sdl-journey-node">
+                  <div className="sdl-journey-node__head">
+                    <span className="sdl-journey-node__step">{String(idx + 1).padStart(2, "0")}</span>
+                    <span className="sdl-journey-node__icon" aria-hidden="true">
+                      {renderIcon(stage.iconKey || "database", 18)}
+                    </span>
+                  </div>
+                  <h3 className="sdl-journey-node__title">{stage.title}</h3>
+                  <ul className="sdl-journey-node__list">
+                    {stage.items.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                  {idx < config.dataJourney.stages.length - 1 && (
+                    <span className="sdl-journey-node__connector" aria-hidden="true">
+                      <ArrowRight size={15} />
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* 5. DEVELOPMENT PROCESS – ANIMATED TIMELINE */}
       <section
         id="sdl-process"
@@ -489,7 +694,7 @@ export default function ServiceDetailLayout({ config }) {
       >
         <div className="sdl-container">
           <div className="sdl-section-header sdl-section-header--center sdl-reveal">
-            <span className="sdl-kicker">FROM IDEA TO IMPLEMENTATION</span>
+            <span className="sdl-kicker">{config.processKicker || "FROM IDEA TO IMPLEMENTATION"}</span>
             <h2 id="sdl-process-heading" className="sdl-section-title">
               {config.processHeading}
             </h2>
@@ -553,19 +758,33 @@ export default function ServiceDetailLayout({ config }) {
           <div className="sdl-reveal" style={{ "--sdl-delay": "90ms" }}>
             <span className="sdl-kicker">BUSINESS BENEFITS</span>
             <h2 id="sdl-benefits-heading" className="sdl-section-title">
-              Delivering real business value.
+              {config.benefits.heading || "Delivering real business value."}
             </h2>
             <p className="sdl-section-desc">{config.benefits.description}</p>
 
             <ul className="sdl-benefits__list">
-              {config.benefits.items.map((benefit) => (
-                <li key={benefit} className="sdl-benefit-item">
-                  <span className="sdl-benefit-item__icon" aria-hidden="true">
-                    <Check size={18} strokeWidth={2.75} />
-                  </span>
-                  <span>{benefit}</span>
-                </li>
-              ))}
+              {config.benefits.items.map((benefit) => {
+                const isObj = typeof benefit === "object" && benefit !== null;
+                const key = isObj ? benefit.title : benefit;
+                return (
+                  <li
+                    key={key}
+                    className={`sdl-benefit-item${isObj ? " sdl-benefit-item--detailed" : ""}`}
+                  >
+                    <span className="sdl-benefit-item__icon" aria-hidden="true">
+                      <Check size={18} strokeWidth={2.75} />
+                    </span>
+                    {isObj ? (
+                      <div className="sdl-benefit-item__text">
+                        <strong>{benefit.title}</strong>
+                        <span>{benefit.description}</span>
+                      </div>
+                    ) : (
+                      <span>{benefit}</span>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </div>
@@ -580,7 +799,7 @@ export default function ServiceDetailLayout({ config }) {
         <div className="sdl-container">
           <div className="sdl-section-header sdl-section-header--center sdl-reveal">
             <h2 id="sdl-tech-heading" className="sdl-section-title">
-              Technologies We Work With
+              {config.technologiesHeading || "Technologies We Work With"}
             </h2>
             <p className="sdl-section-desc">{config.technologiesDescription}</p>
           </div>
@@ -606,7 +825,50 @@ export default function ServiceDetailLayout({ config }) {
         </div>
       </section>
 
-      {/* 8. FAQS & RELATED SERVICES */}
+      {/* 8. SECURITY STANDARDS & COMPLIANCE (OPTIONAL) */}
+      {config.standards && (
+        <section
+          id="sdl-standards"
+          className="sdl-section sdl-section--dark"
+          aria-labelledby="sdl-standards-heading"
+        >
+          <div className="sdl-container">
+            <div className="sdl-section-header sdl-section-header--center sdl-reveal">
+              <span className="sdl-kicker sdl-kicker--light">
+                {config.standards.kicker || "STANDARDS & FRAMEWORKS"}
+              </span>
+              <h2 id="sdl-standards-heading" className="sdl-section-title sdl-section-title--light">
+                {config.standards.heading}
+              </h2>
+              {config.standards.description && (
+                <p className="sdl-section-desc sdl-section-desc--light">
+                  {config.standards.description}
+                </p>
+              )}
+            </div>
+
+            <div className="sdl-standards__grid">
+              {config.standards.items.map((item, index) => (
+                <article
+                  key={item.id}
+                  className="sdl-standard-card sdl-reveal"
+                  style={{ "--sdl-delay": `${index * 60}ms` }}
+                >
+                  <div className="sdl-standard-card__head">
+                    <span className="sdl-standard-card__icon" aria-hidden="true">
+                      {renderIcon(item.iconKey || "shield", 20)}
+                    </span>
+                    <h3 className="sdl-standard-card__title">{item.title}</h3>
+                  </div>
+                  <p className="sdl-standard-card__desc">{item.description}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 9. FAQS & RELATED SERVICES */}
       <section
         id="sdl-faqs"
         className="sdl-section sdl-section--tinted"
@@ -715,9 +977,17 @@ export default function ServiceDetailLayout({ config }) {
                 className="sdl-btn sdl-btn--light"
                 onClick={handleDiscussProject}
               >
-                <span>Discuss Your Project</span>
+                <span>{config.cta.buttonLabel || "Discuss Your Project"}</span>
                 <ArrowRight size={17} className="sdl-btn__arrow" aria-hidden="true" />
               </button>
+              {config.cta.secondaryButtonLabel && (
+                <Link
+                  to={config.cta.secondaryButtonTo || "/services"}
+                  className="sdl-btn sdl-btn--light-outline"
+                >
+                  <span>{config.cta.secondaryButtonLabel}</span>
+                </Link>
+              )}
             </div>
           </div>
         </div>

@@ -664,9 +664,6 @@ export default function Dashboard() {
         </div>
       </section>
 
-      {/* ================= 03. TRUSTED CLIENTS ================= */}
-      <ClientsSection />
-
       {/* ================= 04. ABOUT PIRNAV (EDITORIAL INTRO + 3D GLOBAL NETWORK) ================= */}
       <section className="cd-about" ref={aboutSectionRef} aria-labelledby="home-about-heading">
         <div className="cd-container cd-about-grid">
@@ -715,6 +712,9 @@ export default function Dashboard() {
 
       {/* ================= 06. FEATURED SERVICES BENTO GRID ================= */}
       <FeaturedServicesBento prefersReducedMotion={prefersReducedMotion} />
+
+      {/* ================= TRUSTED CLIENTS ================= */}
+      <ClientsSection />
 
       {/* ================= 07. PRODUCTS SHOWCASE ================= */}
       <InteractiveProductSpotlight prefersReducedMotion={prefersReducedMotion} />
