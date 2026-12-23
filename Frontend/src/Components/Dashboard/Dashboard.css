@@ -1981,10 +1981,21 @@
   width: max-content;
   gap: 1rem;
   animation: cd-marquee-scroll 34s linear infinite;
+  will-change: transform;
 }
 
-.cd-tech-marquee:hover .cd-tech-track {
+.cd-tech-marquee:hover .cd-tech-track,
+.cd-tech-marquee:focus-within .cd-tech-track {
   animation-play-state: paused;
+}
+
+@keyframes cd-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
 }
 
 .cd-tech-tile {
