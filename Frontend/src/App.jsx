@@ -6,59 +6,61 @@ import {
   useLocation,
 } from "react-router-dom";
 
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 
-/* Components */
+/* Critical Eager Layout & Homepage */
 import Navbar from "./Components/Navbar/Navbar.jsx";
 import Dashboard from "./Components/Dashboard/Dashboard.jsx";
-import Contact from "./Components/Dashboard/Contact.jsx";
-import About from "./Components/Dashboard/about.jsx";
-import Blogs from "./Components/Dashboard/Blogs.jsx";
-import BlogPost from "./Components/Dashboard/BlogPost.jsx";
 import Footer from "./Components/Dashboard/Footer.jsx";
-import PublicServices from "./Components/Services/OurService.jsx";
-import Products from "./Components/Products/Products.jsx";
-import Careers from "./Components/Dashboard/Careers.jsx";
-import JobDetails from "./Components/Dashboard/JobDetails.jsx";
-import TermsOfUse from "./Components/Dashboard/TermsOfUse.jsx";
-import PrivacyPolicy from "./Components/Dashboard/PrivacyPolicy.jsx";
 import ChatWidget from "./Components/Common/ChatWidget.jsx";
 import PublicNoticeModal from "./Components/Common/PublicNoticeModal.jsx";
 
-/* Admin */
-import AdminLayout from "./Components/Admin/AdminLayout.jsx";
-import AdminForgotPassword from "./Components/Admin/AdminForgotPassword.jsx";
-import AdminLogin from "./Components/Admin/AdminLogin.jsx";
-import DashboardHome from "./Components/Admin/DashboardHome.jsx";
-import ContactMessages from "./Components/Admin/ContactMessages.jsx";
-import DemoLeads from "./Components/Admin/DemoLeads.jsx";
-import AdminJobs from "./Components/Admin/AdminJobs.jsx";
-import Applications from "./Components/Admin/Applications.jsx";
-import AdminUsers from "./Components/Admin/AdminUsers.jsx";
-import Interviews from "./Components/Admin/Interviews.jsx";
-import InterviewFeedback from "./Components/Admin/InterviewFeedback.jsx";
-import AdminInfoPage from "./Components/Admin/AdminInfoPage.jsx";
+/* Lazy-loaded Public Routes */
+const Contact = lazy(() => import("./Components/Dashboard/Contact.jsx"));
+const About = lazy(() => import("./Components/Dashboard/about.jsx"));
+const Blogs = lazy(() => import("./Components/Dashboard/Blogs.jsx"));
+const BlogPost = lazy(() => import("./Components/Dashboard/BlogPost.jsx"));
+const PublicServices = lazy(() => import("./Components/Services/OurService.jsx"));
+const Products = lazy(() => import("./Components/Products/Products.jsx"));
+const Careers = lazy(() => import("./Components/Dashboard/Careers.jsx"));
+const JobDetails = lazy(() => import("./Components/Dashboard/JobDetails.jsx"));
+const TermsOfUse = lazy(() => import("./Components/Dashboard/TermsOfUse.jsx"));
+const PrivacyPolicy = lazy(() => import("./Components/Dashboard/PrivacyPolicy.jsx"));
 
-/* Sub pages */
-import WebPage from "./Components/Services/WebPage.jsx";
-import MobilePage from "./Components/Services/MobilePage.jsx";
-import Microsoft from "./Components/Services/Microsoft.jsx";
-import Application from "./Components/Services/Applicationdevelopment.jsx";
-import Testing from "./Components/Services/Testing&Automation.jsx";
-import Maintainance from "./Components/Services/Maintainancesupport.jsx";
-import SAP from "./Components/Services/SAP.jsx";
-import CloudSolutions from "./Components/Services/CloudSolutions.jsx";
-import UiUxDesign from "./Components/Services/UiUxDesign.jsx";
-import EcommerceSolutions from "./Components/Services/EcommerceSolutions.jsx";
-import DigitalMarketing from "./Components/Services/DigitalMarketing.jsx";
-import HrPayrollSolutions from "./Components/Services/HrPayrollSolutions.jsx";
-import ProjectManagementServices from "./Components/Services/ProjectManagementServices.jsx";
-import TrainingDevelopment from "./Components/Services/TrainingDevelopment.jsx";
-import Oracle from "./Components/Services/Oracle.jsx";
-import ProfessionalPage from "./Components/Services/ProfessionalPage.jsx";
-import Cybersecurity from "./Components/Services/Cyber.jsx";
-import AiMl from "./Components/Services/AIML.jsx";
-import DataScience from "./Components/Services/DataScience.jsx";
+/* Lazy-loaded Admin Routes */
+const AdminLayout = lazy(() => import("./Components/Admin/AdminLayout.jsx"));
+const AdminForgotPassword = lazy(() => import("./Components/Admin/AdminForgotPassword.jsx"));
+const AdminLogin = lazy(() => import("./Components/Admin/AdminLogin.jsx"));
+const DashboardHome = lazy(() => import("./Components/Admin/DashboardHome.jsx"));
+const ContactMessages = lazy(() => import("./Components/Admin/ContactMessages.jsx"));
+const DemoLeads = lazy(() => import("./Components/Admin/DemoLeads.jsx"));
+const AdminJobs = lazy(() => import("./Components/Admin/AdminJobs.jsx"));
+const Applications = lazy(() => import("./Components/Admin/Applications.jsx"));
+const AdminUsers = lazy(() => import("./Components/Admin/AdminUsers.jsx"));
+const Interviews = lazy(() => import("./Components/Admin/Interviews.jsx"));
+const InterviewFeedback = lazy(() => import("./Components/Admin/InterviewFeedback.jsx"));
+const AdminInfoPage = lazy(() => import("./Components/Admin/AdminInfoPage.jsx"));
+
+/* Lazy-loaded Service Sub-Pages */
+const WebPage = lazy(() => import("./Components/Services/WebPage.jsx"));
+const MobilePage = lazy(() => import("./Components/Services/MobilePage.jsx"));
+const Microsoft = lazy(() => import("./Components/Services/Microsoft.jsx"));
+const Application = lazy(() => import("./Components/Services/Applicationdevelopment.jsx"));
+const Testing = lazy(() => import("./Components/Services/Testing&Automation.jsx"));
+const Maintainance = lazy(() => import("./Components/Services/Maintainancesupport.jsx"));
+const SAP = lazy(() => import("./Components/Services/SAP.jsx"));
+const CloudSolutions = lazy(() => import("./Components/Services/CloudSolutions.jsx"));
+const UiUxDesign = lazy(() => import("./Components/Services/UiUxDesign.jsx"));
+const EcommerceSolutions = lazy(() => import("./Components/Services/EcommerceSolutions.jsx"));
+const DigitalMarketing = lazy(() => import("./Components/Services/DigitalMarketing.jsx"));
+const HrPayrollSolutions = lazy(() => import("./Components/Services/HrPayrollSolutions.jsx"));
+const ProjectManagementServices = lazy(() => import("./Components/Services/ProjectManagementServices.jsx"));
+const TrainingDevelopment = lazy(() => import("./Components/Services/TrainingDevelopment.jsx"));
+const Oracle = lazy(() => import("./Components/Services/Oracle.jsx"));
+const ProfessionalPage = lazy(() => import("./Components/Services/ProfessionalPage.jsx"));
+const Cybersecurity = lazy(() => import("./Components/Services/Cyber.jsx"));
+const AiMl = lazy(() => import("./Components/Services/AIML.jsx"));
+const DataScience = lazy(() => import("./Components/Services/DataScience.jsx"));
 
 
 
@@ -92,7 +94,8 @@ function AppContent() {
       {!hideLayout && <Navbar />}
 
       <main className="app-main">
-        <Routes>
+        <Suspense fallback={null}>
+          <Routes>
 
           {/* Public */}
           <Route path="/" element={<Dashboard />} />
@@ -152,6 +155,7 @@ function AppContent() {
           </Route>
 
         </Routes>
+        </Suspense>
       </main>
 
       {!hideLayout && <ChatWidget />}

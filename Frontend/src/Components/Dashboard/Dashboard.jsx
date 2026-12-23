@@ -1,94 +1,120 @@
-// src/pages/Dashboard.jsx
 import { Link } from "react-router-dom";
-import { useEffect, useRef, useState } from "react";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation, Autoplay, Pagination } from "swiper/modules";
+import { useCallback, useEffect, useRef, useState } from "react";
+import enterpriseHeroExtracted from "../../assets/hero/enterprise-hero-extracted.jpg";
+import cloudHeroApproved from "../../assets/hero/cloud-hero-approved.jpg";
+import productEngineeringHeroApproved from "../../assets/hero/product-engineering-hero-approved.jpg";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { AnimatePresence, motion } from "framer-motion";
 import {
-  FaReact,
-  FaNodeJs,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Cloud,
+  Code2,
+  Pause,
+  Play,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
+import {
   FaAws,
-  FaPython,
+  FaCss3Alt,
   FaDocker,
   FaHtml5,
-  FaCss3Alt,
   FaJsSquare,
-  FaArrowLeft,
-  FaArrowRight,
+  FaNodeJs,
+  FaPython,
+  FaReact,
 } from "react-icons/fa";
 import { SiTypescript } from "react-icons/si";
-import "swiper/css";
-import "swiper/css/navigation";
-import "swiper/css/pagination";
+import "../Products/Products.css";
 import "./Dashboard.css";
 import ClientsSection from "./ClientsSection.jsx";
-import securityImageMain from "../../assets/security1.png";
-import securityImageSmall from "../../assets/security2.jpg";
-import { blogPosts } from "./blogData";
+import AboutGlobe from "./AboutGlobe.jsx";
+import ApproachJourney from "./ApproachJourney.jsx";
+import FeaturedServicesBento from "./FeaturedServicesBento.jsx";
+import InteractiveProductSpotlight from "./InteractiveProductSpotlight.jsx";
+import SnapshotBlogsSection from "./SnapshotBlogsSection.jsx";
+import FinalCtaSection from "./FinalCtaSection.jsx";
+import MagneticButton from "./MagneticButton.jsx";
+import { useHomeLenis } from "./useHomeLenis";
 
-const approachSteps = [
+gsap.registerPlugin(ScrollTrigger);
+
+const HERO_AUTOPLAY_MS = 3000;
+const MotionDiv = motion.div;
+
+const heroSlides = [
   {
-    number: "1",
-    icon: "fa-solid fa-magnifying-glass-chart",
-    title: "Business Discovery",
-    description: "Understand goals, needs and key priorities.",
-    colorClass: "approach-step-one",
+    id: "enterprise",
+    number: "01",
+    shortTitle: "Enterprise Applications",
+    eyebrow: "ENTERPRISE SOFTWARE ENGINEERING",
+    titleStart: "Enterprise Application",
+    titleAccent: "Development.",
+    description:
+      "We build business software that makes daily work easier and supports growth.",
+    image: "/images/hero-v2/enterprise.jpg",
+    alt: "Modern enterprise software engineering studio and workstation environment",
+    primaryCta: { label: "Explore Products", to: "/products" },
+    secondaryCta: { label: "Our Services", to: "/services" },
   },
   {
-    number: "2",
-    icon: "fa-solid fa-laptop-code",
-    title: "Rapid Planning",
-    description: "Set the scope, timeline and next steps.",
-    colorClass: "approach-step-two",
+    id: "cloud",
+    number: "02",
+    shortTitle: "Cloud & Digital",
+    eyebrow: "CLOUD & ENTERPRISE SOLUTIONS",
+    titleStart: "Cloud & Digital",
+    titleAccent: "Transformation.",
+    description:
+      "Move to the cloud with simple, secure and scalable digital solutions.",
+    image: "/images/hero-v2/cloud.jpg",
+    alt: "3D visualization of interconnected enterprise cloud infrastructure and glass layers",
+    primaryCta: { label: "Explore Products", to: "/products" },
+    secondaryCta: { label: "Our Services", to: "/services" },
   },
   {
-    number: "3",
-    icon: "fa-solid fa-gears",
-    title: "Build & Validate",
-    description: "Build, test and improve the solution.",
-    colorClass: "approach-step-three",
-  },
-  {
-    number: "4",
-    icon: "fa-solid fa-layer-group",
-    title: "Scalable Delivery",
-    description: "Launch with support and room to grow.",
-    colorClass: "approach-step-four",
-  },
-  {
-    number: "5",
-    icon: "fa-solid fa-handshake-angle",
-    title: "Ongoing Partnership",
-    description: "Continue with support and improvements.",
-    colorClass: "approach-step-five",
+    id: "engineering",
+    number: "03",
+    shortTitle: "Product Engineering",
+    eyebrow: "END-TO-END PRODUCT ENGINEERING",
+    titleStart: "End-to-End Software",
+    titleAccent: "Development.",
+    description:
+      "From planning to launch, we build software that is simple, strong and ready to use.",
+    image: "/images/hero-v2/product.jpg",
+    alt: "Digital product engineering visualization with modern devices and layered interfaces",
+    primaryCta: { label: "Explore Products", to: "/products" },
+    secondaryCta: { label: "Our Services", to: "/services" },
   },
 ];
 
-const counterItems = [
+const aboutCapabilities = [
   {
-    icon: "fa-solid fa-laptop-code",
-    value: 10,
-    suffix: "+",
-    label: "Projects Delivered",
+    label: "Enterprise Application Development",
+    sub: "Tailored business software",
+    icon: Code2,
   },
   {
-    icon: "fa-solid fa-handshake-angle",
-    value: 10,
-    suffix: "+",
-    label: "Happy Clients",
+    label: "Cloud Transformation",
+    sub: "Scalable infrastructure",
+    icon: Cloud,
   },
   {
-    icon: "fa-solid fa-users-gear",
-    value: 100,
-    suffix: "+",
-    label: "Team Members",
+    label: "Professional IT Staffing",
+    sub: "Dedicated engineering talent",
+    icon: Users,
   },
   {
-    icon: "fa-solid fa-award",
-    value: 10,
-    suffix: "+",
-    label: "Years of Experience",
+    label: "Automation Testing & QA",
+    sub: "Reliable quality assurance",
+    icon: ShieldCheck,
   },
 ];
+
+const aboutStatement =
+  "Pirnav Software Solutions is a trusted technology partner helping businesses grow with simple and reliable technology services.";
 
 const techStack = [
   { label: "React", icon: FaReact, color: "#61dafb" },
@@ -102,550 +128,636 @@ const techStack = [
   { label: "JavaScript", icon: FaJsSquare, color: "#f7df1e" },
 ];
 
-const dashboardServices = [
-  {
-    title: "Software Development",
-    description:
-      "We build custom software, enterprise applications and business automation tailored to your operations.",
-    pills: ["Custom software", "Enterprise apps", "Business automation"],
-    to: "/services/application-development",
-  },
-  {
-    title: "Web Development",
-    description:
-      "We create corporate websites, web applications and e-commerce platforms that are fast and user-friendly.",
-    pills: ["Corporate websites", "Web apps", "E-commerce"],
-    to: "/services/web-development",
-  },
-  {
-    title: "Mobile App Development",
-    description:
-      "We build Android, iOS and cross-platform mobile apps with smooth, reliable performance.",
-    pills: ["Android apps", "iOS apps", "Cross-platform"],
-    to: "/services/mobile-app-development",
-  },
-  {
-    title: "Software Testing & QA",
-    description:
-      "We ensure software quality with manual testing, automation frameworks and performance validation.",
-    pills: ["Manual testing", "Automation testing", "Performance QA"],
-    to: "/services/testing-automation",
-  },
-  {
-    title: "SAP Solutions",
-    description:
-      "We help enterprises implement and extend SAP S/4HANA, Fiori apps and BTP integrations smoothly.",
-    pills: ["SAP S/4HANA", "SAP Fiori", "BTP integration"],
-    to: "/services/sap-solutions",
-  },
-  {
-    title: "Cloud Solutions",
-    description:
-      "We support seamless cloud migration, automated deployment, hosting and environment management.",
-    pills: ["Cloud migration", "Deployment", "Cloud hosting"],
-    to: "/services?service=cloud-solutions",
-  },
-  {
-    title: "UI/UX Design",
-    description:
-      "We design clean website and application interfaces with intuitive prototypes that drive adoption.",
-    pills: ["Website design", "App design", "Prototyping"],
-    to: "/services?service=ui-ux-design",
-  },
-  {
-    title: "E-Commerce Solutions",
-    description:
-      "We build online stores complete with real-time inventory control and streamlined order management.",
-    pills: ["Online stores", "Inventory sync", "Order management"],
-    to: "/services?service=ecommerce-solutions",
-  },
-  {
-    title: "Digital Marketing",
-    description:
-      "We grow brand visibility through SEO optimization, social media management and targeted campaigns.",
-    pills: ["SEO", "Social media", "Online ads"],
-    to: "/services?service=digital-marketing",
-  },
-  {
-    title: "HR & Payroll Solutions",
-    description:
-      "We simplify employee management, accurate payroll processing and attendance tracking workflows.",
-    pills: ["Employee management", "Payroll", "Attendance"],
-    to: "/services?service=hr-payroll-solutions",
-  },
-  {
-    title: "Project Management Services",
-    description:
-      "We provide structured project planning, cross-team coordination and dependable execution support.",
-    pills: ["Project planning", "Coordination", "Execution support"],
-    to: "/services?service=project-management-services",
-  },
-  {
-    title: "Training & Development",
-    description:
-      "We empower teams through practical technical training, corporate programs and employee skill development.",
-    pills: ["Technical training", "Corporate upskilling", "Skill growth"],
-    to: "/services?service=training-development",
-  },
-];
+export default function Dashboard() {
+  useHomeLenis();
 
-const Dashboard = () => {
-  const counterSectionRef = useRef(null);
-  const servicesScrollerRef = useRef(null);
-  const hasAnimatedRef = useRef(false);
-  const animationFrameRef = useRef(null);
-  const [counts, setCounts] = useState(() => counterItems.map(() => 0));
-  const [activeTechIndex, setActiveTechIndex] = useState(0);
+  const pageRef = useRef(null);
+  const scrollProgressRef = useRef(null);
+  const heroSectionRef = useRef(null);
+  const heroParallaxRef = useRef(null);
+  const heroTextRef = useRef(null);
+  const parallaxRafRef = useRef(null);
+  const aboutSectionRef = useRef(null);
+  const touchStartXRef = useRef(null);
 
-  /* SCROLL ANIMATION */
-  useEffect(() => {
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isUserPaused, setIsUserPaused] = useState(false);
+  const [isHeroHovered, setIsHeroHovered] = useState(false);
+  const [isHeroFocused, setIsHeroFocused] = useState(false);
+  const [isHeroInView, setIsHeroInView] = useState(true);
+  const [isTabVisible, setIsTabVisible] = useState(() =>
+    typeof document === "undefined" ? true : !document.hidden
+  );
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
+    typeof window === "undefined"
+      ? false
+      : window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 
-    const elements = document.querySelectorAll(
-      ".fade-up, .fade-left, .fade-right, .zoom-in"
-    );
+  const isAutoplayActive =
+    !isUserPaused &&
+    !isHeroHovered &&
+    !isHeroFocused &&
+    isHeroInView &&
+    isTabVisible &&
+    !prefersReducedMotion;
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("show");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, {
-      threshold: 0.1,
-      rootMargin: "0px 0px -60px 0px",
-    });
-
-    elements.forEach((el) => observer.observe(el));
-
-    return () => observer.disconnect();
+  const goToNextSlide = useCallback(() => {
+    setActiveSlide((prev) => (prev + 1) % heroSlides.length);
   }, []);
 
-  const scrollDashboardServices = (direction) => {
-    const container = servicesScrollerRef.current;
-
-    if (!container) {
-      return;
-    }
-
-    const track = container.querySelector(".dashboard-services-track");
-    const gap = track ? Number.parseFloat(window.getComputedStyle(track).columnGap || window.getComputedStyle(track).gap || "0") : 0;
-    const amount = container.clientWidth + gap;
-
-    container.scrollBy({
-      left: direction === "left" ? -amount : amount,
-      behavior: "smooth",
-    });
-  };
+  const goToPrevSlide = useCallback(() => {
+    setActiveSlide((prev) => (prev - 1 + heroSlides.length) % heroSlides.length);
+  }, []);
 
   useEffect(() => {
-    const section = counterSectionRef.current;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const handleMotionChange = (event) => setPrefersReducedMotion(event.matches);
+    const handleVisibility = () => setIsTabVisible(!document.hidden);
 
-    if (!section) {
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting || hasAnimatedRef.current) {
-          return;
-        }
-
-        hasAnimatedRef.current = true;
-        const duration = 1800;
-        const start = performance.now();
-
-        const animate = (now) => {
-          const progress = Math.min((now - start) / duration, 1);
-          const easedProgress = 1 - Math.pow(1 - progress, 3);
-
-          setCounts(
-            counterItems.map((item) => Math.floor(item.value * easedProgress))
-          );
-
-          if (progress < 1) {
-            animationFrameRef.current = requestAnimationFrame(animate);
-          }
-        };
-
-        animationFrameRef.current = requestAnimationFrame(animate);
-        observer.disconnect();
-      },
-      { threshold: 0.35 }
-    );
-
-    observer.observe(section);
+    mq.addEventListener("change", handleMotionChange);
+    document.addEventListener("visibilitychange", handleVisibility);
 
     return () => {
-      observer.disconnect();
-
-      if (animationFrameRef.current) {
-        cancelAnimationFrame(animationFrameRef.current);
-      }
+      mq.removeEventListener("change", handleMotionChange);
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, []);
 
   useEffect(() => {
-    const intervalId = window.setInterval(() => {
-      setActiveTechIndex((current) => (current + 1) % techStack.length);
-    }, 1800);
+    const heroEl = heroSectionRef.current;
+    if (!heroEl) return undefined;
 
-    return () => window.clearInterval(intervalId);
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsHeroInView(entry.isIntersecting),
+      { threshold: 0.2 }
+    );
+    observer.observe(heroEl);
+    return () => observer.disconnect();
   }, []);
 
-  return (
-    <>
+  useEffect(() => {
+    if (!isAutoplayActive) return undefined;
+    const timer = window.setInterval(goToNextSlide, HERO_AUTOPLAY_MS);
+    return () => window.clearInterval(timer);
+  }, [isAutoplayActive, goToNextSlide, activeSlide]);
 
-{/* ================= HERO SECTION ================= */}
+  useEffect(() => {
+    if (prefersReducedMotion || !heroTextRef.current) return undefined;
 
-<div className="hero-container">
+    const ctx = gsap.context(() => {
+      const items = heroTextRef.current.querySelectorAll(".cd-hero-reveal");
+      gsap.fromTo(
+        items,
+        { y: 18, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.55,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        }
+      );
+    }, heroTextRef);
 
-<Swiper
-modules={[Navigation, Autoplay, Pagination]}
-navigation
-pagination={{ clickable: true }}
-autoplay={{ delay: 3000, disableOnInteraction: false, pauseOnMouseEnter: true }}
-loop={true}
->
+    return () => ctx.revert();
+  }, [activeSlide, prefersReducedMotion]);
 
-<SwiperSlide>
-<div className="slide slide2">
-<div className="hero-content">
-<h1>Enterprise Application Development</h1>
-<p>
-We build business software that makes daily work easier and supports growth.
-</p>
-<div className="hero-buttons">
-<Link to="/products" className="primary-btn">Explore Products</Link>
-<Link to="/services" className="secondary-btn">Our Services</Link>
-</div>
-</div>
-</div>
-</SwiperSlide>
+  useEffect(() => {
+    const pageEl = pageRef.current;
+    if (!pageEl) return undefined;
 
-<SwiperSlide>
-<div className="slide slide1">
-<div className="hero-content">
-<h2 className="hero-heading hero-heading-up">Cloud & Digital Transformation</h2>
-<p>
-Move to the cloud with simple, secure and scalable digital solutions.
-</p>
-<div className="hero-buttons">
-<Link to="/products" className="primary-btn">Explore Products</Link>
-<Link to="/services" className="secondary-btn">Our Services</Link>
-</div>
-</div>
-</div>
-</SwiperSlide>
+    const updateNavOffset = () => {
+      const navEl = document.querySelector(".navbar");
+      const navBottom = navEl ? Math.round(navEl.getBoundingClientRect().bottom) : 65;
+      pageEl.style.setProperty("--cd-nav-bottom", `${navBottom}px`);
+    };
 
-<SwiperSlide>
-  <div className="slide slide3">
-    <div className="hero-content">
-      <h2 className="hero-heading">End-to-End Software Development</h2>
-      <p>
-        From planning to launch, we build software that is simple, strong and ready to use.
-      </p>
-      <div className="hero-buttons">
-        <Link to="/products" className="primary-btn">Explore Products</Link>
-        <Link to="/services" className="secondary-btn">Our Services</Link>
-      </div>
-    </div>
-  </div>
-</SwiperSlide>
+    updateNavOffset();
+    window.addEventListener("resize", updateNavOffset, { passive: true });
 
-</Swiper>
+    if (prefersReducedMotion) {
+      return () => {
+        window.removeEventListener("resize", updateNavOffset);
+      };
+    }
 
-</div>
+    let mm = null;
+    try {
+      mm = gsap.matchMedia();
 
-{/* ================= CTA SECTION ================= */}
+      mm.add("(min-width: 1px)", () => {
+        if (scrollProgressRef.current) {
+          gsap.set(scrollProgressRef.current, { scaleX: 0 });
+          ScrollTrigger.create({
+            trigger: pageEl,
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 0.12,
+            onUpdate: (self) => {
+              if (scrollProgressRef.current) {
+                scrollProgressRef.current.style.transform = `scaleX(${self.progress.toFixed(4)})`;
+              }
+            },
+          });
+        }
 
-<section className="cta-section fade-up">
+        if (aboutSectionRef.current) {
+          const aboutMask = aboutSectionRef.current.querySelector(".cd-about-mask-inner");
+          const revealEls = aboutSectionRef.current.querySelectorAll(".cd-about-reveal");
+          const featureIcons = aboutSectionRef.current.querySelectorAll(".cd-about-feature-icon");
 
-<div className="cta-container">
+          if (aboutMask) {
+            gsap.fromTo(
+              aboutMask,
+              { yPercent: 105 },
+              {
+                yPercent: 0,
+                duration: 0.72,
+                ease: "power3.out",
+                clearProps: "transform",
+                scrollTrigger: {
+                  trigger: aboutSectionRef.current,
+                  start: "top 82%",
+                  once: true,
+                },
+              }
+            );
+          }
 
-<div className="cta-copy">
-<span className="cta-eyebrow">Start Your Next Build</span>
-<h2>Reliable IT services with fast support.</h2>
-<p>
-Work with a team that supports development, cloud, testing and staffing.
-</p>
-<div className="cta-points">
-<span>Fast support</span>
-<span>Skilled teams</span>
-<span>Quick project start</span>
-</div>
-</div>
+          gsap.fromTo(
+            revealEls,
+            { y: 18, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.58,
+              stagger: 0.08,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: {
+                trigger: aboutSectionRef.current,
+                start: "top 82%",
+                once: true,
+              },
+            }
+          );
 
-<div className="cta-side">
-<div className="cta-orbit" aria-hidden="true">
-<span className="cta-orbit-core"></span>
-<span className="cta-orbit-ring ring-one"></span>
-<span className="cta-orbit-ring ring-two"></span>
-<span className="cta-orbit-dot dot-one"></span>
-<span className="cta-orbit-dot dot-two"></span>
-</div>
+          if (featureIcons.length) {
+            gsap.fromTo(
+              featureIcons,
+              { scale: 0.78, opacity: 0 },
+              {
+                scale: 1,
+                opacity: 1,
+                duration: 0.5,
+                stagger: 0.08,
+                ease: "back.out(1.4)",
+                clearProps: "transform,opacity",
+                scrollTrigger: {
+                  trigger: aboutSectionRef.current,
+                  start: "top 80%",
+                  once: true,
+                },
+              }
+            );
+          }
+        }
+      });
 
-<div className="cta-actions">
-<Link to="/contact" className="cta-btn">
-Contact Pirnav Today
-</Link>
-<p>Tell us what you need and we will connect you with the right team.</p>
-</div>
-</div>
+      mm.add("(min-width: 769px)", () => {
+        if (heroSectionRef.current) {
+          const heroGridBg = heroSectionRef.current.querySelector(".h1-hero-grid-bg");
+          const heroStage = heroSectionRef.current.querySelector(".h1-hero-stage-3d");
 
-</div>
+          if (heroGridBg) {
+            gsap.fromTo(
+              heroGridBg,
+              { y: 0 },
+              {
+                y: 36,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: heroSectionRef.current,
+                  start: "top top",
+                  end: "bottom top",
+                  scrub: 0.6,
+                },
+              }
+            );
+          }
 
-</section>
+          if (heroStage) {
+            gsap.fromTo(
+              heroStage,
+              { y: 0 },
+              {
+                y: -22,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: heroSectionRef.current,
+                  start: "top top",
+                  end: "bottom top",
+                  scrub: 0.6,
+                },
+              }
+            );
+          }
+        }
 
-{/* ================= ABOUT SECTION ================= */}
+        if (aboutSectionRef.current) {
+          const globeCol = aboutSectionRef.current.querySelector(".cd-about-globe-col");
+          if (globeCol) {
+            gsap.fromTo(
+              globeCol,
+              { y: 16 },
+              {
+                y: -14,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: aboutSectionRef.current,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: 0.8,
+                },
+              }
+            );
+          }
+        }
+      });
+    } catch {
+      // Fail-safe: ensure page remains visible if GSAP initialization fails
+    }
 
-<section className="about-section fade-up">
+    return () => {
+      window.removeEventListener("resize", updateNavOffset);
+      mm?.revert();
+    };
+  }, [prefersReducedMotion]);
 
-<div className="about-heading">
-<h2>
-Innovative IT Solutions & Staffing Services for Modern Businesses
-</h2>
-</div>
-
-<div className="about-container">
-
-<div className="about-images fade-left">
-<div className="dashboard-about-image-stack">
-<img
-src={securityImageMain}
-className="about-img-main zoom-in"
-alt="Pirnav IT solutions"
-/>
-
-<img
-src={securityImageSmall}
-className="about-img-small fade-right"
-alt="Pirnav team collaboration"
-/>
-
-<div className="about-badge fade-up">
-<h3>2016</h3>
-<p>Delivering IT Solutions & Staffing Services</p>
-</div>
-</div>
-
-</div>
-
-<div className="about-content fade-right">
-
-<p>
-Pirnav Software Solutions is a trusted technology partner helping
-businesses grow with simple and reliable technology services.
-</p>
-
-<ul className="about-list">
-<li>Enterprise Application Development</li>
-<li>Automation Testing & QA</li>
-<li>Cloud Transformation</li>
-<li>Professional IT Staffing</li>
-</ul>
-
-<Link to="/about" className="about-cta">
-Learn More About Pirnav
-</Link>
-
-</div>
-
-</div>
-
-</section>
-
-<section className="approach-section fade-up">
-<div className="approach-wrapper">
-<h2>Our Simple Approach to IT Delivery</h2>
-
-<div className="approach-track">
-{approachSteps.map((step) => (
-<div key={step.number} className={`approach-step ${step.colorClass}`}>
-<div className="approach-circle">
-<div className="approach-icon">
-<i className={step.icon}></i>
-</div>
-<h3>{step.title}</h3>
-<p>{step.description}</p>
-</div>
-<span className="approach-number">{step.number}</span>
-</div>
-))}
-</div>
-</div>
-</section>
-
-<section className="tech-strip-section fade-up">
-  <div className="tech-strip-shell">
-    <div className="tech-strip-scroll">
-      <div className="tech-strip-track" role="list" aria-label="Technology stack">
-        {[...techStack, ...techStack].map((item, index) => {
-        const Icon = item.icon;
-        const isDuplicate = index >= techStack.length;
-
-        return (
-          <div
-            key={`${item.label}-${index}`}
-            className={`tech-strip-card ${
-              index % techStack.length === activeTechIndex ? "tech-strip-card-active" : ""
-            }`}
-            role={isDuplicate ? undefined : "listitem"}
-            aria-hidden={isDuplicate ? "true" : undefined}
-            style={{ "--tech-brand": item.color }}
-          >
-            <Icon className="tech-strip-icon" aria-hidden="true" />
-            <span>{item.label}</span>
-          </div>
-        );
-        })}
-      </div>
-    </div>
-  </div>
-</section>
-
-<section className="dashboard-services-section fade-up">
-  <div className="dashboard-services-shell">
-    <button
-      type="button"
-      className="dashboard-services-arrow dashboard-services-arrow-left"
-      onClick={() => scrollDashboardServices("left")}
-      aria-label="Scroll services left"
-    >
-      <FaArrowLeft />
-    </button>
-
-    <div className="dashboard-services-scroller" ref={servicesScrollerRef}>
-      <div className="dashboard-services-track">
-        {dashboardServices.map((service) => {
-        return (
-          <article key={service.title} className="dashboard-service-card">
-            <h3>{service.title}</h3>
-            <p>{service.description}</p>
-
-            <div className="dashboard-service-pills">
-              {service.pills.map((pill) => (
-                <span key={pill}>{pill}</span>
-              ))}
-            </div>
-
-            <Link to={service.to} className="dashboard-service-link">
-              Learn more
-            </Link>
-          </article>
-        );
-        })}
-      </div>
-    </div>
-
-    <button
-      type="button"
-      className="dashboard-services-arrow dashboard-services-arrow-right"
-      onClick={() => scrollDashboardServices("right")}
-      aria-label="Scroll services right"
-    >
-      <FaArrowRight />
-    </button>
-  </div>
-</section>
-
-<ClientsSection />
-
-<section id="blogs" className="blog-preview-section fade-up">
-  <div className="blog-preview-shell">
-    <div className="blog-preview-header">
-      <div>
-        <span className="blog-preview-kicker">Latest Blogs</span>
-        <h2>Simple ideas and useful updates.</h2>
-        <p>
-          Read short articles from our team about technology, business support,
-          and digital work.
-        </p>
-      </div>
-
-      <Link to="/blogs" className="blog-preview-viewall">
-        View All Blogs
-      </Link>
-    </div>
-
-    <div className="blog-preview-grid">
-      {blogPosts.slice(0, 4).map((post, index) => (
-        <article key={post.title} className="blog-preview-card">
-          <div className="blog-preview-image-wrap">
-            <img
-              className="blog-preview-image"
-              src={post.image}
-              alt={post.title}
-            />
-            <span className="blog-preview-chip">{post.category}</span>
-          </div>
-
-          <div className="blog-preview-card-body">
-            <div className="blog-preview-card-meta">
-              <span>{post.readTime}</span>
-              <span>{`0${index + 1}`}</span>
-            </div>
-            <h3>{post.title}</h3>
-            <p>{post.description}</p>
-
-            <Link to={`/blogs/${post.slug}`} className="blog-preview-link">
-              Read More
-            </Link>
-          </div>
-        </article>
-      ))}
-    </div>
-  </div>
-</section>
-{/* ================= WHY SECTION ================= */}
-{/* ================= COUNTER SECTION ================= */}
-
-<section className="counter-section fade-up" ref={counterSectionRef}>
-  <div className="counter-shell">
-    <div className="counter-intro">
-      <span className="counter-kicker">Delivery Snapshot</span>
-      <h2>Built for teams that care about speed, quality and staying supported after launch.</h2>
-      <p>
-        Pirnav brings development, testing, cloud and staffing support together in one simple model.
-      </p>
-
-      <div className="counter-trust-list">
-        <span>Simple process</span>
-        <span>Skilled teams</span>
-        <span>Long-term support</span>
-      </div>
-    </div>
-
-    <div className="counter-grid">
-      {counterItems.map((item, index) => (
-        <article className="counter-stat-card" key={item.label}>
-          <div className="counter-stat-top">
-            <span className="counter-stat-icon">
-              <i className={item.icon}></i>
-            </span>
-            <span className="counter-stat-label">{item.label}</span>
-          </div>
-
-          <h3>
-            {counts[index].toLocaleString()}
-            <span>{item.suffix}</span>
-          </h3>
-
-          <p>
-            {index === 0 && "Projects completed across web, cloud and business systems."}
-            {index === 1 && "Clients supported with clear communication and steady work."}
-            {index === 2 && "Team members working across development, testing and support."}
-            {index === 3 && "Years of experience in business technology services."}
-          </p>
-        </article>
-      ))}
-    </div>
-  </div>
-
-</section>
-
-</>
+  const handleHeroMouseMove = useCallback(
+    (e) => {
+      if (prefersReducedMotion || !heroParallaxRef.current || !heroSectionRef.current) return;
+      if (window.matchMedia("(pointer: coarse)").matches) return;
+      const rect = heroSectionRef.current.getBoundingClientRect();
+      const nx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ny = (e.clientY - rect.top) / rect.height - 0.5;
+      if (parallaxRafRef.current) window.cancelAnimationFrame(parallaxRafRef.current);
+      parallaxRafRef.current = window.requestAnimationFrame(() => {
+        if (heroParallaxRef.current) {
+          heroParallaxRef.current.style.transform = `perspective(1200px) rotateY(${(-nx * 5).toFixed(2)}deg) rotateX(${(ny * 4).toFixed(2)}deg) translate3d(${(-nx * 10).toFixed(1)}px, ${(ny * 8).toFixed(1)}px, 0)`;
+        }
+      });
+    },
+    [prefersReducedMotion]
   );
-};
 
-export default Dashboard;
+  const handleHeroMouseLeave = useCallback(() => {
+    if (heroParallaxRef.current) {
+      heroParallaxRef.current.style.transform =
+        "perspective(1200px) rotateY(0deg) rotateX(0deg) translate3d(0, 0, 0)";
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (parallaxRafRef.current) window.cancelAnimationFrame(parallaxRafRef.current);
+    };
+  }, []);
+
+  const handleHeroTouchStart = (e) => {
+    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleHeroTouchEnd = (e) => {
+    if (touchStartXRef.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+    const diff = endX - touchStartXRef.current;
+    touchStartXRef.current = null;
+    if (Math.abs(diff) > 48) {
+      if (diff < 0) goToNextSlide();
+      else goToPrevSlide();
+    }
+  };
+
+  const currentSlide = heroSlides[activeSlide];
+  const isStaticHeroSlide =
+    currentSlide.id === "enterprise" ||
+    currentSlide.id === "cloud" ||
+    currentSlide.id === "engineering";
+  const staticHeroImage =
+    currentSlide.id === "cloud"
+      ? cloudHeroApproved
+      : currentSlide.id === "engineering"
+      ? productEngineeringHeroApproved
+      : enterpriseHeroExtracted;
+
+  return (
+    <div className="cd-home-page" ref={pageRef}>
+      <div className="cd-scroll-progress" aria-hidden="true">
+        <span className="cd-scroll-progress-bar" ref={scrollProgressRef} />
+      </div>
+
+      {/* ================= 02. HERO V3 — CINEMATIC ENTERPRISE ================= */}
+      <section
+        ref={heroSectionRef}
+        className="h1-hero"
+        aria-label="Featured Enterprise Solutions"
+        aria-roledescription="carousel"
+        onMouseMove={handleHeroMouseMove}
+        onMouseLeave={handleHeroMouseLeave}
+        onTouchStart={handleHeroTouchStart}
+        onTouchEnd={handleHeroTouchEnd}
+      >
+        <div className="h1-hero-grid-bg" aria-hidden="true" />
+
+        {/* Flowing cyan particle waves */}
+        <svg className="h1-hero-waves" viewBox="0 0 1440 360" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="h1-wave-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="rgba(34, 211, 238, 0.55)" />
+              <stop offset="45%" stopColor="rgba(11, 114, 134, 0.35)" />
+              <stop offset="100%" stopColor="rgba(34, 211, 238, 0.1)" />
+            </linearGradient>
+          </defs>
+          <path d="M-40,260 C240,140 460,340 780,220 C1040,125 1260,290 1480,195" fill="none" stroke="url(#h1-wave-grad)" strokeWidth="1.6" strokeDasharray="2 5" />
+          <path d="M-40,276 C255,158 475,352 795,234 C1055,140 1275,302 1480,210" fill="none" stroke="rgba(34, 211, 238, 0.32)" strokeWidth="1.3" strokeDasharray="1.5 4.5" />
+          <path d="M-40,292 C270,176 490,364 810,248 C1070,155 1290,314 1480,225" fill="none" stroke="rgba(109, 199, 211, 0.24)" strokeWidth="1.1" strokeDasharray="1.5 4" />
+          <path d="M-40,308 C285,194 505,376 825,262 C1085,170 1305,326 1480,240" fill="none" stroke="rgba(34, 211, 238, 0.18)" strokeWidth="1" strokeDasharray="1 4" />
+          <path d="M-40,324 C300,212 520,388 840,276 C1100,185 1320,338 1480,255" fill="none" stroke="rgba(11, 114, 134, 0.2)" strokeWidth="1" strokeDasharray="1 5" />
+        </svg>
+
+        {/* Rounded angled glass clipPath definition */}
+        <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
+          <defs>
+            <clipPath id="h1-glass-clip" clipPathUnits="objectBoundingBox">
+              <path d="M 0.17,0.03 Q 0.185,0 0.215,0 L 1,0 L 1,1 L 0.045,1 Q 0.008,1 0.018,0.955 L 0.16,0.06 Z" />
+            </clipPath>
+          </defs>
+        </svg>
+
+        <div className="cd-container h1-hero-inner">
+          <div className="h1-hero-grid">
+            <div className="h1-hero-copy" ref={heroTextRef}>
+              <span className="h1-hero-eyebrow h1-hero-reveal">{currentSlide.eyebrow}</span>
+
+              <h1 className="h1-hero-title h1-hero-reveal">
+                {currentSlide.titleStart}{" "}
+                <span className="h1-hero-title-accent">{currentSlide.titleAccent}</span>
+              </h1>
+
+              <p className="h1-hero-desc h1-hero-reveal">{currentSlide.description}</p>
+
+              <div className="h1-hero-actions h1-hero-reveal">
+                <MagneticButton>
+                  <Link to={currentSlide.primaryCta.to} className="h1-btn-primary">
+                    <span>{currentSlide.primaryCta.label}</span>
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                </MagneticButton>
+                <Link to={currentSlide.secondaryCta.to} className="h1-btn-outline">
+                  {currentSlide.secondaryCta.label}
+                </Link>
+              </div>
+            </div>
+
+            <div className={`h1-hero-stage${isStaticHeroSlide ? " is-enterprise-static" : ""}`}>
+              <div className="h1-hero-ambient-glow" aria-hidden="true" />
+              {isStaticHeroSlide ? (
+                <div className="h1-hero-enterprise-wrap">
+                  <AnimatePresence mode="wait">
+                    <MotionDiv
+                      key={currentSlide.id}
+                      initial={prefersReducedMotion ? false : { opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.28, ease: "easeOut" }}
+                      className="h1-hero-enterprise-slide"
+                    >
+                      <img
+                        src={staticHeroImage}
+                        alt={currentSlide.alt}
+                        className="h1-hero-enterprise-img"
+                        loading="eager"
+                        fetchPriority="high"
+                        decoding="async"
+                      />
+                    </MotionDiv>
+                  </AnimatePresence>
+                </div>
+              ) : (
+                <div className="h1-hero-stage-3d" ref={heroParallaxRef}>
+                  <div className="h1-hero-glass-back" aria-hidden="true" />
+                  <div className="h1-hero-glass-rim" aria-hidden="true" />
+                  <div className="h1-hero-frame">
+                    <AnimatePresence mode="sync">
+                      <MotionDiv
+                        key={currentSlide.id}
+                        initial={prefersReducedMotion ? false : { opacity: 0, scale: 1.04 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0 }}
+                        transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                        className="h1-hero-slide"
+                      >
+                        <img
+                          src={currentSlide.image}
+                          alt={currentSlide.alt}
+                          className="h1-hero-img"
+                          loading="eager"
+                          fetchPriority="high"
+                          decoding="async"
+                        />
+                        <div className="h1-hero-glass-sheen" aria-hidden="true" />
+                      </MotionDiv>
+                    </AnimatePresence>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div
+            className="h1-hero-dock-row"
+            onMouseEnter={() => setIsHeroHovered(true)}
+            onMouseLeave={() => setIsHeroHovered(false)}
+            onFocusCapture={(e) => {
+              if (e.target?.matches?.(":focus-visible")) {
+                setIsHeroFocused(true);
+              }
+            }}
+            onBlurCapture={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) {
+                setIsHeroFocused(false);
+              }
+            }}
+          >
+            <div className="h1-hero-dock" role="tablist" aria-label="Hero slides">
+              {heroSlides.map((slide, index) => {
+                const isActive = index === activeSlide;
+                return (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`h1-dock-tab${isActive ? " is-active" : ""}`}
+                    onClick={() => setActiveSlide(index)}
+                  >
+                    <span className="h1-dock-num">{slide.number}</span>
+                    <span className="h1-dock-label">{slide.shortTitle}</span>
+                    <span className="h1-dock-progress-track" aria-hidden="true">
+                      {isActive && (
+                        <span
+                          key={`${slide.id}-${activeSlide}`}
+                          className="h1-dock-progress-fill"
+                          style={{
+                            animationDuration: `${HERO_AUTOPLAY_MS}ms`,
+                            animationPlayState: isAutoplayActive ? "running" : "paused",
+                          }}
+                        />
+                      )}
+                    </span>
+                  </button>
+                );
+              })}
+
+              <button
+                type="button"
+                className="h1-dock-pause"
+                onClick={() => setIsUserPaused((prev) => !prev)}
+                aria-label={isUserPaused ? "Resume hero slideshow" : "Pause hero slideshow"}
+                aria-pressed={isUserPaused}
+              >
+                {isUserPaused ? <Play size={14} aria-hidden="true" /> : <Pause size={14} aria-hidden="true" />}
+              </button>
+            </div>
+
+            <div className="h1-hero-arrows">
+              <button
+                type="button"
+                className="h1-arrow-btn"
+                onClick={goToPrevSlide}
+                aria-label="Previous hero slide"
+              >
+                <ChevronLeft size={16} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="h1-arrow-btn"
+                onClick={goToNextSlide}
+                aria-label="Next hero slide"
+              >
+                <ChevronRight size={16} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <div className="h1-hero-dots" aria-hidden="true">
+            {heroSlides.map((slide, index) => (
+              <span
+                key={slide.id}
+                className={`h1-dot${index === activeSlide ? " is-active" : ""}`}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ================= 03. TRUSTED CLIENTS ================= */}
+      <ClientsSection />
+
+      {/* ================= 04. ABOUT PIRNAV (EDITORIAL INTRO + 3D GLOBAL NETWORK) ================= */}
+      <section className="cd-about" ref={aboutSectionRef} aria-labelledby="home-about-heading">
+        <div className="cd-container cd-about-grid">
+          <div className="cd-about-copy">
+            <span className="cd-kicker cd-about-reveal">ABOUT PIRNAV</span>
+            <h2 id="home-about-heading" className="cd-section-title cd-about-mask-wrap">
+              <span className="cd-about-mask-inner">
+                Innovative IT Solutions &amp; Staffing Services for Modern Businesses
+              </span>
+            </h2>
+            <p className="cd-section-lead cd-about-reveal">{aboutStatement}</p>
+
+            <div className="cd-about-features cd-about-reveal">
+              {aboutCapabilities.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div key={item.label} className="cd-about-feature">
+                    <span className="cd-about-feature-icon" aria-hidden="true">
+                      <Icon size={17} />
+                    </span>
+                    <div>
+                      <strong>{item.label}</strong>
+                      <span>{item.sub}</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="cd-about-cta cd-about-reveal">
+              <Link to="/about" className="cd-btn-primary cd-arrow-cta">
+                <span>Learn More About Pirnav</span>
+                <ArrowRight size={16} className="cd-arrow-icon" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="cd-about-globe-col cd-about-reveal">
+            <AboutGlobe prefersReducedMotion={prefersReducedMotion} />
+          </div>
+        </div>
+      </section>
+
+      {/* ================= 05. OUR APPROACH (3D CONNECTED DELIVERY JOURNEY) ================= */}
+      <ApproachJourney prefersReducedMotion={prefersReducedMotion} />
+
+      {/* ================= 06. FEATURED SERVICES BENTO GRID ================= */}
+      <FeaturedServicesBento prefersReducedMotion={prefersReducedMotion} />
+
+      {/* ================= 07. PRODUCTS SHOWCASE ================= */}
+      <InteractiveProductSpotlight prefersReducedMotion={prefersReducedMotion} />
+
+      {/* ================= 08. TECHNOLOGY STACK ================= */}
+      <section className="cd-tech" aria-labelledby="tech-heading">
+        <div className="cd-container cd-tech-shell">
+          <div className="cd-tech-intro">
+            <span className="cd-kicker cd-kicker--light">TECHNOLOGY STACK</span>
+            <h2 id="tech-heading" className="cd-tech-title">
+              Modern Tools for Real-World Impact
+            </h2>
+          </div>
+
+          <div className="cd-tech-marquee">
+            <div className="cd-tech-track" role="list" aria-label="Technology stack">
+              {[...techStack, ...techStack].map((item, index) => {
+                const Icon = item.icon;
+                const isDuplicate = index >= techStack.length;
+                return (
+                  <div
+                    key={`${item.label}-${index}`}
+                    className="cd-tech-tile"
+                    role={isDuplicate ? undefined : "listitem"}
+                    aria-hidden={isDuplicate ? "true" : undefined}
+                    style={{ "--tech-brand": item.color }}
+                    title={item.label}
+                  >
+                    <Icon className="cd-tech-icon" aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ================= 09 & 10. COMPANY SNAPSHOT + BLOGS & INSIGHTS ================= */}
+      <SnapshotBlogsSection prefersReducedMotion={prefersReducedMotion} />
+
+      {/* ================= 11. FINAL CTA ================= */}
+      <FinalCtaSection prefersReducedMotion={prefersReducedMotion} />
+    </div>
+  );
+}

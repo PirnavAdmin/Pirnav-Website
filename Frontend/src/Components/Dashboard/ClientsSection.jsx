@@ -12,16 +12,18 @@ import aiMattersLogo from "../../assets/clients/ai-matters.png";
 import maioraLogo from "../../assets/clients/maiora.png";
 import deloitteLogo from "../../assets/clients/deloitte.png";
 import roboxaLogo from "../../assets/clients/roboxa.png";
-import simpligenceLogo from "../../assets/clients/simpligence.png";
+import simpligenceLogo from "../../assets/clients/simpliigence.png";
 import stlLogo from "../../assets/clients/stl.png";
 import prodigyLogo from "../../assets/clients/prodigy.png";
-import magellanicloudLogo from "../../assets/clients/magellanicloud.png";
+import magellanicloudLogo from "../../assets/clients/magellan-cloud.png";
 import nextgenLogo from "../../assets/clients/nextgen.png";
 import persistentLogo from "../../assets/clients/persistent.png";
 import bytehubbleLogo from "../../assets/clients/bytehubble.png";
 import "./ClientsSection.css";
 
 const CLIENT_LOGOS = [
+  { id: "deloitte", name: "Deloitte", alt: "Deloitte logo", src: deloitteLogo },
+  { id: "persistent", name: "Persistent", alt: "Persistent logo", src: persistentLogo },
   { id: "otis", name: "OTIS", alt: "OTIS logo", src: otisLogo },
   { id: "cbrex", name: "CBREX", alt: "CBREX logo", src: cbrexLogo },
   { id: "mountstring", name: "mountstring.com", alt: "mountstring.com logo", src: mountstringLogo },
@@ -34,47 +36,31 @@ const CLIENT_LOGOS = [
   { id: "tekwissen", name: "TEKWISSEN", alt: "TEKWISSEN logo", src: tekwissenLogo },
   { id: "ai-matters", name: "AI Matters", alt: "AI Matters logo", src: aiMattersLogo },
   { id: "maiora", name: "maiora", alt: "maiora logo", src: maioraLogo },
-  { id: "deloitte", name: "Deloitte", alt: "Deloitte logo", src: deloitteLogo },
   { id: "roboxa", name: "Roboxa", alt: "Roboxa logo", src: roboxaLogo, darkTile: true },
   { id: "simpligence", name: "Simpligence", alt: "Simpligence logo", src: simpligenceLogo },
   { id: "stl", name: "STL", alt: "STL logo", src: stlLogo },
   { id: "prodigy", name: "Prodigy", alt: "Prodigy logo", src: prodigyLogo },
   { id: "magellanicloud", name: "Magellanic Cloud", alt: "Magellanic Cloud logo", src: magellanicloudLogo, darkTile: true },
   { id: "nextgen", name: "NextGen Innovation Labs", alt: "NextGen Innovation Labs logo", src: nextgenLogo },
-  { id: "persistent", name: "Persistent", alt: "Persistent logo", src: persistentLogo },
   { id: "bytehubble", name: "ByteHubble", alt: "ByteHubble logo", src: bytehubbleLogo },
 ];
 
 export default function ClientsSection() {
   return (
-    <section
-      className="tech-strip-section clients-section fade-up"
-      aria-labelledby="clients-section-heading"
-    >
-      <div className="clients-header">
-        <span className="clients-kicker">
-          <span className="clients-kicker__line" aria-hidden="true" />
-          <span>OUR CLIENTS</span>
-        </span>
-        <h2 id="clients-section-heading">Trusted by Growing Businesses</h2>
-        <p>Technology, staffing and business services organisations.</p>
-      </div>
+    <section className="cd-clients-section" aria-labelledby="clients-heading">
+      <div className="cd-container cd-clients-shell">
+        <div className="cd-clients-label">
+          <h2 id="clients-heading">Trusted by Industry Leaders</h2>
+        </div>
 
-      <div className="tech-strip-shell">
-        <div
-          className="tech-strip-scroll"
-          role="region"
-          aria-label="Client logos"
-        >
-          <div className="tech-strip-track" role="list" aria-label="Our clients">
+        <div className="cd-clients-marquee">
+          <div className="cd-clients-track" role="list" aria-label="Client organizations">
             {[...CLIENT_LOGOS, ...CLIENT_LOGOS].map((client, index) => {
               const isDuplicate = index >= CLIENT_LOGOS.length;
               return (
                 <div
                   key={`${client.id}-${index}`}
-                  className={`tech-strip-card clients-card ${
-                    client.darkTile ? "clients-card--dark" : ""
-                  }`}
+                  className={`clients-logo-item${client.darkTile ? " clients-logo-item--dark" : ""}`}
                   role={isDuplicate ? undefined : "listitem"}
                   aria-hidden={isDuplicate ? "true" : undefined}
                 >
@@ -82,7 +68,7 @@ export default function ClientsSection() {
                     src={client.src}
                     alt={isDuplicate ? "" : client.alt}
                     className="clients-logo-img"
-                    loading="lazy"
+                    loading="eager"
                     decoding="async"
                   />
                 </div>

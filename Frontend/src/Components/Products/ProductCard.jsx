@@ -1,5 +1,9 @@
-import React from "react";
+import React, { useCallback, useRef } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Check, Layers } from "lucide-react";
+
+const MotionArticle = motion.article;
+const MotionSpan = motion.span;
 
 export default function ProductCard({
   product,
@@ -10,9 +14,35 @@ export default function ProductCard({
   const Icon = product.icon || Layers;
   const tags = (product.tags || product.features || []).slice(0, 3);
   const gradId = `prod-wave-${product.id}`;
+  const cardRef = useRef(null);
+  const rafRef = useRef(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  const handlePointerMove = useCallback(
+    (e) => {
+      if (prefersReducedMotion || window.matchMedia?.("(pointer: coarse)")?.matches) return;
+      const el = cardRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      rafRef.current = requestAnimationFrame(() => {
+        el.style.setProperty("--spot-x", `${x.toFixed(1)}px`);
+        el.style.setProperty("--spot-y", `${y.toFixed(1)}px`);
+      });
+    },
+    [prefersReducedMotion]
+  );
+
+  const handlePointerLeave = useCallback(() => {
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+  }, []);
 
   return (
-    <article
+    <MotionArticle
+      ref={cardRef}
       className={`prod-card ${isSelected ? "is-selected" : ""}`}
       style={{
         "--card-accent": product.accentColor || "#087F8C",
@@ -20,7 +50,13 @@ export default function ProductCard({
         "--card-glow": product.accentGlow || "rgba(8, 127, 140, 0.3)",
         "--card-index": index,
       }}
+      initial={prefersReducedMotion ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.22, ease: "easeOut" }}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
     >
+      <span className="prod-card-spotlight" aria-hidden="true" />
       {/* Smooth diffused curved pastel glass wave */}
       <svg
         className="prod-card-wave-svg"
@@ -61,11 +97,20 @@ export default function ProductCard({
             <Icon size={27} color="#ffffff" strokeWidth={2} />
           </span>
 
-          {isSelected && (
-            <span className="prod-card-selected-badge" aria-hidden="true">
-              <Check size={14} strokeWidth={3} color="#ffffff" />
-            </span>
-          )}
+          <AnimatePresence>
+            {isSelected && (
+              <MotionSpan
+                className="prod-card-selected-badge"
+                aria-hidden="true"
+                initial={prefersReducedMotion ? false : { scale: 0.6, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.6, opacity: 0 }}
+                transition={{ duration: 0.2 }}
+              >
+                <Check size={14} strokeWidth={3} color="#ffffff" />
+              </MotionSpan>
+            )}
+          </AnimatePresence>
         </div>
 
         <div className="prod-card-copy">
@@ -87,6 +132,6 @@ export default function ProductCard({
           </span>
         </div>
       </button>
-    </article>
+    </MotionArticle>
   );
 }

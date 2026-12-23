@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
   ChevronLeft,
@@ -9,6 +10,7 @@ import {
 import ProductDeviceMockup from "./ProductDeviceMockup";
 
 const AUTOPLAY_INTERVAL_MS = 7000;
+const MotionDiv = motion.div;
 
 export default function FeaturedProductCarousel({
   products = [],
@@ -23,6 +25,38 @@ export default function FeaturedProductCarousel({
       : false
   );
   const touchStartX = useRef(null);
+  const tiltRef = useRef(null);
+  const tiltRafRef = useRef(null);
+  const [direction, setDirection] = useState(1);
+
+  const handleTiltMove = useCallback(
+    (e) => {
+      if (prefersReducedMotion || window.matchMedia?.("(pointer: coarse)")?.matches) return;
+      const el = tiltRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const px = (e.clientX - rect.left) / rect.width - 0.5;
+      const py = (e.clientY - rect.top) / rect.height - 0.5;
+      if (tiltRafRef.current) cancelAnimationFrame(tiltRafRef.current);
+      tiltRafRef.current = requestAnimationFrame(() => {
+        el.style.transform = `perspective(1000px) rotateY(${(px * 7).toFixed(2)}deg) rotateX(${(-py * 5).toFixed(2)}deg)`;
+      });
+    },
+    [prefersReducedMotion]
+  );
+
+  const handleTiltLeave = useCallback(() => {
+    if (tiltRafRef.current) cancelAnimationFrame(tiltRafRef.current);
+    if (tiltRef.current) {
+      tiltRef.current.style.transform = "perspective(1000px) rotateY(0deg) rotateX(0deg)";
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (tiltRafRef.current) cancelAnimationFrame(tiltRafRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return undefined;
@@ -42,11 +76,13 @@ export default function FeaturedProductCarousel({
 
   const goToNext = useCallback(() => {
     if (totalSlides <= 1) return;
+    setDirection(1);
     setActiveIndex((prev) => (prev + 1) % totalSlides);
   }, [totalSlides]);
 
   const goToPrev = useCallback(() => {
     if (totalSlides <= 1) return;
+    setDirection(-1);
     setActiveIndex((prev) => (prev - 1 + totalSlides) % totalSlides);
   }, [totalSlides]);
 
@@ -102,25 +138,48 @@ export default function FeaturedProductCarousel({
           <ChevronLeft size={18} aria-hidden="true" />
         </button>
 
-        <div key={currentProduct.id} className="prod-carousel-slide">
-          <div className="prod-carousel-device">
-            <ProductDeviceMockup product={currentProduct} variant="hero" />
-          </div>
-
-          <div className="prod-carousel-info">
-            <span className="prod-featured-pill">FEATURED PRODUCT</span>
-            <h2 className="prod-carousel-title">{currentProduct.name}</h2>
-            <p className="prod-carousel-desc">{currentProduct.subtitle}</p>
-            <button
-              type="button"
-              className="prod-carousel-cta"
-              onClick={() => onExploreProduct?.(currentProduct)}
+        <AnimatePresence mode="wait" custom={direction}>
+          <MotionDiv
+            key={currentProduct.id}
+            custom={direction}
+            className="prod-carousel-slide"
+            initial={
+              prefersReducedMotion
+                ? false
+                : { opacity: 0, x: direction * 24, scale: 0.98 }
+            }
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            exit={
+              prefersReducedMotion
+                ? { opacity: 0 }
+                : { opacity: 0, x: direction * -24, scale: 0.98 }
+            }
+            transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <div
+              ref={tiltRef}
+              className="prod-carousel-device prod-carousel-device-tilt"
+              onMouseMove={handleTiltMove}
+              onMouseLeave={handleTiltLeave}
             >
-              <span>Explore Product</span>
-              <ArrowRight size={16} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
+              <ProductDeviceMockup product={currentProduct} variant="hero" />
+            </div>
+
+            <div className="prod-carousel-info">
+              <span className="prod-featured-pill">FEATURED PRODUCT</span>
+              <h2 className="prod-carousel-title">{currentProduct.name}</h2>
+              <p className="prod-carousel-desc">{currentProduct.subtitle}</p>
+              <button
+                type="button"
+                className="prod-carousel-cta"
+                onClick={() => onExploreProduct?.(currentProduct)}
+              >
+                <span>Explore Product</span>
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            </div>
+          </MotionDiv>
+        </AnimatePresence>
 
         <button
           type="button"

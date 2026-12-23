@@ -91,6 +91,39 @@
   vertical-align: baseline;
 }
 
+.shared-contact-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.shared-contact-input-icon {
+  position: absolute;
+  left: 12px;
+  color: #64748b;
+  pointer-events: none;
+  transition: color 0.2s ease;
+}
+
+.shared-contact-input-wrap--textarea {
+  align-items: flex-start;
+}
+
+.shared-contact-input-icon--textarea {
+  top: 13px;
+}
+
+.shared-contact-input-wrap:focus-within .shared-contact-input-icon {
+  color: #0b7286;
+}
+
+.shared-contact-input-wrap input,
+.shared-contact-input-wrap textarea {
+  width: 100%;
+  padding-left: 38px !important;
+}
+
 .shared-contact-field input,
 .shared-contact-field select,
 .shared-contact-field textarea {

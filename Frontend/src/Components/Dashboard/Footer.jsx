@@ -1,4 +1,7 @@
-﻿import { Link, useLocation } from "react-router-dom";
+﻿import { useEffect, useRef } from "react";
+import { Link, useLocation } from "react-router-dom";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   FaFacebookF,
   FaInstagram,
@@ -7,6 +10,8 @@ import {
 } from "react-icons/fa6";
 import logo from "../../assets/logo.png";
 import "./Dashboard.css";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const navLinks = [
   { label: "Who We Are", to: "/about" },
@@ -30,8 +35,47 @@ const documentLinks = [
 ];
 
 const Footer = () => {
+  const footerRef = useRef(null);
   const currentYear = new Date().getFullYear();
   const location = useLocation();
+
+  useEffect(() => {
+    const el = footerRef.current;
+    const prefersReducedMotion = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)"
+    )?.matches;
+    if (!el || prefersReducedMotion) return undefined;
+
+    let ctx = null;
+    try {
+      ctx = gsap.context(() => {
+        const cols = el.querySelectorAll(".footer-col");
+        if (cols.length) {
+          gsap.fromTo(
+            cols,
+            { y: 14, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.5,
+              stagger: 0.06,
+              ease: "power2.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: {
+                trigger: el,
+                start: "top 95%",
+                once: true,
+              },
+            }
+          );
+        }
+      }, footerRef);
+    } catch {
+      // Keep footer links visible if GSAP fails
+    }
+
+    return () => ctx?.revert();
+  }, []);
 
   const handleLinkClick = (to) => {
     const [targetPath, targetHash] = to.split("#");
@@ -54,7 +98,7 @@ const Footer = () => {
   };
 
   return (
-    <footer className="footer-section">
+    <footer className="footer-section" ref={footerRef}>
       <div className="footer-container">
         <div className="footer-grid">
           <div className="footer-col footer-brand-col">
@@ -120,7 +164,7 @@ const Footer = () => {
                 className="social-box"
                 href="https://www.facebook.com/"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label="Facebook"
               >
                 <FaFacebookF aria-hidden="true" />
@@ -129,7 +173,7 @@ const Footer = () => {
                 className="social-box"
                 href="https://www.linkedin.com/company/pirnav/posts/?feedView=all"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label="LinkedIn"
               >
                 <FaLinkedinIn aria-hidden="true" />
@@ -138,7 +182,7 @@ const Footer = () => {
                 className="social-box"
                 href="https://www.instagram.com/"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label="Instagram"
               >
                 <FaInstagram aria-hidden="true" />
@@ -147,7 +191,7 @@ const Footer = () => {
                 className="social-box"
                 href="https://x.com/"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label="X"
               >
                 <FaXTwitter aria-hidden="true" />

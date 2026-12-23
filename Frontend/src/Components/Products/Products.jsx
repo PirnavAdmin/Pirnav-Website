@@ -1,5 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useProductsLenis } from "./useProductsLenis";
 import {
   filterCategories,
   industryCount,
@@ -19,6 +22,76 @@ const KNOWN_CATEGORY_IDS = new Set(["enterprise", "health", "education", "hospit
 function Products() {
   const navigate = useNavigate();
   const directoryRef = useRef(null);
+  const progressRef = useRef(null);
+  const progressWrapRef = useRef(null);
+
+  useProductsLenis(progressRef, progressWrapRef);
+
+  useLayoutEffect(() => {
+    const el = directoryRef.current;
+    const prefersReducedMotion = window.matchMedia?.(
+      "(prefers-reduced-motion: reduce)"
+    )?.matches;
+    if (!el || prefersReducedMotion) return undefined;
+
+    let ctx = null;
+    try {
+      ctx = gsap.context(() => {
+        const toolbar = el.querySelector(".prod-toolbar");
+        const preview = el.querySelector(".prod-preview-panel");
+        const pagination = el.querySelector(".prod-pagination-bar");
+
+        if (toolbar) {
+          gsap.fromTo(
+            toolbar,
+            { y: 14, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.45,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: { trigger: toolbar, start: "top 90%", once: true },
+            }
+          );
+        }
+
+        if (preview) {
+          gsap.fromTo(
+            preview,
+            { x: 16, opacity: 0 },
+            {
+              x: 0,
+              opacity: 1,
+              duration: 0.5,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: { trigger: preview, start: "top 88%", once: true },
+            }
+          );
+        }
+
+        if (pagination) {
+          gsap.fromTo(
+            pagination,
+            { y: 12, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.4,
+              ease: "power2.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: { trigger: pagination, start: "top 94%", once: true },
+            }
+          );
+        }
+      }, directoryRef);
+    } catch {
+      // Fail-safe
+    }
+
+    return () => ctx?.revert();
+  }, []);
 
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -210,6 +283,9 @@ function Products() {
 
   return (
     <main className="products-page">
+      <div ref={progressWrapRef} className="prod-scroll-progress-wrap" aria-hidden="true">
+        <div ref={progressRef} className="prod-scroll-progress-bar" />
+      </div>
       <ProductsHero
         totalProducts={productCatalog.length}
         livePlatforms={livePlatformCount}

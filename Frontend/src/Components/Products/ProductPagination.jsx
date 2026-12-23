@@ -1,5 +1,8 @@
 import React from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+
+const MotionSpan = motion.span;
 
 export default function ProductPagination({
   currentPage,
@@ -9,6 +12,7 @@ export default function ProductPagination({
   onPageChange,
   onPageSizeChange,
 }) {
+  const prefersReducedMotion = useReducedMotion();
   if (totalItems === 0) return null;
 
   const startItem = (currentPage - 1) * pageSize + 1;
@@ -49,7 +53,15 @@ export default function ProductPagination({
               aria-current={page === currentPage ? "page" : undefined}
               aria-label={`Page ${page}`}
             >
-              {page}
+              {page === currentPage && (
+                <MotionSpan
+                  layoutId={prefersReducedMotion ? undefined : "prod-page-pill"}
+                  className="prod-page-pill-bg"
+                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                  aria-hidden="true"
+                />
+              )}
+              <span className="prod-page-num">{page}</span>
             </button>
           ))}
 

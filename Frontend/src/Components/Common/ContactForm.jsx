@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import {
+  ArrowRight,
   Calendar,
   Check,
   CheckCircle2,
@@ -9,7 +10,11 @@ import {
   ChevronRight,
   Copy,
   Layers,
+  Mail,
+  MessageCircle,
   Send,
+  Tag,
+  User,
   X,
 } from "lucide-react";
 import {
@@ -163,6 +168,7 @@ function ContactForm({
   compact = false,
   className = "",
   showSendIcon = false,
+  showRightArrow = false,
   formId,
 }) {
   const location = useLocation();
@@ -881,18 +887,21 @@ function ContactForm({
               <span>
                 Name <em className="required-star">*</em>
               </span>
-              <input
-                type="text"
-                name="name"
-                placeholder="Your name"
-                required
-                minLength={LIMITS.nameMin}
-                maxLength={LIMITS.nameMax}
-                value={contactData.name}
-                onChange={handleContactChange}
-                onBlur={handleContactBlur}
-                aria-invalid={Boolean(visibleErrors.name)}
-              />
+              <div className="shared-contact-input-wrap">
+                <User size={15} className="shared-contact-input-icon" aria-hidden="true" />
+                <input
+                  type="text"
+                  name="name"
+                  placeholder="Your name"
+                  required
+                  minLength={LIMITS.nameMin}
+                  maxLength={LIMITS.nameMax}
+                  value={contactData.name}
+                  onChange={handleContactChange}
+                  onBlur={handleContactBlur}
+                  aria-invalid={Boolean(visibleErrors.name)}
+                />
+              </div>
               {visibleErrors.name ? <small>{visibleErrors.name}</small> : null}
             </label>
 
@@ -900,17 +909,20 @@ function ContactForm({
               <span>
                 Email <em className="required-star">*</em>
               </span>
-              <input
-                type="email"
-                name="email"
-                placeholder="Your email address"
-                required
-                maxLength={LIMITS.emailMax}
-                value={contactData.email}
-                onChange={handleContactChange}
-                onBlur={handleContactBlur}
-                aria-invalid={Boolean(visibleErrors.email)}
-              />
+              <div className="shared-contact-input-wrap">
+                <Mail size={15} className="shared-contact-input-icon" aria-hidden="true" />
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="Your email address"
+                  required
+                  maxLength={LIMITS.emailMax}
+                  value={contactData.email}
+                  onChange={handleContactChange}
+                  onBlur={handleContactBlur}
+                  aria-invalid={Boolean(visibleErrors.email)}
+                />
+              </div>
               {visibleErrors.email ? <small>{visibleErrors.email}</small> : null}
             </label>
           </div>
@@ -919,18 +931,21 @@ function ContactForm({
             <span>
               Subject <em className="required-star">*</em>
             </span>
-            <input
-              type="text"
-              name="subject"
-              placeholder="Subject"
-              required
-              minLength={LIMITS.subjectMin}
-              maxLength={LIMITS.subjectMax}
-              value={contactData.subject}
-              onChange={handleContactChange}
-              onBlur={handleContactBlur}
-              aria-invalid={Boolean(visibleErrors.subject)}
-            />
+            <div className="shared-contact-input-wrap">
+              <Tag size={15} className="shared-contact-input-icon" aria-hidden="true" />
+              <input
+                type="text"
+                name="subject"
+                placeholder="Subject"
+                required
+                minLength={LIMITS.subjectMin}
+                maxLength={LIMITS.subjectMax}
+                value={contactData.subject}
+                onChange={handleContactChange}
+                onBlur={handleContactBlur}
+                aria-invalid={Boolean(visibleErrors.subject)}
+              />
+            </div>
             {visibleErrors.subject ? <small>{visibleErrors.subject}</small> : null}
           </label>
 
@@ -938,18 +953,25 @@ function ContactForm({
             <span>
               Message <em className="required-star">*</em>
             </span>
-            <textarea
-              name="message"
-              rows="5"
-              placeholder="Tell us what you need"
-              required
-              minLength={LIMITS.messageMin}
-              maxLength={LIMITS.messageMax}
-              value={contactData.message}
-              onChange={handleContactChange}
-              onBlur={handleContactBlur}
-              aria-invalid={Boolean(visibleErrors.message)}
-            />
+            <div className="shared-contact-input-wrap shared-contact-input-wrap--textarea">
+              <MessageCircle
+                size={15}
+                className="shared-contact-input-icon shared-contact-input-icon--textarea"
+                aria-hidden="true"
+              />
+              <textarea
+                name="message"
+                rows="4"
+                placeholder="Tell us what you need"
+                required
+                minLength={LIMITS.messageMin}
+                maxLength={LIMITS.messageMax}
+                value={contactData.message}
+                onChange={handleContactChange}
+                onBlur={handleContactBlur}
+                aria-invalid={Boolean(visibleErrors.message)}
+              />
+            </div>
             <small
               className={`shared-contact-word-count ${
                 messageWordCount > LIMITS.messageWordMax ? "over-limit" : ""
@@ -961,8 +983,11 @@ function ContactForm({
           </label>
 
           <button type="submit" disabled={loading}>
-            {showSendIcon && !loading ? <Send size={19} aria-hidden="true" /> : null}
-            {loading ? "Sending..." : buttonLabel}
+            {showSendIcon && !loading ? <Send size={15} aria-hidden="true" /> : null}
+            <span>{loading ? "Sending..." : buttonLabel}</span>
+            {showRightArrow && !loading ? (
+              <ArrowRight size={15} className="ct-send-arrow" aria-hidden="true" />
+            ) : null}
           </button>
 
           {status === "error" ? (

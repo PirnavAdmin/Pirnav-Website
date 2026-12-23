@@ -1,6 +1,9 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Calendar, Check, ExternalLink, Layers, X } from "lucide-react";
 import ProductDeviceMockup from "./ProductDeviceMockup";
+
+const MotionDiv = motion.div;
 
 export function ProductPreviewContent({
   product,
@@ -9,6 +12,15 @@ export function ProductPreviewContent({
   onBookDemo,
   onClose,
 }) {
+  const prefersReducedMotion = useReducedMotion();
+  const scrollRef = useRef(null);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = 0;
+    }
+  }, [product?.id, selectedEditionId]);
+
   if (!product) return null;
 
   const Icon = product.icon || Layers;
@@ -35,11 +47,16 @@ export function ProductPreviewContent({
     : product;
 
   return (
-    <div
-      key={`${product.id}-${activeEdition?.id || "base"}`}
-      className="prod-preview-body"
-      style={{ "--preview-accent": product.accentColor || "#087F8C" }}
-    >
+    <AnimatePresence mode="wait">
+      <MotionDiv
+        key={`${product.id}-${activeEdition?.id || "base"}`}
+        className="prod-preview-body"
+        style={{ "--preview-accent": product.accentColor || "#087F8C" }}
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -8 }}
+        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+      >
       <div className="prod-preview-head">
         <div className="prod-preview-identity">
           <span
@@ -65,8 +82,10 @@ export function ProductPreviewContent({
         </button>
       </div>
 
-      {/* Interactive Laptop Preview */}
-      <div className="prod-preview-device-wrap">
+      {/* Scrollable Middle Content */}
+      <div ref={scrollRef} className="prod-preview-scroll">
+        {/* Interactive Laptop Preview */}
+        <div className="prod-preview-device-wrap">
         <ProductDeviceMockup
           product={product}
           activeEdition={activeEdition}
@@ -119,6 +138,7 @@ export function ProductPreviewContent({
           </li>
         ))}
       </ul>
+      </div>
 
       <div className="prod-preview-actions">
         {activeDeployedUrl && (
@@ -144,7 +164,8 @@ export function ProductPreviewContent({
           <span>Book a Demo</span>
         </button>
       </div>
-    </div>
+      </MotionDiv>
+    </AnimatePresence>
   );
 }
 
@@ -158,17 +179,19 @@ export default function ProductPreviewPanel({
   if (!product) return null;
 
   return (
-    <aside
-      className="prod-preview-panel"
-      aria-label={`${product.name} preview details`}
-    >
-      <ProductPreviewContent
-        product={product}
-        selectedEditionId={selectedEditionId}
-        onSelectEdition={onSelectEdition}
-        onBookDemo={onBookDemo}
-        onClose={onClose}
-      />
-    </aside>
+    <div className="prod-preview-slot">
+      <aside
+        className="prod-preview-panel"
+        aria-label={`${product.name} preview details`}
+      >
+        <ProductPreviewContent
+          product={product}
+          selectedEditionId={selectedEditionId}
+          onSelectEdition={onSelectEdition}
+          onBookDemo={onBookDemo}
+          onClose={onClose}
+        />
+      </aside>
+    </div>
   );
 }

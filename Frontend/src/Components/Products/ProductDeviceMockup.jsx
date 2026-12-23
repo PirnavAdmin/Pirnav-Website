@@ -1,9 +1,22 @@
 import React from "react";
 import { Globe, Layers } from "lucide-react";
+import peoplehrsyncLive from "../../assets/products-live/peoplehrsync-live.png";
+import pulseleefLive from "../../assets/products-live/pulseleef-live.png";
+import pupilscholarLive from "../../assets/products-live/pupilscholar-live.png";
+import pluxcodeLive from "../../assets/products-live/pluxcode-live.png";
+import picknbookLive from "../../assets/products-live/picknbook-live.png";
+
+const AUTHENTIC_SCREENSHOTS = {
+  peoplehrsync: peoplehrsyncLive,
+  pulseleef: pulseleefLive,
+  "pupil-scholar": pupilscholarLive,
+  "curecode-bug-tracker": pluxcodeLive,
+  "pick-and-book": picknbookLive,
+};
 
 /**
- * Renders a crisp, resolution-independent laptop mockup showing the selected
- * product's verified module interface without relying on placeholder stock images.
+ * Renders a crisp laptop mockup showing either the product's authentic live
+ * website screenshot (when verified) or its module interface preview.
  */
 export default function ProductDeviceMockup({
   product,
@@ -17,6 +30,7 @@ export default function ProductDeviceMockup({
   const modules = ui.modules || [];
   const navItems = ui.navItems || [];
   const bars = ui.bars || [65, 78, 72, 85, 90];
+  const liveScreenshot = AUTHENTIC_SCREENSHOTS[product.id] || null;
   const domainText =
     activeEdition && !activeEdition.deployedUrl
       ? `${activeEdition.label} Track Preview`
@@ -49,8 +63,19 @@ export default function ProductDeviceMockup({
             </span>
           </div>
 
-          {/* App Workspace */}
-          <div className="pdm-workspace">
+          {/* Authentic Live Screenshot or App Workspace */}
+          {liveScreenshot ? (
+            <div className="pdm-live-shot-wrap">
+              <img
+                src={liveScreenshot}
+                alt={`${product.name} live platform preview`}
+                className="pdm-live-shot"
+                loading={variant === "hero" ? "eager" : "lazy"}
+                decoding="async"
+              />
+            </div>
+          ) : (
+            <div className="pdm-workspace">
             <aside className="pdm-sidebar" aria-hidden="true">
               <div className="pdm-brand-row">
                 <span
@@ -105,6 +130,7 @@ export default function ProductDeviceMockup({
               </div>
             </div>
           </div>
+          )}
         </div>
       </div>
 
