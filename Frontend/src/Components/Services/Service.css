@@ -9,6 +9,26 @@
   padding-bottom: 56px;
 }
 
+.srv-scroll-progress-wrap {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 950;
+  pointer-events: none;
+  background: rgba(15, 23, 42, 0.16);
+}
+
+.srv-scroll-progress-bar {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: #F59E0B;
+  will-change: transform;
+}
+
 .srv-container {
   max-width: 1280px;
   margin: 0 auto;
@@ -19,70 +39,37 @@
 .srv-hero {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(105deg, #061c33 0%, #072f49 48%, #0a5865 100%);
-  min-height: 235px;
+  background: linear-gradient(105deg, #041526 0%, #052035 44%, #031220 75%, #020c18 100%);
+  min-height: 356px;
   display: flex;
   align-items: center;
   border-bottom: 1px solid rgba(45, 212, 191, 0.25);
-}
-
-.srv-hero-bg-photo {
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 44%;
-  background-size: cover;
-  background-position: center;
-  opacity: 0.92;
-  -webkit-mask-image: linear-gradient(
-    95deg,
-    transparent 0%,
-    rgba(0, 0, 0, 0.35) 28%,
-    rgba(0, 0, 0, 0.95) 62%,
-    #000 100%
-  );
-  mask-image: linear-gradient(
-    95deg,
-    transparent 0%,
-    rgba(0, 0, 0, 0.35) 28%,
-    rgba(0, 0, 0, 0.95) 62%,
-    #000 100%
-  );
 }
 
 .srv-hero-overlay {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 22% 35%, rgba(20, 184, 166, 0.22), transparent 52%),
-    linear-gradient(90deg, rgba(6, 26, 48, 0.95) 0%, rgba(7, 45, 68, 0.72) 60%, rgba(8, 60, 72, 0.2) 100%);
+    radial-gradient(circle at 20% 35%, rgba(20, 184, 166, 0.14), transparent 48%),
+    linear-gradient(90deg, rgba(4, 21, 38, 0.72) 0%, rgba(5, 32, 53, 0.24) 48%, transparent 68%);
   z-index: 1;
-}
-
-.srv-hero-wave {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 2;
-  pointer-events: none;
 }
 
 .srv-hero-inner {
   position: relative;
   z-index: 3;
   width: 100%;
-  padding-top: 38px;
-  padding-bottom: 38px;
-  display: flex;
+  padding-top: 24px;
+  padding-bottom: 24px;
+  display: grid;
+  grid-template-columns: minmax(300px, 40%) minmax(0, 60%);
   align-items: center;
-  gap: 32px;
+  gap: 28px;
 }
 
 .srv-hero-left {
-  flex: 0 0 auto;
-  max-width: 470px;
+  min-width: 0;
+  max-width: 490px;
 }
 
 .srv-eyebrow {
@@ -113,6 +100,10 @@
   letter-spacing: -0.02em;
 }
 
+.srv-hero-title-line {
+  display: block;
+}
+
 .srv-hero-highlight {
   position: relative;
   display: inline-block;
@@ -128,20 +119,93 @@
   height: 12px;
 }
 
-.srv-hero-divider {
-  width: 1px;
-  height: 82px;
-  background: rgba(255, 255, 255, 0.24);
-  flex-shrink: 0;
-}
-
 .srv-hero-subtitle {
-  margin: 0;
-  max-width: 390px;
+  margin: 18px 0 0;
+  max-width: 430px;
   font-size: 15.5px;
   line-height: 1.6;
   color: #e2e8f0;
   font-weight: 400;
+}
+
+.srv-hero-visual {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.srv-hero-globe-aura {
+  position: absolute;
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(20, 184, 166, 0.22) 0%,
+    rgba(14, 165, 233, 0.08) 48%,
+    transparent 74%
+  );
+  filter: blur(22px);
+  pointer-events: none;
+  z-index: 0;
+  animation: srvGlobeAuraPulse 6s ease-in-out infinite;
+}
+
+.srv-hero.is-hero-offscreen .srv-hero-globe-aura {
+  animation-play-state: paused;
+}
+
+@keyframes srvGlobeAuraPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.82;
+  }
+}
+
+.srv-hero-globe-stage {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 680px;
+  aspect-ratio: 2 / 1;
+}
+
+.srv-hero-globe-img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  -webkit-mask-image: radial-gradient(
+    ellipse 51% 52% at 50% 50%,
+    #000 56%,
+    rgba(0, 0, 0, 0.85) 75%,
+    transparent 99%
+  );
+  mask-image: radial-gradient(
+    ellipse 51% 52% at 50% 50%,
+    #000 56%,
+    rgba(0, 0, 0, 0.85) 75%,
+    transparent 99%
+  );
+}
+
+.srv-hero-orbit-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  overflow: visible;
 }
 
 /* ================= CATALOG SECTION ================= */
@@ -160,6 +224,8 @@
 }
 
 .srv-filter-pill {
+  position: relative;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -172,9 +238,25 @@
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  overflow: hidden;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
   transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease,
     border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.srv-filter-pill-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #0b4f5e 0%, #0f6875 100%);
+  z-index: 0;
+}
+
+.srv-filter-pill-icon,
+.srv-filter-pill-label,
+.srv-filter-pill-count {
+  position: relative;
+  z-index: 1;
 }
 
 .srv-filter-pill:hover {
@@ -185,7 +267,7 @@
 }
 
 .srv-filter-pill.is-active {
-  background: linear-gradient(135deg, #0b4f5e 0%, #0f6875 100%);
+  background: transparent;
   border-color: #0b4f5e;
   color: #ffffff;
   box-shadow: 0 8px 18px rgba(11, 79, 94, 0.25);
@@ -226,6 +308,25 @@
     border-color 0.25s ease;
 }
 
+.srv-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(13, 148, 136, 0.11),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.22s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.srv-card:hover::before {
+  opacity: 1;
+}
+
 .srv-card::after {
   content: "";
   position: absolute;
@@ -244,10 +345,15 @@
 }
 
 .srv-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-3px);
   border-color: #99d8d5;
   border-bottom-color: #0d9488;
-  box-shadow: 0 14px 28px rgba(13, 108, 118, 0.13);
+  box-shadow: 0 12px 24px rgba(13, 108, 118, 0.12);
+}
+
+.srv-card:hover .srv-card-icon-wrap {
+  transform: scale(1.04);
+  filter: brightness(1.05);
 }
 
 .srv-card-btn {
@@ -282,6 +388,7 @@
   justify-content: center;
   color: #ffffff;
   box-shadow: 0 8px 16px rgba(15, 23, 42, 0.14);
+  transition: transform 0.22s ease, filter 0.22s ease;
 }
 
 .srv-card-body {
@@ -723,6 +830,14 @@
   box-shadow: 0 12px 22px rgba(13, 148, 136, 0.32);
 }
 
+.srv-cta-button:focus-visible,
+.srv-modal-close:focus-visible,
+.srv-modal-btn-primary:focus-visible,
+.srv-modal-btn-secondary:focus-visible {
+  outline: 2.5px solid #0d9488;
+  outline-offset: 2px;
+}
+
 /* ================= RESPONSIVE BREAKPOINTS ================= */
 @media (max-width: 1100px) {
   .srv-grid {
@@ -733,29 +848,45 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .srv-hero-bg-photo {
-    width: 50%;
+  .srv-hero {
+    min-height: 310px;
+  }
+
+  .srv-hero-inner {
+    grid-template-columns: minmax(280px, 42%) minmax(0, 58%);
+    gap: 20px;
+  }
+
+  .srv-hero-globe-stage {
+    max-width: 540px;
   }
 }
 
 @media (max-width: 860px) {
+  .srv-hero {
+    min-height: auto;
+  }
+
   .srv-hero-inner {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-    padding-top: 32px;
-    padding-bottom: 32px;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding-top: 28px;
+    padding-bottom: 24px;
   }
 
-  .srv-hero-divider {
-    display: none;
+  .srv-hero-left,
+  .srv-hero-subtitle {
+    max-width: 100%;
   }
 
-  .srv-hero-bg-photo {
+  .srv-hero-visual {
     width: 100%;
-    opacity: 0.28;
-    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.25));
-    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.25));
+    max-width: 540px;
+    margin: 0 auto;
+  }
+
+  .srv-hero-globe-stage {
+    max-width: 540px;
   }
 
   .srv-cta-banner {
@@ -826,8 +957,18 @@
 
 /* ================= REDUCED MOTION ================= */
 @media (prefers-reduced-motion: reduce) {
+  .srv-hero-globe-aura {
+    animation: none;
+  }
+
+  .srv-hero-orbit-svg {
+    display: none;
+  }
+
   .srv-filter-pill,
   .srv-card,
+  .srv-card::before,
+  .srv-card-icon-wrap,
   .srv-card-arrow,
   .srv-toggle-all-btn,
   .srv-cta-button,
@@ -837,6 +978,7 @@
   }
 
   .srv-card:hover,
+  .srv-card:hover .srv-card-icon-wrap,
   .srv-toggle-all-btn:hover,
   .srv-cta-button:hover,
   .srv-filter-pill:hover {

@@ -1,6 +1,11 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { MotionPathPlugin } from "gsap/MotionPathPlugin";
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "framer-motion";
 import { useModalFocus } from "../../hooks/useModalFocus";
+import { useServicesLenis } from "./useServicesLenis";
 import {
   ArrowRight,
   ArrowUp,
@@ -41,7 +46,7 @@ import {
   Wrench,
   X,
 } from "lucide-react";
-import heroBuildingImg from "../../assets/services-hero-bg.jpg";
+import servicesGlobeHeroImg from "../../assets/services-globe-hero.jpg";
 import ctaLaptopImg from "../../assets/services-cta-laptop.png";
 import {
   SERVICE_CATEGORIES,
@@ -90,10 +95,25 @@ function renderIcon(name, size = 24, className = "") {
   return <IconComponent size={size} className={className} strokeWidth={2} />;
 }
 
+gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
+
+const MotionDiv = motion.div;
+const MotionSpan = motion.span;
+
 export default function OurService() {
   const navigate = useNavigate();
+  const heroRef = useRef(null);
+  const orbitTimelineRef = useRef(null);
   const catalogSectionRef = useRef(null);
   const serviceModalRef = useRef(null);
+  const progressRef = useRef(null);
+  const progressWrapRef = useRef(null);
+  const spotlightRafRef = useRef(null);
+  const prefersReducedMotion = useReducedMotion();
+  const [isHeroOffscreen, setIsHeroOffscreen] = useState(false);
+  const [isTabHidden, setIsTabHidden] = useState(() =>
+    typeof document !== "undefined" ? document.visibilityState === "hidden" : false
+  );
   const [activeCategory, setActiveCategory] = useState("all");
   const [showAllServices, setShowAllServices] = useState(false);
   const [selectedService, setSelectedService] = useState(() => {
@@ -123,6 +143,341 @@ export default function OurService() {
     onClose: () => setSelectedService(null),
     modalRef: serviceModalRef,
   });
+
+  useServicesLenis(
+    progressRef,
+    progressWrapRef,
+    Boolean(selectedService),
+    `${activeCategory}-${showAllServices ? "all" : "featured"}`
+  );
+
+  useLayoutEffect(() => {
+    const el = catalogSectionRef.current;
+    const reduced =
+      prefersReducedMotion ||
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (!el || reduced) return undefined;
+
+    let ctx = null;
+    try {
+      ctx = gsap.context(() => {
+        const filterBar = el.querySelector(".srv-filter-bar");
+        const gridReveal = el.querySelector(".srv-grid-reveal");
+        const toggleWrap = el.querySelector(".srv-toggle-wrap");
+        const pillarsBox = el.querySelector(".srv-pillars-box");
+        const pillarItems = el.querySelectorAll(".srv-pillar-item");
+        const ctaBanner = el.querySelector(".srv-cta-banner");
+
+        if (filterBar) {
+          gsap.fromTo(
+            filterBar,
+            { y: 12, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.46,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: { trigger: filterBar, start: "top 94%", once: true },
+            }
+          );
+        }
+
+        if (gridReveal) {
+          gsap.fromTo(
+            gridReveal,
+            { y: 16, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.5,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: { trigger: gridReveal, start: "top 92%", once: true },
+            }
+          );
+        }
+
+        if (toggleWrap) {
+          gsap.fromTo(
+            toggleWrap,
+            { y: 12, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.45,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: { trigger: toggleWrap, start: "top 95%", once: true },
+            }
+          );
+        }
+
+        if (pillarsBox && pillarItems.length) {
+          gsap.fromTo(
+            pillarItems,
+            { y: 14, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.48,
+              stagger: 0.07,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: { trigger: pillarsBox, start: "top 90%", once: true },
+            }
+          );
+        }
+
+        if (ctaBanner) {
+          gsap.fromTo(
+            ctaBanner,
+            { y: 18, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.55,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: { trigger: ctaBanner, start: "top 90%", once: true },
+            }
+          );
+        }
+      }, catalogSectionRef);
+    } catch {
+      // Fail-safe: keep sections visible if ScrollTrigger throws
+    }
+
+    return () => ctx?.revert();
+  }, [prefersReducedMotion]);
+
+  useLayoutEffect(() => {
+    const el = heroRef.current;
+    const reduced =
+      prefersReducedMotion ||
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (!el || reduced) return undefined;
+
+    let ctx = null;
+    try {
+      ctx = gsap.context(() => {
+        const eyebrow = el.querySelector(".srv-eyebrow");
+        const titleLines = el.querySelectorAll(".srv-hero-title-line");
+        const underlinePath = el.querySelector(".srv-hero-underline-path");
+        const subtitle = el.querySelector(".srv-hero-subtitle");
+        const globe = el.querySelector(".srv-hero-globe-img");
+
+        if (eyebrow) {
+          gsap.fromTo(
+            eyebrow,
+            { x: -12, opacity: 0 },
+            {
+              x: 0,
+              opacity: 1,
+              duration: 0.45,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+            }
+          );
+        }
+
+        if (titleLines.length) {
+          gsap.fromTo(
+            titleLines,
+            { y: 16, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.58,
+              stagger: 0.08,
+              delay: 0.06,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+            }
+          );
+        }
+
+        if (underlinePath) {
+          gsap.fromTo(
+            underlinePath,
+            { strokeDashoffset: 260 },
+            {
+              strokeDashoffset: 0,
+              duration: 0.65,
+              delay: 0.28,
+              ease: "power3.out",
+              clearProps: "strokeDashoffset",
+            }
+          );
+        }
+
+        if (subtitle) {
+          gsap.fromTo(
+            subtitle,
+            { y: 12, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.52,
+              delay: 0.22,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+            }
+          );
+        }
+
+        if (globe) {
+          gsap.fromTo(
+            globe,
+            { scale: 0.98, opacity: 0 },
+            {
+              scale: 1,
+              opacity: 1,
+              duration: 0.7,
+              delay: 0.12,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+            }
+          );
+        }
+      }, heroRef);
+    } catch {
+      // Fail-safe: keep hero visible if GSAP throws
+    }
+
+    return () => ctx?.revert();
+  }, [prefersReducedMotion]);
+
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return undefined;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsHeroOffscreen(!entry.isIntersecting);
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const handleVisibility = () => {
+      setIsTabHidden(document.visibilityState === "hidden");
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () =>
+      document.removeEventListener("visibilitychange", handleVisibility);
+  }, []);
+
+  useLayoutEffect(() => {
+    const el = heroRef.current;
+    const reduced =
+      prefersReducedMotion ||
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (!el || reduced) return undefined;
+
+    let ctx = null;
+    try {
+      ctx = gsap.context(() => {
+        const orbitPath = el.querySelector("#srv-orange-orbit-path");
+        const trailOuter = el.querySelector(".srv-orbit-trail-outer");
+        const trailMid = el.querySelector(".srv-orbit-trail-mid");
+        const trailCore = el.querySelector(".srv-orbit-trail-core");
+        const sparkHead = el.querySelector(".srv-orbit-spark-head");
+
+        if (!orbitPath || !trailOuter || !trailMid || !trailCore || !sparkHead) {
+          return;
+        }
+
+        const tl = gsap.timeline({ repeat: -1 });
+        tl.fromTo(
+          trailOuter,
+          { strokeDashoffset: 170 },
+          { strokeDashoffset: -830, duration: 5, ease: "none" },
+          0
+        )
+          .fromTo(
+            trailMid,
+            { strokeDashoffset: 105 },
+            { strokeDashoffset: -895, duration: 5, ease: "none" },
+            0
+          )
+          .fromTo(
+            trailCore,
+            { strokeDashoffset: 42 },
+            { strokeDashoffset: -958, duration: 5, ease: "none" },
+            0
+          )
+          .to(
+            sparkHead,
+            {
+              motionPath: {
+                path: orbitPath,
+                align: orbitPath,
+                alignOrigin: [0.5, 0.5],
+              },
+              duration: 5,
+              ease: "none",
+            },
+            0
+          );
+
+        orbitTimelineRef.current = tl;
+      }, heroRef);
+    } catch {
+      // Fail-safe: keep stationary globe visible if orbital timeline fails
+    }
+
+    return () => {
+      orbitTimelineRef.current = null;
+      ctx?.revert();
+    };
+  }, [prefersReducedMotion]);
+
+  useEffect(() => {
+    const tl = orbitTimelineRef.current;
+    if (!tl) return;
+    if (isHeroOffscreen || isTabHidden || prefersReducedMotion) {
+      tl.pause();
+    } else {
+      tl.play();
+    }
+  }, [isHeroOffscreen, isTabHidden, prefersReducedMotion]);
+
+  useEffect(() => {
+    return () => {
+      if (spotlightRafRef.current) cancelAnimationFrame(spotlightRafRef.current);
+    };
+  }, []);
+
+  const handleCardPointerMove = useCallback(
+    (e) => {
+      if (
+        prefersReducedMotion ||
+        window.matchMedia?.("(pointer: coarse)")?.matches
+      ) {
+        return;
+      }
+      const card = e.currentTarget;
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      if (spotlightRafRef.current) cancelAnimationFrame(spotlightRafRef.current);
+      spotlightRafRef.current = requestAnimationFrame(() => {
+        card.style.setProperty("--mx", `${x.toFixed(1)}px`);
+        card.style.setProperty("--my", `${y.toFixed(1)}px`);
+      });
+    },
+    [prefersReducedMotion]
+  );
+
+  const handleCardPointerLeave = useCallback((e) => {
+    if (spotlightRafRef.current) cancelAnimationFrame(spotlightRafRef.current);
+    e.currentTarget.style.removeProperty("--mx");
+    e.currentTarget.style.removeProperty("--my");
+  }, []);
 
   const handleCategorySelect = (categoryId) => {
     setActiveCategory(categoryId);
@@ -155,46 +510,23 @@ export default function OurService() {
   };
 
   return (
-    <main className="srv-page">
+    <MotionConfig reducedMotion="user">
+    <div className="srv-page">
+      <div
+        ref={progressWrapRef}
+        className="srv-scroll-progress-wrap"
+        aria-hidden="true"
+      >
+        <div ref={progressRef} className="srv-scroll-progress-bar" />
+      </div>
+
       {/* ================= HERO BANNER ================= */}
-      <section className="srv-hero" aria-label="Our Services">
-        <div
-          className="srv-hero-bg-photo"
-          style={{ backgroundImage: `url(${heroBuildingImg})` }}
-          aria-hidden="true"
-        />
+      <section
+        ref={heroRef}
+        className={`srv-hero ${isHeroOffscreen ? "is-hero-offscreen" : ""}`}
+        aria-label="Our Services"
+      >
         <div className="srv-hero-overlay" aria-hidden="true" />
-        <svg
-          className="srv-hero-wave"
-          viewBox="0 0 1440 260"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M660,260 C840,150 960,40 1200,0 L1250,0 C1015,65 890,170 725,260 Z"
-            fill="rgba(45, 212, 191, 0.22)"
-          />
-          <path
-            d="M720,260 C885,175 1015,85 1175,0"
-            fill="none"
-            stroke="rgba(94, 234, 212, 0.55)"
-            strokeWidth="2.5"
-          />
-          <path
-            d="M520,240 Q760,120 1040,210 T1440,95"
-            fill="none"
-            stroke="rgba(94, 234, 212, 0.35)"
-            strokeWidth="2"
-            strokeDasharray="3 8"
-          />
-          <path
-            d="M540,255 Q780,145 1060,225 T1440,125"
-            fill="none"
-            stroke="rgba(56, 189, 248, 0.28)"
-            strokeWidth="2"
-            strokeDasharray="2 7"
-          />
-        </svg>
 
         <div className="srv-container srv-hero-inner">
           <div className="srv-hero-left">
@@ -203,35 +535,139 @@ export default function OurService() {
               <span>OUR SERVICES</span>
             </div>
             <h1 className="srv-hero-title">
-              Comprehensive Solutions
-              <br />
-              for{" "}
-              <span className="srv-hero-highlight">
-                Your Business
-                <svg
-                  className="srv-hero-underline"
-                  viewBox="0 0 260 14"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M4,10 Q130,1 256,8"
-                    fill="none"
-                    stroke="#f59e0b"
-                    strokeWidth="3.5"
-                    strokeLinecap="round"
-                  />
-                </svg>
+              <span className="srv-hero-title-line">
+                Comprehensive Solutions
+              </span>
+              <span className="srv-hero-title-line">
+                for{" "}
+                <span className="srv-hero-highlight">
+                  Your Business
+                  <svg
+                    className="srv-hero-underline"
+                    viewBox="0 0 260 14"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      className="srv-hero-underline-path"
+                      d="M4,10 Q130,1 256,8"
+                      fill="none"
+                      stroke="#f59e0b"
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                      strokeDasharray="260"
+                    />
+                  </svg>
+                </span>
               </span>
             </h1>
+
+            <p className="srv-hero-subtitle">
+              A complete range of technology, professional and business support
+              services to help you build, operate and grow efficiently.
+            </p>
           </div>
 
-          <div className="srv-hero-divider" aria-hidden="true" />
+          <div className="srv-hero-visual" aria-hidden="true">
+            <div className="srv-hero-globe-aura" />
+            <div className="srv-hero-globe-stage">
+              <img
+                src={servicesGlobeHeroImg}
+                alt=""
+                width={1774}
+                height={887}
+                className="srv-hero-globe-img"
+                decoding="async"
+                fetchPriority="high"
+              />
+              {!prefersReducedMotion && (
+                <svg
+                  className="srv-hero-orbit-svg"
+                  viewBox="0 0 1774 887"
+                  preserveAspectRatio="xMidYMid meet"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <filter
+                      id="srv-orbit-blur"
+                      x="-20%"
+                      y="-20%"
+                      width="140%"
+                      height="140%"
+                    >
+                      <feGaussianBlur stdDeviation="5" />
+                    </filter>
+                    <radialGradient id="srv-spark-glow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stopColor="#fffbeb" stopOpacity="1" />
+                      <stop offset="35%" stopColor="#fbbf24" stopOpacity="0.88" />
+                      <stop offset="70%" stopColor="#f97316" stopOpacity="0.35" />
+                      <stop offset="100%" stopColor="#f97316" stopOpacity="0" />
+                    </radialGradient>
+                    <mask id="srv-orbit-depth-mask">
+                      <rect x="0" y="0" width="1774" height="887" fill="#ffffff" />
+                      {/* Occlude back pass behind upper globe hemisphere */}
+                      <path
+                        d="M 642 440 A 243 243 0 0 1 1128 440 L 1128 190 L 642 190 Z"
+                        fill="#000000"
+                      />
+                      {/* Occlude back pass behind the 5 floating glass category panels */}
+                      <rect x="455" y="120" width="218" height="185" rx="26" fill="#000000" />
+                      <rect x="975" y="55" width="250" height="200" rx="26" fill="#000000" />
+                      <rect x="1265" y="245" width="260" height="205" rx="26" fill="#000000" />
+                      <rect x="405" y="425" width="240" height="195" rx="26" fill="#000000" />
+                      <rect x="1125" y="475" width="250" height="200" rx="26" fill="#000000" />
+                    </mask>
+                  </defs>
 
-          <p className="srv-hero-subtitle">
-            A complete range of technology, professional and business support
-            services to help you build, operate and grow efficiently.
-          </p>
+                  <g mask="url(#srv-orbit-depth-mask)">
+                    <path
+                      id="srv-orange-orbit-path"
+                      d="M 1298.26 247.14 A 425 190 -24 1 1 521.74 592.86 A 425 190 -24 1 1 1298.26 247.14 Z"
+                      fill="none"
+                    />
+                    <path
+                      className="srv-orbit-trail-outer"
+                      d="M 1298.26 247.14 A 425 190 -24 1 1 521.74 592.86 A 425 190 -24 1 1 1298.26 247.14 Z"
+                      fill="none"
+                      stroke="#f97316"
+                      strokeWidth="14"
+                      strokeLinecap="round"
+                      strokeDasharray="170 830"
+                      pathLength="1000"
+                      opacity="0.28"
+                      filter="url(#srv-orbit-blur)"
+                    />
+                    <path
+                      className="srv-orbit-trail-mid"
+                      d="M 1298.26 247.14 A 425 190 -24 1 1 521.74 592.86 A 425 190 -24 1 1 1298.26 247.14 Z"
+                      fill="none"
+                      stroke="#fb923c"
+                      strokeWidth="6"
+                      strokeLinecap="round"
+                      strokeDasharray="105 895"
+                      pathLength="1000"
+                      opacity="0.62"
+                    />
+                    <path
+                      className="srv-orbit-trail-core"
+                      d="M 1298.26 247.14 A 425 190 -24 1 1 521.74 592.86 A 425 190 -24 1 1 1298.26 247.14 Z"
+                      fill="none"
+                      stroke="#fde68a"
+                      strokeWidth="2.6"
+                      strokeLinecap="round"
+                      strokeDasharray="42 958"
+                      pathLength="1000"
+                      opacity="0.92"
+                    />
+                    <g className="srv-orbit-spark-head">
+                      <circle cx="0" cy="0" r="18" fill="url(#srv-spark-glow)" />
+                      <circle cx="0" cy="0" r="4.2" fill="#fffbeb" />
+                    </g>
+                  </g>
+                </svg>
+              )}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -255,6 +691,14 @@ export default function OurService() {
                   className={`srv-filter-pill ${isActive ? "is-active" : ""}`}
                   onClick={() => handleCategorySelect(cat.id)}
                 >
+                  {isActive && (
+                    <MotionSpan
+                      layoutId="srv-active-pill"
+                      className="srv-filter-pill-bg"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                      aria-hidden="true"
+                    />
+                  )}
                   <span className="srv-filter-pill-icon" aria-hidden="true">
                     {renderIcon(cat.iconName, 17)}
                   </span>
@@ -266,13 +710,24 @@ export default function OurService() {
           </div>
 
           {/* Service Cards Grid */}
-          <div className="srv-grid">
-            {visibleServices.map((service) => (
-              <article
-                key={service.id}
-                className="srv-card"
-                style={{ "--card-corner-tint": service.cornerTint }}
+          <div className="srv-grid-reveal">
+            <AnimatePresence mode="wait">
+              <MotionDiv
+                key={`${activeCategory}-${showAllServices ? "all" : "featured"}`}
+                className="srv-grid"
+                initial={prefersReducedMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18, ease: "easeOut" }}
               >
+              {visibleServices.map((service) => (
+                <article
+                  key={service.id}
+                  className="srv-card"
+                  style={{ "--card-corner-tint": service.cornerTint }}
+                  onMouseMove={handleCardPointerMove}
+                  onMouseLeave={handleCardPointerLeave}
+                >
                 <button
                   type="button"
                   className="srv-card-btn"
@@ -297,7 +752,9 @@ export default function OurService() {
                   </span>
                 </button>
               </article>
-            ))}
+              ))}
+              </MotionDiv>
+            </AnimatePresence>
           </div>
 
           {/* Toggle All / Featured */}
@@ -348,6 +805,8 @@ export default function OurService() {
                 src={ctaLaptopImg}
                 alt="PIRNAV Enterprise Solutions Preview"
                 className="srv-cta-laptop-img"
+                loading="lazy"
+                decoding="async"
               />
             </div>
 
@@ -377,19 +836,37 @@ export default function OurService() {
       </section>
 
       {/* ================= SERVICE DETAIL MODAL ================= */}
-      {selectedService && (
-        <div
-          className="srv-modal-backdrop"
-          onClick={() => setSelectedService(null)}
-        >
-          <div
-            ref={serviceModalRef}
-            className="srv-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="srv-modal-title"
-            onClick={(e) => e.stopPropagation()}
+      <AnimatePresence>
+        {selectedService && (
+          <MotionDiv
+            key="srv-modal-backdrop"
+            className="srv-modal-backdrop"
+            onClick={() => setSelectedService(null)}
+            initial={prefersReducedMotion ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
           >
+            <MotionDiv
+              ref={serviceModalRef}
+              className="srv-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="srv-modal-title"
+              onClick={(e) => e.stopPropagation()}
+              initial={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, scale: 0.97, y: 8 }
+              }
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, scale: 0.98, y: 6 }
+              }
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            >
             <button
               type="button"
               className="srv-modal-close"
@@ -470,9 +947,11 @@ export default function OurService() {
                 <ArrowRight size={17} aria-hidden="true" />
               </button>
             </div>
-          </div>
-        </div>
-      )}
-    </main>
+            </MotionDiv>
+          </MotionDiv>
+        )}
+      </AnimatePresence>
+    </div>
+    </MotionConfig>
   );
 }
