@@ -17,7 +17,7 @@ namespace Pirnav.API.Controllers
     public class ContactController : ControllerBase
     {
         private readonly AppDbContext _context;
-        private readonly EmailService _emailService;
+        private readonly IEmailService _emailService;
         private readonly IConfiguration _config;
         private readonly ILogger<ContactController> _logger;
         private readonly OutboundEmailGuard _emailGuard;
@@ -25,7 +25,7 @@ namespace Pirnav.API.Controllers
 
         public ContactController(
             AppDbContext context,
-            EmailService emailService,
+            IEmailService emailService,
             IConfiguration config,
             ILogger<ContactController> logger,
             OutboundEmailGuard emailGuard)
@@ -333,9 +333,9 @@ Warm regards,<br/>
 
         [Authorize(Roles = "Admin, SuperAdmin")]
         [HttpGet]
-        public IActionResult GetAllMessages(string? search)
+        public async Task<IActionResult> GetAllMessages(string? search, CancellationToken cancellationToken)
         {
-            var query = _context.ContactMessages.AsQueryable();
+            var query = _context.ContactMessages.AsNoTracking();
 
             if (!string.IsNullOrEmpty(search))
             {
@@ -345,18 +345,20 @@ Warm regards,<br/>
                     x.Subject.Contains(search));
             }
 
-            var messages = query
+            var messages = await query
                 .OrderByDescending(x => x.CreatedDate)
-                .ToList();
+                .ToListAsync(cancellationToken);
 
             return Ok(messages);
         }
 
         [Authorize(Roles = "Admin, SuperAdmin")]
         [HttpGet("{id}")]
-        public IActionResult GetById(int id)
+        public async Task<IActionResult> GetById(int id, CancellationToken cancellationToken)
         {
-            var message = _context.ContactMessages.Find(id);
+            var message = await _context.ContactMessages
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
             if (message == null)
                 return NotFound(new { message = "Message not found" });
@@ -366,9 +368,9 @@ Warm regards,<br/>
 
         [Authorize(Roles = "Admin,SuperAdmin")]
         [HttpPut("mark-read/{id}")]
-        public IActionResult MarkAsRead(int id)
+        public async Task<IActionResult> MarkAsRead(int id, CancellationToken cancellationToken)
         {
-            var message = _context.ContactMessages.Find(id);
+            var message = await _context.ContactMessages.FindAsync(new object[] { id }, cancellationToken);
 
             if (message == null)
                 return NotFound(new { message = "Message not found" });
@@ -376,7 +378,7 @@ Warm regards,<br/>
             if (message.Status == "Unread")
             {
                 message.Status = "Read";
-                _context.SaveChanges();
+                await _context.SaveChangesAsync(cancellationToken);
             }
 
             return Ok(new
@@ -388,15 +390,15 @@ Warm regards,<br/>
 
         [Authorize(Roles = "Admin,SuperAdmin")]
         [HttpPut("mark-replied/{id}")]
-        public IActionResult MarkAsReplied(int id)
+        public async Task<IActionResult> MarkAsReplied(int id, CancellationToken cancellationToken)
         {
-            var message = _context.ContactMessages.Find(id);
+            var message = await _context.ContactMessages.FindAsync(new object[] { id }, cancellationToken);
 
             if (message == null)
                 return NotFound(new { message = "Message not found" });
 
             message.Status = "Replied";
-            _context.SaveChanges();
+            await _context.SaveChangesAsync(cancellationToken);
 
             return Ok(new
             {
@@ -407,11 +409,11 @@ Warm regards,<br/>
 
         [Authorize(Roles = "Admin,SuperAdmin")]
         [HttpPut("mark-all-read")]
-        public IActionResult MarkAllAsRead()
+        public async Task<IActionResult> MarkAllAsRead(CancellationToken cancellationToken)
         {
-            var unreadMessages = _context.ContactMessages
+            var unreadMessages = await _context.ContactMessages
                 .Where(x => x.Status == "Unread")
-                .ToList();
+                .ToListAsync(cancellationToken);
 
             foreach (var msg in unreadMessages)
             {
@@ -420,7 +422,7 @@ Warm regards,<br/>
 
             if (unreadMessages.Count > 0)
             {
-                _context.SaveChanges();
+                await _context.SaveChangesAsync(cancellationToken);
             }
 
             return Ok(new
@@ -568,15 +570,15 @@ Warm regards,<br/>
 
         [Authorize(Roles = "Admin, SuperAdmin")]
         [HttpDelete("{id}")]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
         {
-            var message = _context.ContactMessages.Find(id);
+            var message = await _context.ContactMessages.FindAsync(new object[] { id }, cancellationToken);
 
             if (message == null)
                 return NotFound(new { message = "Message not found" });
 
             _context.ContactMessages.Remove(message);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync(cancellationToken);
 
             return Ok(new
             {
@@ -587,10 +589,10 @@ Warm regards,<br/>
 
         [Authorize(Roles = "Admin, SuperAdmin")]
         [HttpGet("unread-count")]
-        public IActionResult GetUnreadCount()
+        public async Task<IActionResult> GetUnreadCount(CancellationToken cancellationToken)
         {
-            var count = _context.ContactMessages
-                .Count(x => x.Status == "Unread");
+            var count = await _context.ContactMessages
+                .CountAsync(x => x.Status == "Unread", cancellationToken);
 
             return Ok(new { unread = count });
         }

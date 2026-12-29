@@ -22,11 +22,12 @@ namespace Pirnav.API.Controllers
 
         // 🔥 GET all leads (for admin page)
         [HttpGet]
-        public async Task<IActionResult> GetLeads()
+        public async Task<IActionResult> GetLeads(CancellationToken cancellationToken)
         {
             var leads = await _context.Leads
+                .AsNoTracking()
                 .OrderByDescending(x => x.CreatedAt)
-                .ToListAsync();
+                .ToListAsync(cancellationToken);
 
             return Ok(leads);
         }
@@ -88,9 +89,11 @@ namespace Pirnav.API.Controllers
 
         [Authorize(Roles = "SuperAdmin")]
         [HttpGet("export")]
-        public IActionResult ExportLeads()
+        public async Task<IActionResult> ExportLeads(CancellationToken cancellationToken)
         {
-            var leads = _context.Leads.ToList();
+            var leads = await _context.Leads
+                .AsNoTracking()
+                .ToListAsync(cancellationToken);
 
             var (actorUserId, actorRole) = GetAuditActor();
             _logger.LogInformation(
@@ -99,14 +102,21 @@ namespace Pirnav.API.Controllers
                 actorUserId,
                 actorRole);
 
-            var csv = "Name,Email,Requirement,CreatedAt\n";
+            var csv = new System.Text.StringBuilder("Name,Email,Requirement,CreatedAt\n");
 
             foreach (var lead in leads)
             {
-                csv += $"{lead.Name},{lead.Email},{lead.Requirement},{lead.CreatedAt}\n";
+                csv.Append(lead.Name)
+                   .Append(',')
+                   .Append(lead.Email)
+                   .Append(',')
+                   .Append(lead.Requirement)
+                   .Append(',')
+                   .Append(lead.CreatedAt)
+                   .Append('\n');
             }
 
-            var bytes = System.Text.Encoding.UTF8.GetBytes(csv);
+            var bytes = System.Text.Encoding.UTF8.GetBytes(csv.ToString());
 
             return File(bytes, "text/csv", "leads.csv");
         }

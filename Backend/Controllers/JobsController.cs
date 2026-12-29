@@ -1,6 +1,8 @@
 ﻿using System.Linq.Expressions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Pirnav.API.DTOs;
 using Pirnav.API.Models;
 
@@ -10,7 +12,13 @@ namespace Pirnav.API.Controllers
     [Route("api/[controller]")]
     public class JobsController : ControllerBase
     {
+        private const string PublicJobsListCacheKey = "jobs:public:list";
+        private static readonly TimeSpan PublicJobsCacheTtl = TimeSpan.FromMinutes(2);
+
         private readonly AppDbContext _context;
+        private readonly IMemoryCache _cache;
+
+        private static string GetPublicJobCacheKey(int id) => $"jobs:public:item:{id}";
 
         private static readonly Expression<Func<Job, JobResponseDto>> ToResponseProjection = j => new JobResponseDto
         {
@@ -30,9 +38,10 @@ namespace Pirnav.API.Controllers
             CreatedDate = j.CreatedDate ?? DateTime.UtcNow
         };
 
-        public JobsController(AppDbContext context)
+        public JobsController(AppDbContext context, IMemoryCache cache)
         {
             _context = context;
+            _cache = cache;
         }
 
         private static JobResponseDto MapToResponse(Job j) => new()
@@ -57,19 +66,20 @@ namespace Pirnav.API.Controllers
 
         [Authorize(Roles = "Admin, SuperAdmin")]
         [HttpGet]
-        public IActionResult GetAll()
+        public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
         {
-            var jobs = _context.Jobs
+            var jobs = await _context.Jobs
+                .AsNoTracking()
                 .OrderByDescending(j => j.CreatedDate)
                 .Select(ToResponseProjection)
-                .ToList();
+                .ToListAsync(cancellationToken);
 
             return Ok(jobs);
         }
 
         [Authorize(Roles = "Admin, SuperAdmin")]
         [HttpPost]
-        public IActionResult Create(JobCreateDto dto)
+        public async Task<IActionResult> Create(JobCreateDto dto, CancellationToken cancellationToken)
         {
             var normalizedStatus = (dto.Status ?? "draft").Trim().ToLowerInvariant();
             var job = new Job
@@ -91,7 +101,9 @@ namespace Pirnav.API.Controllers
             };
 
             _context.Jobs.Add(job);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync(cancellationToken);
+            _cache.Remove(PublicJobsListCacheKey);
+            _cache.Remove(GetPublicJobCacheKey(job.Id));
 
             return Ok(new
             {
@@ -103,9 +115,9 @@ namespace Pirnav.API.Controllers
 
         [Authorize(Roles = "Admin, SuperAdmin")]
         [HttpPut("{id}")]
-        public IActionResult Update(int id, JobUpdateDto dto)
+        public async Task<IActionResult> Update(int id, JobUpdateDto dto, CancellationToken cancellationToken)
         {
-            var job = _context.Jobs.FirstOrDefault(x => x.Id == id);
+            var job = await _context.Jobs.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
             if (job == null)
                 return NotFound(new { message = "Job not found" });
@@ -125,7 +137,9 @@ namespace Pirnav.API.Controllers
             job.ApplicationDeadline = dto.ApplicationDeadline;
             job.IsActive = true;
 
-            _context.SaveChanges();
+            await _context.SaveChangesAsync(cancellationToken);
+            _cache.Remove(PublicJobsListCacheKey);
+            _cache.Remove(GetPublicJobCacheKey(id));
 
             return Ok(new
             {
@@ -137,15 +151,17 @@ namespace Pirnav.API.Controllers
 
         [Authorize(Roles = "Admin, SuperAdmin")]
         [HttpDelete("{id}")]
-        public IActionResult Delete(int id)
+        public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
         {
-            var job = _context.Jobs.Find(id);
+            var job = await _context.Jobs.FindAsync(new object[] { id }, cancellationToken);
 
             if (job == null)
                 return NotFound(new { message = "Job not found" });
 
             _context.Jobs.Remove(job);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync(cancellationToken);
+            _cache.Remove(PublicJobsListCacheKey);
+            _cache.Remove(GetPublicJobCacheKey(id));
 
             return Ok(new
             {
@@ -158,28 +174,45 @@ namespace Pirnav.API.Controllers
 
         [AllowAnonymous]
         [HttpGet("public")]
-        public IActionResult GetPublicJobs()
+        public async Task<IActionResult> GetPublicJobs(CancellationToken cancellationToken)
         {
-            var jobs = _context.Jobs
+            if (_cache.TryGetValue(PublicJobsListCacheKey, out List<JobResponseDto>? cached) && cached != null)
+            {
+                return Ok(cached);
+            }
+
+            var jobs = await _context.Jobs
+                .AsNoTracking()
                 .Where(x => x.Status == "open" && x.IsActive == true)
                 .OrderByDescending(x => x.CreatedDate)
                 .Select(ToResponseProjection)
-                .ToList();
+                .ToListAsync(cancellationToken);
+
+            _cache.Set(PublicJobsListCacheKey, jobs, PublicJobsCacheTtl);
 
             return Ok(jobs);
         }
 
         [AllowAnonymous]
         [HttpGet("public/{id}")]
-        public IActionResult GetPublicJobById(int id)
+        public async Task<IActionResult> GetPublicJobById(int id, CancellationToken cancellationToken)
         {
-            var job = _context.Jobs
+            var cacheKey = GetPublicJobCacheKey(id);
+            if (_cache.TryGetValue(cacheKey, out JobResponseDto? cached) && cached != null)
+            {
+                return Ok(cached);
+            }
+
+            var job = await _context.Jobs
+                .AsNoTracking()
                 .Where(x => x.Id == id && x.Status == "open" && x.IsActive == true)
                 .Select(ToResponseProjection)
-                .FirstOrDefault();
+                .FirstOrDefaultAsync(cancellationToken);
 
             if (job == null)
                 return NotFound(new { message = "Job not found" });
+
+            _cache.Set(cacheKey, job, PublicJobsCacheTtl);
 
             return Ok(job);
         }

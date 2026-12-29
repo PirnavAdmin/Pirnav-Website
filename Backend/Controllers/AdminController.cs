@@ -16,7 +16,7 @@ namespace Pirnav.API.Controllers
         private readonly AppDbContext _context;
         private readonly AuthService _authService;
 
-        private readonly EmailService _emailService;
+        private readonly IEmailService _emailService;
 
         private readonly OutboundEmailGuard _emailGuard;
 
@@ -26,7 +26,7 @@ namespace Pirnav.API.Controllers
         public AdminController(
     AppDbContext context,
     AuthService authService,
-    EmailService emailService,
+    IEmailService emailService,
     OutboundEmailGuard emailGuard)
         {
             _context = context;
@@ -243,7 +243,6 @@ namespace Pirnav.API.Controllers
             var applications = await _context.JobApplications
                 .Where(x => !x.IsDeleted)
                 .AsNoTracking()
-                .Include(x => x.Job)
                 .OrderByDescending(x => x.AppliedDate)
                 .Take(5)
                 .Select(x => new

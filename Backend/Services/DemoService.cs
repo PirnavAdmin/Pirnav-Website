@@ -11,13 +11,13 @@ namespace Pirnav.API.Services
     {
         private readonly AppDbContext _context;
         private readonly IConfiguration _config;
-        private readonly EmailService? _emailService;
+        private readonly IEmailService? _emailService;
         private readonly ILogger<DemoService>? _logger;
 
         public DemoService(
             AppDbContext context,
             IConfiguration config,
-            EmailService? emailService = null,
+            IEmailService? emailService = null,
             ILogger<DemoService>? logger = null)
         {
             _context = context;

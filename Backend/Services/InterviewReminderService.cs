@@ -35,7 +35,7 @@ namespace Pirnav.API.Services
             using var scope = _scopeFactory.CreateScope();
 
             var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            var emailService = scope.ServiceProvider.GetRequiredService<EmailService>();
+            var emailService = scope.ServiceProvider.GetRequiredService<IEmailService>();
 
             var now = DateTime.Now;
             var nextHour = now.AddHours(1);

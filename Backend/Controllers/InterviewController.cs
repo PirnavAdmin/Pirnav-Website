@@ -14,9 +14,9 @@ namespace Pirnav.API.Controllers
     public class InterviewController : ControllerBase
     {
         private readonly AppDbContext _context;
-        private readonly EmailService _emailService;
+        private readonly IEmailService _emailService;
 
-        public InterviewController(AppDbContext context, EmailService emailService)
+        public InterviewController(AppDbContext context, IEmailService emailService)
         {
             _context = context;
             _emailService = emailService;
@@ -287,7 +287,7 @@ Email: career@pirnav.com
         }
 
         // ================= DETAILS =================
-        [AllowAnonymous]
+        [Authorize(Roles = "Admin,SuperAdmin")]
         [HttpGet("details/{id}")]
         public IActionResult GetInterviewDetails(int id)
         {
@@ -311,6 +311,8 @@ Email: career@pirnav.com
         [HttpGet("details-by-token")]
         public IActionResult GetDetailsByToken(string token)
         {
+            if (string.IsNullOrWhiteSpace(token))
+                return BadRequest(new { message = "Invalid token" });
             var interview = _context.Interviews
                 .Where(i => !i.IsDeleted) // ✅ filter added
                 .Include(i => i.Application)
