@@ -1,0 +1,16 @@
+# 02 — Tool Selection Matrix
+
+| Tool / Repository | Category | Official URL | Current Status | Compatibility | Specific Use Case | Permissions / Scope | Expected Benefit | Risk | Priority | Decision |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **Vite Build + ESLint** | Build / Lint | https://vite.dev/ | Installed | React 19 / Vite 7 | Bundle sizes & lint gate | Workspace read/exec | Zero-cost baseline & regression check | Low | P0 | **Use** |
+| **Antigravity Browser Subagent** | Browser QA | Built-in | Installed | Chromium Webview | Interactive route & viewport QA | Localhost access | Fast functional baseline | Low | P0 | **Use** |
+| **Context7 MCP** | Docs / API | https://context7.com/ | Configured | All stack libs | Verify React 19, Vite 7, EF Core 8, ASP.NET 8 APIs | MCP read | Prevents deprecated API usage | Low | P0 | **Use** |
+| **Lighthouse** | Lab CWV Audit | https://github.com/GoogleChrome/lighthouse | Not installed | Chrome / Edge + Node 24 | Measure FCP, LCP, CLS, TBT, cache headers | Local `npx` / dev | Quantifies lab CWV before/after | Low | P1 | **Evaluate (Phase 02)** |
+| **Chrome DevTools MCP** | Runtime Profiler | https://github.com/ChromeDevTools/chrome-devtools-mcp | Not installed (Marketplace) | Chrome / Edge | CPU/memory profiling, network waterfall, rAF traces | Marketplace plugin + debug port | Deep animation & main-thread profiling | Low | P1 | **Evaluate (Phase 02/04)** |
+| **Rollup Plugin Visualizer** | Bundle Analyzer | https://github.com/btd/rollup-plugin-visualizer | Not installed | Vite 7 / Rollup 4 | Interactive chunk & dependency treemap | `Frontend` devDependency | Pinpoints exact JS bundle bloat | Low | P1 | **Evaluate (Phase 02)** |
+| **`dotnet-counters`** | .NET Profiler | https://github.com/dotnet/diagnostics | Not installed | .NET 8 / 9 SDK | Live GC heap, CPU, RPS, EF Core counters | `dotnet tool` + PID attach | Zero-code-change .NET telemetry | Low | P1 | **Evaluate (Phase 02)** |
+| **MiniProfiler** | SQL / API Profiler | https://github.com/MiniProfiler/dotnet | Not installed | ASP.NET 8 + EF Core 8 | Per-endpoint timings & MySQL SQL capture | Dev-only NuGet | Detects N+1 & slow SQL queries | Low | P1 | **Evaluate (Phase 02)** |
+| **Playwright (`@playwright/test`)** | E2E Smoke Suite | https://github.com/microsoft/playwright | Not installed | React 19 + Vite 7 | Repeatable route/render/interaction smoke tests | `Frontend` devDependency + Chromium | Automated regression gate across Phases 03–08 | Low | P1 | **Evaluate (Phase 02)** |
+| **k6** | Load Testing | https://github.com/grafana/k6 | Not installed | HTTP REST | API p50/p95/p99 latency under controlled load | Standalone CLI + explicit auth | Validates API & MySQL concurrency | Med | P2 | **Evaluate (Phase 02/05)** |
+| **`web-vitals`** | RUM Metrics | https://github.com/GoogleChrome/web-vitals | Not installed | React 19 | Real-user LCP/INP/CLS collection | Client dependency (~2 kB) | Distinguishes RUM from lab scores | Low | P2 | **Evaluate (Phase 09)** |
+| **Docker** | Container Parity | https://www.docker.com/ | Not installed locally | `docker-compose.yml` | Test Nginx `nginx.conf` & multi-container build | System install | Local Nginx parity testing | Low | P2 | **Optional** |
