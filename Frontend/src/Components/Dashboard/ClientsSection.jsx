@@ -73,7 +73,7 @@ export default function ClientsSection() {
                     src={client.src}
                     alt={isDuplicate ? "" : client.alt}
                     className="clients-logo-img"
-                    loading="eager"
+                    loading="lazy"
                     decoding="async"
                   />
                 </div>

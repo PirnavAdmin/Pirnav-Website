@@ -1,9 +1,30 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react-swc'
+import { visualizer } from 'rollup-plugin-visualizer'
 
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react()],
+export default defineConfig(({ mode }) => ({
+  plugins: [
+    react(),
+    ...(mode === 'analyze'
+      ? [
+          visualizer({
+            filename:
+              'C:/Users/Dell/.gemini/antigravity/brain/2a9c4e6c-3a80-45f2-89ea-455c0efd537c/scratch/perf/bundle-stats.html',
+            gzipSize: true,
+            brotliSize: true,
+            open: false,
+          }),
+          visualizer({
+            filename:
+              'C:/Users/Dell/.gemini/antigravity/brain/2a9c4e6c-3a80-45f2-89ea-455c0efd537c/scratch/perf/bundle-stats.json',
+            template: 'raw-data',
+            gzipSize: true,
+            brotliSize: true,
+          }),
+        ]
+      : []),
+  ],
   build: {
     rollupOptions: {
       output: {
@@ -43,4 +64,4 @@ export default defineConfig({
       },
     },
   },
-})
+}))

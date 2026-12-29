@@ -7,7 +7,7 @@ using Pirnav.API.Models;
 
 namespace Pirnav.API.Services
 {
-    public class EmailService
+    public class EmailService : IEmailService
     {
         private static readonly Regex CidRegex = new(
             @"cid:(?<id>pirnav-[a-z0-9-]+)",

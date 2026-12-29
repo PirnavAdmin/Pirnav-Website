@@ -474,7 +474,7 @@ export default function InteractiveProductSpotlight({ prefersReducedMotion = fal
                         <img
                           src={activeScreenshot.src}
                           alt={activeScreenshot.alt}
-                          loading="eager"
+                          loading="lazy"
                           decoding="async"
                           className="cd-ps-browser-img"
                         />

@@ -12,6 +12,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Pirnav.API.Middleware;
 using Pirnav.API.Models;
+using Pirnav.API.Security;
 using Pirnav.API.Services;
 using Pirnav.API.Validation;
 using System.Text;
@@ -37,6 +38,8 @@ builder.Services.AddSingleton<AwsSecretService>();
 // =======================
 
 var rawConnectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? "";
+DatabaseIsolationGuard.ValidateForNonProduction(rawConnectionString, builder.Environment.EnvironmentName);
+
 var mysqlConnBuilder = new MySqlConnector.MySqlConnectionStringBuilder(rawConnectionString)
 {
     ConnectionReset = true,
@@ -47,13 +50,20 @@ var mysqlConnBuilder = new MySqlConnector.MySqlConnectionStringBuilder(rawConnec
 var optimizedConnectionString = mysqlConnBuilder.ConnectionString;
 
 ServerVersion cachedServerVersion;
-try
-{
-    cachedServerVersion = ServerVersion.AutoDetect(optimizedConnectionString);
-}
-catch
+if (builder.Configuration.GetValue("Testing:UseStaticServerVersion", false))
 {
     cachedServerVersion = new MySqlServerVersion(new Version(8, 0, 36));
+}
+else
+{
+    try
+    {
+        cachedServerVersion = ServerVersion.AutoDetect(optimizedConnectionString);
+    }
+    catch
+    {
+        cachedServerVersion = new MySqlServerVersion(new Version(8, 0, 36));
+    }
 }
 
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -193,7 +203,15 @@ builder.Services.AddValidatorsFromAssemblyContaining<ContactValidator>();
 
 builder.Services.AddScoped<ChatService>();
 
-builder.Services.AddScoped<EmailService>();
+builder.Services.AddSingleton<FakeEmailCapture>();
+if (builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing"))
+{
+    builder.Services.AddScoped<IEmailService, NoOpEmailService>();
+}
+else
+{
+    builder.Services.AddScoped<IEmailService, EmailService>();
+}
 
 builder.Services.AddScoped<DemoService>();
 
@@ -217,11 +235,21 @@ builder.Services.AddScoped<FileUploadService>();
 
 builder.Services.AddScoped<AuthService>();
 
-builder.Services.AddHttpClient<EmsService>(client =>
+if (builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing"))
 {
-    client.BaseAddress =
-        new Uri("https://marian-undeported-shanon.ngrok-free.dev/");
-});
+    builder.Services.AddScoped<IEmsService, NoOpEmsService>();
+}
+else
+{
+    builder.Services.AddHttpClient<IEmsService, EmsService>(client =>
+    {
+        var baseUrl = builder.Configuration["EmsSettings:BaseUrl"];
+        if (!string.IsNullOrWhiteSpace(baseUrl))
+        {
+            client.BaseAddress = new Uri(baseUrl);
+        }
+    });
+}
 
 // =======================
 // API VALIDATION RESPONSE
@@ -311,6 +339,17 @@ if (builder.Configuration.GetValue("App:UseHttpsRedirection", false))
 
 app.UseCors("AllowAll");
 
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/resumes", StringComparison.OrdinalIgnoreCase))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return;
+    }
+
+    await next();
+});
+
 app.UseStaticFiles();
 
 app.UseRateLimiter();
@@ -323,10 +362,16 @@ app.UseAuthorization();
 
 app.MapGet("/", () => Results.Redirect("/swagger"));
 
+app.MapGet("/health/live", () => Results.Ok(new { status = "healthy" }))
+    .AllowAnonymous();
+
 app.MapControllers();
 
-EnsureJobsSchemaColumns(app.Services, app.Logger);
-EnsureFeedbackSchemaColumns(app.Services, app.Logger);
+if (!builder.Configuration.GetValue("Testing:SkipStartupDdl", false))
+{
+    EnsureJobsSchemaColumns(app.Services, app.Logger);
+    EnsureFeedbackSchemaColumns(app.Services, app.Logger);
+}
 
 app.Run();
 
@@ -454,3 +499,5 @@ static void EnsureFeedbackSchemaColumns(IServiceProvider services, ILogger logge
         logger.LogWarning(ex, "Could not auto-verify optional InterviewFeedbacks columns at startup.");
     }
 }
+
+public partial class Program { }

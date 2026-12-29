@@ -14,7 +14,7 @@ namespace Pirnav.API.Controllers
     {
         private readonly AppDbContext _context;
         private readonly IWebHostEnvironment _environment;
-        private readonly EmailService _emailService;
+        private readonly IEmailService _emailService;
         private readonly JobApplicationService _jobApplicationService;
         private readonly FileUploadService _fileUploadService;
         private readonly IConfiguration _config;
@@ -24,7 +24,7 @@ namespace Pirnav.API.Controllers
         public JobApplicationsController(
             AppDbContext context,
             IWebHostEnvironment environment,
-            EmailService emailService,
+            IEmailService emailService,
             JobApplicationService jobApplicationService,
             FileUploadService fileUploadService,
             IConfiguration config,
@@ -402,12 +402,13 @@ namespace Pirnav.API.Controllers
 
         //===============resume=======================
 
+        [Authorize(Roles = "Admin,SuperAdmin")]
         [HttpGet("view/{id}")]
-        public IActionResult ViewResume(int id)
+        public async Task<IActionResult> ViewResume(int id, CancellationToken cancellationToken)
         {
-            var application = _context.JobApplications
+            var application = await _context.JobApplications
                 .AsNoTracking()
-                .FirstOrDefault(x => x.Id == id);
+                .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
             if (application == null || string.IsNullOrEmpty(application.ResumePath))
                 return NotFound();
@@ -432,7 +433,7 @@ namespace Pirnav.API.Controllers
                 _ => "application/octet-stream"
             };
 
-            var fileBytes = System.IO.File.ReadAllBytes(filePath);
+            var fileBytes = await System.IO.File.ReadAllBytesAsync(filePath, cancellationToken);
 
             //  Opens in browser
             return File(fileBytes, contentType);
@@ -442,12 +443,13 @@ namespace Pirnav.API.Controllers
 
 
 
+        [Authorize(Roles = "Admin,SuperAdmin")]
         [HttpGet("download/{id}")]
-        public IActionResult DownloadResume(int id)
+        public async Task<IActionResult> DownloadResume(int id, CancellationToken cancellationToken)
         {
-            var application = _context.JobApplications
+            var application = await _context.JobApplications
                 .AsNoTracking()
-                .FirstOrDefault(x => x.Id == id);
+                .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
             if (application == null || string.IsNullOrEmpty(application.ResumePath))
                 return NotFound();
@@ -472,7 +474,7 @@ namespace Pirnav.API.Controllers
                 _ => "application/octet-stream"
             };
 
-            var fileBytes = System.IO.File.ReadAllBytes(filePath);
+            var fileBytes = await System.IO.File.ReadAllBytesAsync(filePath, cancellationToken);
 
             var fileName = Path.GetFileName(filePath);
             return File(fileBytes, "application/octet-stream", fileName);
@@ -501,16 +503,26 @@ namespace Pirnav.API.Controllers
         // ================= DASHBOARD =================
         [Authorize(Roles = "Admin,SuperAdmin")]
         [HttpGet("dashboard")]
-        public IActionResult Dashboard()
+        public async Task<IActionResult> Dashboard(CancellationToken cancellationToken)
         {
+            var grouped = await _context.JobApplications
+                .AsNoTracking()
+                .Where(x => !x.IsDeleted)
+                .GroupBy(x => x.Status)
+                .Select(g => new { Status = g.Key, Count = g.Count() })
+                .ToListAsync(cancellationToken);
+
+            var total = grouped.Sum(g => g.Count);
+            int CountFor(string status) => grouped.FirstOrDefault(g => g.Status == status)?.Count ?? 0;
+
             return Ok(new
             {
-                total = _context.JobApplications.Count(x => !x.IsDeleted),
-                pending = _context.JobApplications.Count(x => x.Status == "Pending" && !x.IsDeleted),
-                reviewed = _context.JobApplications.Count(x => x.Status == "Reviewed" && !x.IsDeleted),
-                shortlisted = _context.JobApplications.Count(x => x.Status == "Shortlisted" && !x.IsDeleted),
-                rejected = _context.JobApplications.Count(x => x.Status == "Rejected" && !x.IsDeleted),
-                selected = _context.JobApplications.Count(x => x.Status == "Selected" && !x.IsDeleted)
+                total,
+                pending = CountFor("Pending"),
+                reviewed = CountFor("Reviewed"),
+                shortlisted = CountFor("Shortlisted"),
+                rejected = CountFor("Rejected"),
+                selected = CountFor("Selected")
             });
         }
     }

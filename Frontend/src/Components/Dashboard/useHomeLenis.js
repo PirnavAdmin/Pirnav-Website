@@ -31,12 +31,6 @@ export function useHomeLenis() {
       }, 120);
     };
 
-    try {
-      ScrollTrigger.config({ ignoreMobileResize: true });
-    } catch {
-      // Ignore config errors in unsupported environments
-    }
-
     window.addEventListener("load", scheduleRefresh);
     document.fonts?.ready?.then(scheduleRefresh).catch(() => {});
     rafRefreshId = window.requestAnimationFrame(scheduleRefresh);

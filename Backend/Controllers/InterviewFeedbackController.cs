@@ -10,9 +10,9 @@ using Pirnav.API.Services;
 public class InterviewFeedbackController : ControllerBase
 {
     private readonly AppDbContext _context;
-    private readonly EmsService _emsService;
+    private readonly IEmsService _emsService;
 
-    public InterviewFeedbackController(AppDbContext context, EmsService emsService)
+    public InterviewFeedbackController(AppDbContext context, IEmsService emsService)
     {
         _context = context;
         _emsService = emsService;

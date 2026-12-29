@@ -11,12 +11,12 @@ namespace Pirnav.API.Services
     public class ChatService
     {
         private readonly AppDbContext _context;
-        private readonly EmailService _emailService;
+        private readonly IEmailService _emailService;
         private readonly IConfiguration _configuration;
         private readonly OutboundEmailGuard _emailGuard;
     public ChatService(
         AppDbContext context,
-        EmailService emailService,
+        IEmailService emailService,
         IConfiguration configuration,
         OutboundEmailGuard emailGuard)
         {

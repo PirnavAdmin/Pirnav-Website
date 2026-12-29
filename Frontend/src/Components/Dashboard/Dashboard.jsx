@@ -1,11 +1,11 @@
 import { Link } from "react-router-dom";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import enterpriseHeroExtracted from "../../assets/hero/enterprise-hero-extracted.jpg";
 import cloudHeroApproved from "../../assets/hero/cloud-hero-approved.jpg";
 import productEngineeringHeroApproved from "../../assets/hero/product-engineering-hero-approved.jpg";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, LazyMotion, domAnimation, m } from "framer-motion";
 import {
   ArrowRight,
   ChevronLeft,
@@ -32,18 +32,21 @@ import "../Products/Products.css";
 import "./Dashboard.css";
 import ClientsSection from "./ClientsSection.jsx";
 import AboutGlobe from "./AboutGlobe.jsx";
-import ApproachJourney from "./ApproachJourney.jsx";
-import FeaturedServicesBento from "./FeaturedServicesBento.jsx";
-import InteractiveProductSpotlight from "./InteractiveProductSpotlight.jsx";
-import SnapshotBlogsSection from "./SnapshotBlogsSection.jsx";
-import FinalCtaSection from "./FinalCtaSection.jsx";
 import MagneticButton from "./MagneticButton.jsx";
 import { useHomeLenis } from "./useHomeLenis";
+
+const ApproachJourney = lazy(() => import("./ApproachJourney.jsx"));
+const FeaturedServicesBento = lazy(() => import("./FeaturedServicesBento.jsx"));
+const InteractiveProductSpotlight = lazy(() =>
+  import("./InteractiveProductSpotlight.jsx")
+);
+const SnapshotBlogsSection = lazy(() => import("./SnapshotBlogsSection.jsx"));
+const FinalCtaSection = lazy(() => import("./FinalCtaSection.jsx"));
 
 gsap.registerPlugin(ScrollTrigger);
 
 const HERO_AUTOPLAY_MS = 3000;
-const MotionDiv = motion.div;
+const MotionDiv = m.div;
 
 const heroSlides = [
   {
@@ -202,8 +205,14 @@ export default function Dashboard() {
     return () => window.clearInterval(timer);
   }, [isAutoplayActive, goToNextSlide, activeSlide]);
 
+  const hasMountedHeroRef = useRef(false);
+
   useEffect(() => {
     if (prefersReducedMotion || !heroTextRef.current) return undefined;
+    if (!hasMountedHeroRef.current) {
+      hasMountedHeroRef.current = true;
+      return undefined;
+    }
 
     const ctx = gsap.context(() => {
       const items = heroTextRef.current.querySelectorAll(".cd-hero-reveal");
@@ -454,7 +463,8 @@ export default function Dashboard() {
       : enterpriseHeroExtracted;
 
   return (
-    <div className="cd-home-page" ref={pageRef}>
+    <LazyMotion features={domAnimation}>
+      <div className="cd-home-page" ref={pageRef}>
       <div className="cd-scroll-progress" aria-hidden="true">
         <span className="cd-scroll-progress-bar" ref={scrollProgressRef} />
       </div>
@@ -526,7 +536,7 @@ export default function Dashboard() {
               <div className="h1-hero-ambient-glow" aria-hidden="true" />
               {isStaticHeroSlide ? (
                 <div className="h1-hero-enterprise-wrap">
-                  <AnimatePresence mode="wait">
+                  <AnimatePresence mode="wait" initial={false}>
                     <MotionDiv
                       key={currentSlide.id}
                       initial={prefersReducedMotion ? false : { opacity: 0 }}
@@ -538,10 +548,12 @@ export default function Dashboard() {
                       <img
                         src={staticHeroImage}
                         alt={currentSlide.alt}
+                        width={1048}
+                        height={650}
                         className="h1-hero-enterprise-img"
                         loading="eager"
                         fetchPriority="high"
-                        decoding="async"
+                        decoding="sync"
                       />
                     </MotionDiv>
                   </AnimatePresence>
@@ -708,16 +720,22 @@ export default function Dashboard() {
       </section>
 
       {/* ================= 05. OUR APPROACH (3D CONNECTED DELIVERY JOURNEY) ================= */}
-      <ApproachJourney prefersReducedMotion={prefersReducedMotion} />
+      <Suspense fallback={<div style={{ minHeight: "520px" }} aria-hidden="true" />}>
+        <ApproachJourney prefersReducedMotion={prefersReducedMotion} />
+      </Suspense>
 
       {/* ================= 06. FEATURED SERVICES BENTO GRID ================= */}
-      <FeaturedServicesBento prefersReducedMotion={prefersReducedMotion} />
+      <Suspense fallback={<div style={{ minHeight: "480px" }} aria-hidden="true" />}>
+        <FeaturedServicesBento prefersReducedMotion={prefersReducedMotion} />
+      </Suspense>
 
       {/* ================= TRUSTED CLIENTS ================= */}
       <ClientsSection />
 
       {/* ================= 07. PRODUCTS SHOWCASE ================= */}
-      <InteractiveProductSpotlight prefersReducedMotion={prefersReducedMotion} />
+      <Suspense fallback={<div style={{ minHeight: "560px" }} aria-hidden="true" />}>
+        <InteractiveProductSpotlight prefersReducedMotion={prefersReducedMotion} />
+      </Suspense>
 
       {/* ================= 08. TECHNOLOGY STACK ================= */}
       <section className="cd-tech" aria-labelledby="tech-heading">
@@ -754,10 +772,15 @@ export default function Dashboard() {
       </section>
 
       {/* ================= 09 & 10. COMPANY SNAPSHOT + BLOGS & INSIGHTS ================= */}
-      <SnapshotBlogsSection prefersReducedMotion={prefersReducedMotion} />
+      <Suspense fallback={<div style={{ minHeight: "520px" }} aria-hidden="true" />}>
+        <SnapshotBlogsSection prefersReducedMotion={prefersReducedMotion} />
+      </Suspense>
 
       {/* ================= 11. FINAL CTA ================= */}
-      <FinalCtaSection prefersReducedMotion={prefersReducedMotion} />
-    </div>
+      <Suspense fallback={<div style={{ minHeight: "260px" }} aria-hidden="true" />}>
+        <FinalCtaSection prefersReducedMotion={prefersReducedMotion} />
+      </Suspense>
+      </div>
+    </LazyMotion>
   );
 }

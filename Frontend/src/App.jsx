@@ -12,8 +12,9 @@ import { Suspense, lazy, useEffect } from "react";
 import Navbar from "./Components/Navbar/Navbar.jsx";
 import Dashboard from "./Components/Dashboard/Dashboard.jsx";
 import Footer from "./Components/Dashboard/Footer.jsx";
-import ChatWidget from "./Components/Common/ChatWidget.jsx";
 import PublicNoticeModal from "./Components/Common/PublicNoticeModal.jsx";
+
+const ChatWidget = lazy(() => import("./Components/Common/ChatWidget.jsx"));
 
 /* Lazy-loaded Public Routes */
 const Contact = lazy(() => import("./Components/Dashboard/Contact.jsx"));
@@ -94,7 +95,7 @@ function AppContent() {
       {!hideLayout && <Navbar />}
 
       <main className="app-main">
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className="route-loading-shell" aria-hidden="true" />}>
           <Routes>
 
           {/* Public */}
@@ -158,7 +159,11 @@ function AppContent() {
         </Suspense>
       </main>
 
-      {!hideLayout && <ChatWidget />}
+      {!hideLayout && (
+        <Suspense fallback={null}>
+          <ChatWidget />
+        </Suspense>
+      )}
       {!hideLayout && <Footer />}
     </div>
   );
