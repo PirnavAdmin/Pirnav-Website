@@ -66,12 +66,6 @@ export function useServicesLenis(
       }, 120);
     };
 
-    try {
-      ScrollTrigger.config({ ignoreMobileResize: true });
-    } catch {
-      // Ignore
-    }
-
     const rafRefreshId = window.requestAnimationFrame(scheduleRefresh);
 
     if (prefersReducedMotion) {

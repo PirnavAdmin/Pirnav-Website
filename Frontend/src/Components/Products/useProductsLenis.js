@@ -47,12 +47,6 @@ export function useProductsLenis(progressRef, progressWrapRef) {
       }, 120);
     };
 
-    try {
-      ScrollTrigger.config({ ignoreMobileResize: true });
-    } catch {
-      // Ignore
-    }
-
     const rafRefreshId = window.requestAnimationFrame(scheduleRefresh);
 
     if (prefersReducedMotion) {
@@ -116,7 +110,10 @@ export function useProductsLenis(progressRef, progressWrapRef) {
       window.removeEventListener("resize", syncNavbarTop);
       window.removeEventListener("scroll", updateProgress);
       bodyObserver?.disconnect();
-      if (tick) gsap.ticker.remove(tick);
+      if (tick) {
+        gsap.ticker.remove(tick);
+        gsap.ticker.lagSmoothing(500, 33);
+      }
       if (lenis) {
         lenis.off("scroll", handleLenisScroll);
         lenis.destroy();

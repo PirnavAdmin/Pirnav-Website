@@ -6,14 +6,14 @@ import React, {
   useState,
 } from "react";
 import { Link } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, LazyMotion, domAnimation, m } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useAboutLenis } from "./useAboutLenis";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const MotionDiv = motion.div;
+const MotionDiv = m.div;
 import {
   ArrowRight,
   BarChart3,
@@ -292,15 +292,14 @@ function About() {
         if (sculpture) {
           gsap.fromTo(
             sculpture,
-            { scale: 0.96, y: 12, opacity: 0 },
+            { scale: 0.97, y: 10 },
             {
               scale: 1,
               y: 0,
-              opacity: 1,
-              duration: 1.0,
-              delay: 0.12,
+              duration: 0.85,
+              delay: 0.08,
               ease: "power3.out",
-              clearProps: "transform,opacity",
+              clearProps: "transform",
             }
           );
         }
@@ -724,7 +723,8 @@ function About() {
   };
 
   return (
-    <div ref={pageRef} className="about-page">
+    <LazyMotion features={domAnimation}>
+      <div ref={pageRef} className="about-page">
       <div
         ref={progressWrapRef}
         className="about-scroll-progress-wrap"
@@ -794,7 +794,7 @@ function About() {
                 width={1344}
                 height={756}
                 className="about-hero-sculpture-img"
-                decoding="async"
+                decoding="sync"
                 fetchPriority="high"
               />
               {!prefersReducedMotion && (
@@ -998,6 +998,7 @@ function About() {
                 <img
                   src={activeCapability.image}
                   alt={activeCapability.alt}
+                  loading="lazy"
                   className="about-capability-img"
                   decoding="async"
                 />
@@ -1156,7 +1157,8 @@ function About() {
         </div>
       </section>
 
-    </div>
+      </div>
+    </LazyMotion>
   );
 }
 

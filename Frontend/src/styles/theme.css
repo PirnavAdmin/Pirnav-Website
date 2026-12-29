@@ -359,3 +359,9 @@ textarea:focus-visible,
     padding: var(--space-lg);
   }
 }
+
+.route-loading-shell {
+  width: 100%;
+  min-height: calc(100vh - 64px);
+  background: linear-gradient(180deg, #041526 0%, #06253b 46%, #f8fbfc 46%);
+}
