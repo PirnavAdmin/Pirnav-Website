@@ -20,3 +20,8 @@
 2. Admin login & `/api/JobApplications/dashboard` work; `GET /api/JobApplications/view/1` & `download/1` return `401` unauthenticated.
 3. `GET /api/Jobs/public` and `GET /api/Demo/products` return `200`.
 4. `/assets/*` returns `Cache-Control: public, max-age=31536000, immutable`; `/` returns `no-cache, must-revalidate`; `/resumes/*` returns `404`.
+
+## 4. Environment & Shared Remote Database Notes
+- Local `Development` connects directly to the configured remote MySQL database (`u819242402_Website`); no `DatabaseIsolationGuard` allowlist is enforced.
+- In `Development` and `Testing`, startup schema DDL (`EnsureJobsSchemaColumns`, `EnsureFeedbackSchemaColumns`), `DemoEmailOutboxWorker`, real `EmailService`, and real `EmsService` are automatically disabled so local runs do not mutate schema or trigger external emails/integrations.
+- Production deployments should still run with `ASPNETCORE_ENVIRONMENT=Production` so real `EmailService`, `EmsService`, `DemoEmailOutboxWorker`, and startup schema checks are active.

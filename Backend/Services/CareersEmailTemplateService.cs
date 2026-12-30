@@ -397,7 +397,7 @@ namespace Pirnav.API.Services
                            $"2. Under Review\n" +
                            $"3. Interview (If Shortlisted)\n\n" +
                            $"Explore more opportunities: {careersUrl}\n\n" +
-                           $"Warm regards,\nPIRNAV Software Solutions Pvt. Ltd.";
+                           $"Best regards,\nPIRNAV Software Solutions";
 
             return new CareersRenderedEmail(subject, htmlBody, textBody);
         }
@@ -583,9 +583,8 @@ namespace Pirnav.API.Services
                 <!-- Sign-Off -->
                 <tr>
                   <td style='border-left:3px solid #0d9488;padding-left:14px;'>
-                    <div style='font-size:13.5px;color:#475569;line-height:1.45;'>Best Regards,</div>
-                    <div style='font-size:14px;font-weight:700;color:#0f172a;line-height:1.45;'>Talent Acquisition Team</div>
-                    <div style='font-size:13.5px;color:#334155;line-height:1.45;'>PIRNAV Software Solutions Pvt. Ltd.</div>
+                    <div style='font-size:13.5px;color:#475569;line-height:1.45;'>Best regards,</div>
+                    <div style='font-size:14px;font-weight:700;color:#0f172a;line-height:1.45;'>PIRNAV Software Solutions</div>
                   </td>
                 </tr>
               </table>
@@ -656,7 +655,7 @@ namespace Pirnav.API.Services
                            $"3. Final Updates: We will share timely feedback and next steps soon after your interview.\n\n" +
                            $"View Details: {applicationDetailsUrl}\n\n" +
                            $"Thank you for your interest in building your career with PIRNAV.\n\n" +
-                           $"Best Regards,\nTalent Acquisition Team\nPIRNAV Software Solutions Pvt. Ltd.";
+                           $"Best regards,\nPIRNAV Software Solutions";
 
             return new CareersRenderedEmail(subject, htmlBody, textBody);
         }
@@ -784,9 +783,8 @@ namespace Pirnav.API.Services
 
                 <tr>
                   <td style='padding:0 0 6px 0;'>
-                    <div style='font-size:13.5px;color:#475569;line-height:1.45;'>Warm regards,</div>
-                    <div style='font-size:14.5px;font-weight:700;color:#0f2544;line-height:1.45;'>PIRNAV Talent Acquisition Team</div>
-                    <div style='font-size:13.5px;color:#334155;line-height:1.45;'>PIRNAV Software Solutions Pvt. Ltd.</div>
+                    <div style='font-size:13.5px;color:#475569;line-height:1.45;'>Best regards,</div>
+                    <div style='font-size:14.5px;font-weight:700;color:#0f2544;line-height:1.45;'>PIRNAV Software Solutions</div>
                   </td>
                 </tr>
               </table>
@@ -844,7 +842,7 @@ namespace Pirnav.API.Services
                            $"This selection process was highly competitive, and we sincerely appreciate your interest in joining PIRNAV. We encourage you to explore other openings that align with your skills and experience.\n\n" +
                            $"Explore Other Opportunities: {careersUrl}\n\n" +
                            $"We wish you continued growth and every success in your career journey.\n\n" +
-                           $"Warm regards,\nPIRNAV Talent Acquisition Team\nPIRNAV Software Solutions Pvt. Ltd.";
+                           $"Best regards,\nPIRNAV Software Solutions";
 
             return new CareersRenderedEmail(subject, htmlBody, textBody);
         }

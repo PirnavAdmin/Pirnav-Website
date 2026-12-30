@@ -194,20 +194,25 @@ public class AuthorizationAndRoutingTests : IClassFixture<PirnavTestWebAppFactor
     }
 
     [Fact]
-    public void DevelopmentStartup_FailsClosed_WhenProductionDatabaseConfigured()
+    public void DevelopmentStartup_AllowsConfiguredRemoteDatabase_WithNoOpExternalServices()
     {
-        using var badFactory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
+        using var devFactory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
         {
             b.UseEnvironment("Development");
-            b.ConfigureAppConfiguration((_, cfg) =>
-            {
-                cfg.AddInMemoryCollection(new Dictionary<string, string?>
-                {
-                    ["ConnectionStrings:DefaultConnection"] = "Server=localhost;Port=3306;Database=u819242402_Website;Uid=x;Pwd=y;"
-                });
-            });
+            b.UseSetting("Testing:UseStaticServerVersion", "true");
+            b.UseSetting("ConnectionStrings:DefaultConnection", "Server=localhost;Port=3306;Database=u819242402_Website;Uid=x;Pwd=y;");
+            b.UseSetting("JwtSettings:Key", PirnavTestWebAppFactory.TestJwtKey);
+            b.UseSetting("JwtSettings:Issuer", "PirnavAPI");
+            b.UseSetting("JwtSettings:Audience", "PirnavClient");
         });
 
-        Assert.Throws<InvalidOperationException>(() => badFactory.CreateClient());
+        using var scope = devFactory.Services.CreateScope();
+        var emailService = scope.ServiceProvider.GetRequiredService<Pirnav.API.Services.IEmailService>();
+        var emsService = scope.ServiceProvider.GetRequiredService<IEmsService>();
+        var hostedServices = scope.ServiceProvider.GetServices<Microsoft.Extensions.Hosting.IHostedService>();
+
+        Assert.IsType<Pirnav.API.Services.NoOpEmailService>(emailService);
+        Assert.IsType<NoOpEmsService>(emsService);
+        Assert.DoesNotContain(hostedServices, s => s is Pirnav.API.Services.DemoEmailOutboxWorker);
     }
 }

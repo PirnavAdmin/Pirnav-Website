@@ -92,18 +92,20 @@ namespace Pirnav.API.Services
 
             if (canDispatchImmediately)
             {
-                await DispatchOutboxItemsImmediatelyAsync(new[] { customerEmail, internalEmail });
+                await DispatchOutboxItemsImmediatelyAsync(new[] { customerEmail, internalEmail }, entity);
             }
 
             return entity;
         }
 
-        private async Task DispatchOutboxItemsImmediatelyAsync(IReadOnlyList<EmailOutbox> items)
+        private async Task DispatchOutboxItemsImmediatelyAsync(IReadOnlyList<EmailOutbox> items, DemoRequest? sourceDemo = null)
         {
             if (_emailService == null || items.Count == 0)
                 return;
 
-            var replyToEmail = _config["DemoEmailSettings:CustomerReplyToEmail"];
+            var defaultReplyTo = _config["DemoEmailSettings:CustomerReplyToEmail"]
+                ?? _config["EmailSettings:ContactEmail"]
+                ?? "contact@pirnav.com";
             foreach (var item in items)
             {
                 if (string.IsNullOrWhiteSpace(item.RecipientEmail))
@@ -111,6 +113,31 @@ namespace Pirnav.API.Services
                     item.DeliveryStatus = "FailedPermanent";
                     item.LastError = "Recipient email address is empty.";
                     continue;
+                }
+
+                string? replyToEmail = defaultReplyTo;
+                string? replyToName = "PIRNAV Software Solutions";
+                string? senderName = item.SenderName;
+
+                if (string.Equals(item.EmailType, "InternalNotification", StringComparison.OrdinalIgnoreCase))
+                {
+                    var demo = sourceDemo;
+                    if (demo == null && item.RelatedDemoRequestId.HasValue)
+                    {
+                        demo = await _context.DemoRequests
+                            .AsNoTracking()
+                            .FirstOrDefaultAsync(d => d.Id == item.RelatedDemoRequestId.Value);
+                    }
+
+                    if (demo != null && !string.IsNullOrWhiteSpace(demo.Email))
+                    {
+                        replyToEmail = demo.Email;
+                        replyToName = demo.Name;
+                        if (string.IsNullOrWhiteSpace(senderName) || !senderName.Contains("via PIRNAV", StringComparison.OrdinalIgnoreCase))
+                        {
+                            senderName = EmailService.FormatViaPirnavDisplayName(demo.Name);
+                        }
+                    }
                 }
 
                 item.AttemptCount += 1;
@@ -121,9 +148,10 @@ namespace Pirnav.API.Services
                         item.Subject,
                         item.HtmlBody,
                         customSenderEmail: item.SenderEmail,
-                        customSenderName: item.SenderName,
+                        customSenderName: senderName,
                         plainTextBody: item.TextBody,
-                        replyToEmail: replyToEmail);
+                        replyToEmail: replyToEmail,
+                        replyToName: replyToName);
 
                     item.DeliveryStatus = "Sent";
                     item.SentAt = DateTime.UtcNow;
@@ -212,6 +240,7 @@ namespace Pirnav.API.Services
         {
             var customerSenderEmail = _config["DemoEmailSettings:CustomerSenderEmail"] ?? "contact@pirnav.com";
             var customerSenderName = _config["DemoEmailSettings:CustomerSenderName"] ?? "PIRNAV Software Solutions";
+            var internalSenderName = EmailService.FormatViaPirnavDisplayName(demo.Name);
             var internalRecipient = _config["DemoEmailSettings:InternalNotificationEmail"]
                 ?? _config["EmailSettings:ContactEmail"]
                 ?? "contact@pirnav.com";
@@ -263,7 +292,7 @@ namespace Pirnav.API.Services
                                $"Requirements: {demo.Message}\n\n" +
                                $"You'll receive further updates on this request via email.\n" +
                                $"Need Help? Email {supportEmail} or call 040-35339312\n\n" +
-                               $"Warm regards,\nPIRNAV Software Solutions Pvt. Ltd.";
+                               $"Best regards,\nPIRNAV Software Solutions";
 
             var internalHtml = BuildInternalNotificationHtml(
                 publicSiteUrl,
@@ -309,7 +338,7 @@ namespace Pirnav.API.Services
                 EmailType = "InternalNotification",
                 RecipientEmail = internalRecipient,
                 SenderEmail = customerSenderEmail,
-                SenderName = customerSenderName,
+                SenderName = internalSenderName,
                 Subject = $"New Product Demo Request \u2013 {product.ShortName} \u2013 {demo.ReferenceNumber}",
                 HtmlBody = internalHtml,
                 TextBody = internalText,

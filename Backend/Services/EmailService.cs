@@ -46,55 +46,41 @@ namespace Pirnav.API.Services
             string? plainTextBody = null,
             string? replyToEmail = null,
             string? attachmentFilePath = null,
-            string? attachmentDisplayName = null)
+            string? attachmentDisplayName = null,
+            string? replyToName = null)
         {
             try
             {
                 var smtp = await _awsSecretService.GetSmtpSettingsAsync();
 
-                var fromEmail = string.IsNullOrWhiteSpace(customSenderEmail)
-                    ? smtp.EMAIL_SENDER_EMAIL
-                    : customSenderEmail.Trim();
-                var fromName = string.IsNullOrWhiteSpace(customSenderName)
-                    ? smtp.EMAIL_SENDER_NAME
-                    : customSenderName.Trim();
                 var authEmail = smtp.EMAIL_SENDER_EMAIL;
                 var authPassword = string.IsNullOrWhiteSpace(customPassword)
                     ? smtp.EMAIL_PASSWORD
                     : customPassword;
                 if (!string.IsNullOrWhiteSpace(customPassword) && !string.IsNullOrWhiteSpace(customSenderEmail))
                 {
-                    authEmail = fromEmail;
+                    authEmail = customSenderEmail.Trim();
                 }
 
-                var message = new MimeMessage();
+                var message = BuildMimeMessage(
+                    smtp.EMAIL_SENDER_EMAIL,
+                    smtp.EMAIL_SENDER_NAME,
+                    authEmail,
+                    toEmail,
+                    subject,
+                    body,
+                    customSenderEmail,
+                    customSenderName,
+                    plainTextBody,
+                    replyToEmail,
+                    replyToName,
+                    out var resolvedFromEmail,
+                    out var invalidReplyTo);
 
-                var fromDomain = fromEmail.Split('@').LastOrDefault()?.Trim() ?? string.Empty;
-                var authDomain = authEmail.Split('@').LastOrDefault()?.Trim() ?? string.Empty;
-                if (!string.Equals(fromEmail, authEmail, StringComparison.OrdinalIgnoreCase) &&
-                    !string.Equals(fromDomain, authDomain, StringComparison.OrdinalIgnoreCase))
+                if (invalidReplyTo)
                 {
-                    message.ReplyTo.Add(new MailboxAddress(fromName, fromEmail));
-                    fromEmail = authEmail;
+                    _logger.LogWarning("Ignored invalid or unsafe Reply-To email address for recipient {Recipient}.", toEmail);
                 }
-
-                message.From.Add(new MailboxAddress(fromName, fromEmail));
-                if (!string.Equals(fromEmail, authEmail, StringComparison.OrdinalIgnoreCase))
-                {
-                    message.Sender = new MailboxAddress(smtp.EMAIL_SENDER_NAME, authEmail);
-                    message.ReplyTo.Add(new MailboxAddress(fromName, fromEmail));
-                }
-                else if (!string.IsNullOrWhiteSpace(replyToEmail))
-                {
-                    message.ReplyTo.Add(new MailboxAddress(fromName, replyToEmail.Trim()));
-                }
-
-                foreach (var recipient in toEmail.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-                {
-                    message.To.Add(new MailboxAddress("", recipient));
-                }
-
-                message.Subject = subject;
 
                 var bodyBuilder = new BodyBuilder
                 {
@@ -149,7 +135,7 @@ namespace Pirnav.API.Services
                     "Email delivered to {Recipient} via {SmtpHost} (From={From}, LinkedResources={CidCount})",
                     toEmail,
                     smtp.SMTP_SERVER,
-                    fromEmail,
+                    resolvedFromEmail,
                     bodyBuilder.LinkedResources.Count);
             }
             catch (Exception ex)
@@ -157,6 +143,163 @@ namespace Pirnav.API.Services
                 _logger.LogError(ex, "Email sending failed for recipient {Recipient}", toEmail);
                 throw;
             }
+        }
+
+        public static MimeMessage BuildMimeMessage(
+            string smtpSenderEmail,
+            string? smtpSenderName,
+            string authEmail,
+            string toEmail,
+            string subject,
+            string body,
+            string? customSenderEmail = null,
+            string? customSenderName = null,
+            string? plainTextBody = null,
+            string? replyToEmail = null,
+            string? replyToName = null)
+        {
+            return BuildMimeMessage(
+                smtpSenderEmail,
+                smtpSenderName,
+                authEmail,
+                toEmail,
+                subject,
+                body,
+                customSenderEmail,
+                customSenderName,
+                plainTextBody,
+                replyToEmail,
+                replyToName,
+                out _,
+                out _);
+        }
+
+        private static MimeMessage BuildMimeMessage(
+            string smtpSenderEmail,
+            string? smtpSenderName,
+            string authEmail,
+            string toEmail,
+            string subject,
+            string body,
+            string? customSenderEmail,
+            string? customSenderName,
+            string? plainTextBody,
+            string? replyToEmail,
+            string? replyToName,
+            out string resolvedFromEmail,
+            out bool invalidReplyTo)
+        {
+            invalidReplyTo = false;
+            var message = new MimeMessage();
+
+            var safeAuthEmail = TryParseSafeAddress(authEmail, out var authMailbox)
+                ? authMailbox!.Address
+                : smtpSenderEmail.Trim();
+
+            var defaultSenderName = SanitizeDisplayName(smtpSenderName);
+            if (string.IsNullOrWhiteSpace(defaultSenderName))
+                defaultSenderName = "PIRNAV Software Solutions";
+
+            var fromName = SanitizeDisplayName(customSenderName);
+            if (string.IsNullOrWhiteSpace(fromName))
+                fromName = defaultSenderName;
+
+            var fromEmail = safeAuthEmail;
+            if (!string.IsNullOrWhiteSpace(customSenderEmail) && TryParseSafeAddress(customSenderEmail, out var customMailbox))
+            {
+                var customDomain = customMailbox!.Address.Split('@').LastOrDefault()?.Trim() ?? string.Empty;
+                var authDomain = safeAuthEmail.Split('@').LastOrDefault()?.Trim() ?? string.Empty;
+                if (string.Equals(customDomain, authDomain, StringComparison.OrdinalIgnoreCase))
+                {
+                    fromEmail = customMailbox.Address;
+                }
+            }
+
+            resolvedFromEmail = fromEmail;
+            message.From.Add(new MailboxAddress(fromName, fromEmail));
+
+            if (!string.Equals(fromEmail, safeAuthEmail, StringComparison.OrdinalIgnoreCase))
+            {
+                message.Sender = new MailboxAddress(defaultSenderName, safeAuthEmail);
+            }
+
+            if (!string.IsNullOrWhiteSpace(replyToEmail))
+            {
+                if (TryParseSafeAddress(replyToEmail, out var replyToMailbox))
+                {
+                    var safeReplyToName = SanitizeDisplayName(replyToName);
+                    if (string.IsNullOrWhiteSpace(safeReplyToName))
+                        safeReplyToName = replyToMailbox!.Name;
+
+                    message.ReplyTo.Add(new MailboxAddress(safeReplyToName ?? string.Empty, replyToMailbox!.Address));
+                }
+                else
+                {
+                    invalidReplyTo = true;
+                }
+            }
+
+            foreach (var recipient in toEmail.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                if (TryParseSafeAddress(recipient, out var toMailbox))
+                {
+                    message.To.Add(new MailboxAddress(toMailbox!.Name ?? string.Empty, toMailbox.Address));
+                }
+            }
+
+            message.Subject = SanitizeHeaderText(subject);
+
+            var bodyBuilder = new BodyBuilder { HtmlBody = body };
+            if (!string.IsNullOrWhiteSpace(plainTextBody))
+                bodyBuilder.TextBody = plainTextBody;
+            message.Body = bodyBuilder.ToMessageBody();
+
+            return message;
+        }
+
+        public static string FormatViaPirnavDisplayName(string? visitorName)
+        {
+            var clean = SanitizeDisplayName(visitorName);
+            return string.IsNullOrWhiteSpace(clean) ? "Website Visitor via PIRNAV" : $"{clean} via PIRNAV";
+        }
+
+        private static string SanitizeHeaderText(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return string.Empty;
+
+            return value.Replace("\r", " ").Replace("\n", " ").Replace("\0", string.Empty).Trim();
+        }
+
+        private static string SanitizeDisplayName(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+                return string.Empty;
+
+            var cleaned = value.Replace("\r", " ").Replace("\n", " ").Replace("\0", string.Empty).Trim();
+            return Regex.Replace(cleaned, @"\s+", " ");
+        }
+
+        private static bool TryParseSafeAddress(string? rawEmail, out MailboxAddress? parsed)
+        {
+            parsed = null;
+            if (string.IsNullOrWhiteSpace(rawEmail))
+                return false;
+
+            if (rawEmail.IndexOfAny(new[] { '\r', '\n', '\0' }) >= 0)
+                return false;
+
+            var trimmed = rawEmail.Trim();
+            if (!MailboxAddress.TryParse(ParserOptions.Default, trimmed, out var candidate))
+                return false;
+
+            if (string.IsNullOrWhiteSpace(candidate.Address) ||
+                !candidate.Address.Contains('@') ||
+                candidate.Address.IndexOfAny(new[] { '\r', '\n', '\0', ' ' }) >= 0)
+                return false;
+
+            parsed = candidate;
+            return true;
         }
 
         public Task SendEmailWithAttachmentAsync(

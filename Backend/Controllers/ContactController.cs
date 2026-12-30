@@ -242,7 +242,10 @@ Regards,<br/>
                     await _emailService.SendEmailAsync(
                         hrEmail,
                         hrSubject,
-                        hrBody
+                        hrBody,
+                        customSenderName: EmailService.FormatViaPirnavDisplayName(formattedName),
+                        replyToEmail: model.Email,
+                        replyToName: formattedName
                     );
                 }
                 catch (Exception ex)
@@ -291,8 +294,8 @@ Explore Careers
 </div>
 
 <p style='margin-top:25px'>
-Warm regards,<br/>
-<b>Pirnav Team</b>
+Best regards,<br/>
+<b>PIRNAV Software Solutions</b>
 </p>
 
 </div>
@@ -313,7 +316,10 @@ Warm regards,<br/>
                     await _emailService.SendEmailAsync(
                         model.Email,
                         userSubject,
-                        userBody
+                        userBody,
+                        customSenderName: "PIRNAV Software Solutions",
+                        replyToEmail: hrEmail ?? _config["EmailSettings:ContactEmail"] ?? "contact@pirnav.com",
+                        replyToName: "PIRNAV Software Solutions"
                     );
                 }
                 catch (Exception ex)

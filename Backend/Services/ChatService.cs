@@ -600,7 +600,10 @@ font-family:Segoe UI'>
                 await _emailService.SendEmailAsync(
                     hrEmail,
                     subject,
-                    body);
+                    body,
+                    customSenderName: EmailService.FormatViaPirnavDisplayName(lead.Name),
+                    replyToEmail: lead.Email,
+                    replyToName: lead.Name);
             }
         }
 
