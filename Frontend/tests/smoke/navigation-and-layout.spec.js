@@ -28,6 +28,15 @@ test.describe("PIRNAV Navigation, ChatWidget & Responsive Layout", () => {
     }
     await expect(page.locator("header.navbar")).toBeVisible();
     await expect(page.locator("footer")).toBeVisible();
+    await expect(page.locator("footer .footer-services-col .footer-text-item")).toHaveCount(19);
+    await expect(page.locator("footer .footer-services-col .footer-label")).toHaveText(
+      "Highlights — Our Services"
+    );
+    const logoLoaded = await page.evaluate(() => {
+      const imgs = [...document.querySelectorAll("header.navbar .nav-logo img, footer .footer-logo")];
+      return imgs.length === 2 && imgs.every((img) => img.complete && img.naturalWidth > 0);
+    });
+    expect(logoLoaded).toBe(true);
 
     const chatBtn = page.getByRole("button", { name: /Open AI live chat/i });
     await chatBtn.click();
