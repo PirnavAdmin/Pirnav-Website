@@ -2515,12 +2515,35 @@
 .footer-nav-icon {
   color: #0b7286;
   flex-shrink: 0;
-  transition: color 0.2s ease, transform 0.2s ease;
 }
 
-.footer-nav-link:hover .footer-nav-icon {
-  color: #0e879e;
-  transform: translateX(1px);
+.footer-link-text {
+  display: inline-block;
+  transition: color 250ms ease-in-out, transform 250ms ease-in-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .footer-nav-link:hover .footer-link-text,
+  .footer-text-item:hover .footer-link-text {
+    color: #0b7286;
+    transform: translateX(4px);
+  }
+}
+
+.footer-nav-link.is-active .footer-link-text,
+.footer-text-item.is-active .footer-link-text {
+  color: #0b7286;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-link-text {
+    transition: none;
+  }
+
+  .footer-nav-link:hover .footer-link-text,
+  .footer-text-item:hover .footer-link-text {
+    transform: none;
+  }
 }
 
 .footer-text-item {

@@ -1,5 +1,5 @@
-﻿import { useEffect, useRef } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
@@ -168,15 +168,18 @@ const Footer = () => {
                 {navLinks.map((item) => {
                   const Icon = item.icon;
                   return (
-                    <Link
+                    <NavLink
                       key={item.label}
                       to={item.to}
-                      className="footer-nav-link"
+                      end
+                      className={({ isActive }) =>
+                        `footer-nav-link${isActive ? " is-active" : ""}`
+                      }
                       onClick={() => handleLinkClick(item.to)}
                     >
                       <Icon size={16} strokeWidth={1.85} className="footer-nav-icon" aria-hidden="true" />
-                      <span>{item.label}</span>
-                    </Link>
+                      <span className="footer-link-text">{item.label}</span>
+                    </NavLink>
                   );
                 })}
               </div>
@@ -187,28 +190,34 @@ const Footer = () => {
               <div className="footer-services-columns">
                 <div className="footer-text-list">
                   {leftServices.map((service) => (
-                    <Link
+                    <NavLink
                       key={service.slug}
                       to={service.detailRoute}
-                      className="footer-text-item"
+                      end
+                      className={({ isActive }) =>
+                        `footer-text-item${isActive ? " is-active" : ""}`
+                      }
                       onClick={() => handleLinkClick(service.detailRoute)}
                     >
                       <span className="footer-service-dot" aria-hidden="true" />
-                      <span>{service.title}</span>
-                    </Link>
+                      <span className="footer-link-text">{service.title}</span>
+                    </NavLink>
                   ))}
                 </div>
                 <div className="footer-text-list">
                   {rightServices.map((service) => (
-                    <Link
+                    <NavLink
                       key={service.slug}
                       to={service.detailRoute}
-                      className="footer-text-item"
+                      end
+                      className={({ isActive }) =>
+                        `footer-text-item${isActive ? " is-active" : ""}`
+                      }
                       onClick={() => handleLinkClick(service.detailRoute)}
                     >
                       <span className="footer-service-dot" aria-hidden="true" />
-                      <span>{service.title}</span>
-                    </Link>
+                      <span className="footer-link-text">{service.title}</span>
+                    </NavLink>
                   ))}
                 </div>
               </div>
