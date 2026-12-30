@@ -39,6 +39,7 @@ import {
   TD_SECTION_NAV,
   TD_WHY_HIGHLIGHTS,
 } from "./training-development/trainingDevelopmentData.js";
+import ServiceFloatingNav from "./shared/ServiceFloatingNav";
 import "./shared/ServiceOverviewCommon.css";
 import "./training-development/TrainingDevelopmentPage.css";
 
@@ -72,7 +73,7 @@ export default function TrainingDevelopment() {
   const navigate = useNavigate();
   const [activeNav, setActiveNav] = useState("overview");
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
-  const [isSubnavFixed, setIsSubnavFixed] = useState(false);
+  const [, setIsSubnavFixed] = useState(false);
   const [activeTabId, setActiveTabId] = useState(TD_CAPABILITY_TABS[0].id);
   const [activeStageIdx, setActiveStageIdx] = useState(0);
   const [activeFormatTitle, setActiveFormatTitle] = useState(TD_DELIVERY_FORMATS[0].title);
@@ -204,35 +205,6 @@ export default function TrainingDevelopment() {
           </div>
         </div>
       </section>
-
-      {/* 2. Sticky Section Navigation */}
-      <div ref={subnavSentinelRef} className="td-subnav-sentinel" aria-hidden="true" />
-      {isSubnavFixed && <div className="td-subnav-spacer" aria-hidden="true" />}
-      <nav
-        className={`td-subnav${isSubnavFixed ? " td-subnav--fixed" : ""}`}
-        aria-label="Training & Development page sections"
-      >
-        <div className="td-container">
-          <div className="td-subnav__list">
-            {TD_SECTION_NAV.map((item) => {
-              const NavIcon = NAV_ICON_MAP[item.id] || Layers;
-              const isActive = activeNav === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => scrollToSection(item.id)}
-                  className={`td-subnav__item${isActive ? " is-active" : ""}`}
-                  aria-current={isActive ? "location" : undefined}
-                >
-                  <NavIcon size={14} aria-hidden="true" />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </nav>
 
       {/* 3. Service Introduction */}
       <section id="overview" className="td-section">
@@ -527,6 +499,15 @@ export default function TrainingDevelopment() {
           </div>
         </div>
       </section>
+
+      <ServiceFloatingNav
+        sections={TD_SECTION_NAV.map((item) => ({
+          ...item,
+          icon: NAV_ICON_MAP[item.id] || Layers,
+        }))}
+        activeSection={activeNav}
+        onSelectSection={scrollToSection}
+      />
     </div>
   );
 }

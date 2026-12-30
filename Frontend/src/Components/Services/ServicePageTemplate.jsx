@@ -1,6 +1,51 @@
-import React from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import { Code2, Layers } from "lucide-react";
+import ServiceFloatingNav from "./shared/ServiceFloatingNav";
+
+const SPT_SECTIONS = [
+  { id: "spt-overview", label: "Overview", icon: Layers },
+  { id: "spt-technologies", label: "Technologies", icon: Code2 },
+];
 
 function ServicePageTemplate({ service }) {
+  const [activeSection, setActiveSection] = useState(SPT_SECTIONS[0].id);
+
+  useEffect(() => {
+    const updateActive = () => {
+      const navbar = document.querySelector(".navbar");
+      const navH = navbar ? Math.round(navbar.getBoundingClientRect().height) : 64;
+      const offset = navH + 36;
+      const nearBottom =
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 40;
+      if (nearBottom) {
+        setActiveSection(SPT_SECTIONS[SPT_SECTIONS.length - 1].id);
+        return;
+      }
+      let current = SPT_SECTIONS[0].id;
+      for (const item of SPT_SECTIONS) {
+        const el = document.getElementById(item.id);
+        if (el && el.getBoundingClientRect().top <= offset) {
+          current = item.id;
+        }
+      }
+      setActiveSection(current);
+    };
+
+    updateActive();
+    window.addEventListener("scroll", updateActive, { passive: true });
+    return () => window.removeEventListener("scroll", updateActive);
+  }, []);
+
+  const scrollToSection = useCallback((sectionId) => {
+    const target = document.getElementById(sectionId);
+    if (!target) return;
+    const navbar = document.querySelector(".navbar");
+    const navH = navbar ? Math.round(navbar.getBoundingClientRect().height) : 64;
+    const y = target.getBoundingClientRect().top + window.scrollY - (navH + 16);
+    window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+    setActiveSection(sectionId);
+  }, []);
   return (
     <div className="service-page">
       <section className="service-page__hero service-page__section-shell">
@@ -14,7 +59,7 @@ function ServicePageTemplate({ service }) {
         </div>
       </section>
 
-      <section className="service-page__section service-page__section-shell">
+      <section id="spt-overview" className="service-page__section service-page__section-shell">
         <div className="service-page__section-header">
           <span className="service-page__section-kicker">Service Overview</span>
           <h2>Capabilities and outcomes built on the same delivery model.</h2>
@@ -48,7 +93,7 @@ function ServicePageTemplate({ service }) {
         </div>
       </section>
 
-      <section className="service-page__section service-page__section-shell service-page__section--accent">
+      <section id="spt-technologies" className="service-page__section service-page__section-shell service-page__section--accent">
         <div className="service-page__section-header">
           <span className="service-page__section-kicker">Related Technologies</span>
           <h2>{service.technologiesTitle || "Platforms and technologies we use in delivery."}</h2>
@@ -66,6 +111,12 @@ function ServicePageTemplate({ service }) {
           ))}
         </div>
       </section>
+
+      <ServiceFloatingNav
+        sections={SPT_SECTIONS}
+        activeSection={activeSection}
+        onSelectSection={scrollToSection}
+      />
     </div>
   );
 }

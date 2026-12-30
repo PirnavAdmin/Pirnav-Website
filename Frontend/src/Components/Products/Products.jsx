@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -13,8 +13,7 @@ import ProductsHero from "./ProductsHero";
 import ProductFilterBar from "./ProductFilterBar";
 import ProductGrid from "./ProductGrid";
 import ProductPagination from "./ProductPagination";
-import ProductPreviewPanel from "./ProductPreviewPanel";
-import MobileProductPreview from "./MobileProductPreview";
+import ProductDetailsModal from "./ProductDetailsModal";
 import "./Products.css";
 
 const KNOWN_CATEGORY_IDS = new Set(["enterprise", "health", "education", "hospitality"]);
@@ -97,13 +96,9 @@ function Products() {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("featured");
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(6);
+  const [pageSize, setPageSize] = useState(8);
 
-  const [selectedProductId, setSelectedProductId] = useState(
-    () => productCatalog[0]?.id || null
-  );
-  const [isDesktopPreviewOpen, setIsDesktopPreviewOpen] = useState(true);
-  const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
+  const [selectedProductId, setSelectedProductId] = useState(null);
 
   const [selectedEditions, setSelectedEditions] = useState({
     "pupil-scholar": "school",
@@ -175,23 +170,10 @@ function Products() {
     return filteredAndSortedProducts.slice(start, start + pageSize);
   }, [filteredAndSortedProducts, safeCurrentPage, pageSize]);
 
-  // Derive active preview product cleanly so selection always matches visible items
-  const activePreviewProduct = useMemo(() => {
-    if (paginatedProducts.length === 0) return null;
-    return (
-      paginatedProducts.find((item) => item.id === selectedProductId) ||
-      paginatedProducts[0]
-    );
-  }, [paginatedProducts, selectedProductId]);
-
-  useEffect(() => {
-    if (!isMobileDrawerOpen) return undefined;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [isMobileDrawerOpen]);
+  const activeModalProduct = useMemo(() => {
+    if (!selectedProductId) return null;
+    return productCatalog.find((item) => item.id === selectedProductId) || null;
+  }, [selectedProductId]);
 
   const handleCategoryChange = (categoryId) => {
     setSelectedCategory(categoryId);
@@ -209,7 +191,9 @@ function Products() {
   };
 
   const handlePageSizeChange = (nextSize) => {
-    setPageSize(nextSize);
+    const parsed = Math.floor(Number(nextSize));
+    if (!Number.isFinite(parsed) || parsed < 1) return;
+    setPageSize(Math.min(100, parsed));
     setCurrentPage(1);
   };
 
@@ -222,10 +206,6 @@ function Products() {
 
   const handleSelectProduct = (product) => {
     setSelectedProductId(product.id);
-    setIsDesktopPreviewOpen(true);
-    if (typeof window !== "undefined" && window.innerWidth < 1080) {
-      setIsMobileDrawerOpen(true);
-    }
   };
 
   const handleExploreFromHero = (product) => {
@@ -240,11 +220,6 @@ function Products() {
 
     setCurrentPage(targetPage);
     setSelectedProductId(product.id);
-    setIsDesktopPreviewOpen(true);
-
-    if (typeof window !== "undefined" && window.innerWidth < 1080) {
-      setIsMobileDrawerOpen(true);
-    }
 
     requestAnimationFrame(() => {
       const target = directoryRef.current;
@@ -263,7 +238,7 @@ function Products() {
   };
 
   const handleBookDemo = (product) => {
-    setIsMobileDrawerOpen(false);
+    setSelectedProductId(null);
     const targetProductTitle = product ? product.title : "";
     const params = new URLSearchParams({ type: "demo" });
     if (targetProductTitle) {
@@ -311,19 +286,13 @@ function Products() {
             onSortChange={handleSortChange}
           />
 
-          <div
-            className={`prod-directory-layout ${
-              isDesktopPreviewOpen && activePreviewProduct
-                ? "has-preview"
-                : "is-preview-closed"
-            }`}
-          >
+          <div className="prod-directory-layout is-preview-closed">
             <div className="prod-grid-column">
               <ProductGrid
                 products={paginatedProducts}
-                selectedProductId={activePreviewProduct?.id}
+                selectedProductId={selectedProductId}
                 onSelectProduct={handleSelectProduct}
-                isExpandedWidth={!isDesktopPreviewOpen || !activePreviewProduct}
+                isExpandedWidth
                 onClearFilters={handleClearFilters}
               />
 
@@ -336,29 +305,19 @@ function Products() {
                 onPageSizeChange={handlePageSizeChange}
               />
             </div>
-
-            {isDesktopPreviewOpen && activePreviewProduct && (
-              <ProductPreviewPanel
-                product={activePreviewProduct}
-                selectedEditionId={selectedEditions[activePreviewProduct.id]}
-                onSelectEdition={handleSelectEdition}
-                onBookDemo={handleBookDemo}
-                onClose={() => setIsDesktopPreviewOpen(false)}
-              />
-            )}
           </div>
         </div>
       </section>
 
-      <MobileProductPreview
-        product={activePreviewProduct}
-        isOpen={isMobileDrawerOpen}
+      <ProductDetailsModal
+        product={activeModalProduct}
+        isOpen={Boolean(activeModalProduct)}
         selectedEditionId={
-          activePreviewProduct ? selectedEditions[activePreviewProduct.id] : null
+          activeModalProduct ? selectedEditions[activeModalProduct.id] : null
         }
         onSelectEdition={handleSelectEdition}
         onBookDemo={handleBookDemo}
-        onClose={() => setIsMobileDrawerOpen(false)}
+        onClose={() => setSelectedProductId(null)}
       />
     </main>
   );

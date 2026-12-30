@@ -1,0 +1,295 @@
+/* ================= PIRNAV FLOATING SERVICE NAVIGATION DOCK ================= */
+
+.sfn-dock-wrap {
+  position: fixed;
+  left: 50%;
+  bottom: max(24px, env(safe-area-inset-bottom, 24px));
+  z-index: 950;
+  transform: translate3d(-50%, 0, 0);
+  max-width: calc(100vw - 32px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sfn-dock-wrap.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(-50%, 18px, 0);
+}
+
+.sfn-dock-wrap.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(-50%, 0, 0);
+}
+
+.sfn-capsule {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #062131 0%, #083747 52%, #0a4d5c 100%);
+  border: 1px solid rgba(56, 217, 216, 0.36);
+  box-shadow: 0 18px 42px rgba(4, 21, 34, 0.34),
+    0 0 24px rgba(15, 163, 177, 0.22);
+  color: #ffffff;
+  font-family: var(--app-font-family, "Segoe UI", system-ui, -apple-system, sans-serif);
+}
+
+.sfn-capsule--expanded {
+  min-height: 62px;
+  padding: 8px 12px 8px 20px;
+  gap: 14px;
+  max-width: min(1140px, calc(100vw - 32px));
+}
+
+.sfn-capsule--collapsed {
+  min-height: 48px;
+  padding: 4px;
+}
+
+.sfn-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.sfn-brand-icon {
+  color: #2dd4bf;
+  flex-shrink: 0;
+}
+
+.sfn-brand-text {
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+
+.sfn-divider {
+  width: 1px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.16);
+  flex-shrink: 0;
+}
+
+.sfn-nav-list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.sfn-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 42px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(241, 245, 249, 0.88);
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.22s ease, color 0.22s ease,
+    border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.sfn-nav-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+.sfn-nav-item.is-active {
+  background: linear-gradient(135deg, #0b7286 0%, #0fa3b1 100%);
+  border-color: rgba(109, 199, 211, 0.45);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(15, 163, 177, 0.3);
+}
+
+.sfn-nav-item:focus-visible,
+.sfn-toggle-btn:focus-visible,
+.sfn-collapsed-trigger:focus-visible,
+.sfn-mobile-item:focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
+
+.sfn-toggle-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.sfn-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(45, 212, 191, 0.55);
+}
+
+.sfn-collapsed-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  padding: 4px 6px 4px 14px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sfn-collapsed-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sfn-collapsed-label {
+  white-space: nowrap;
+}
+
+.sfn-toggle-btn--inline {
+  width: 32px;
+  height: 32px;
+}
+
+/* Mobile Compact Popover Menu */
+.sfn-mobile-menu {
+  width: min(300px, calc(100vw - 32px));
+  border-radius: 18px;
+  padding: 12px;
+  background: linear-gradient(155deg, #062131 0%, #083747 55%, #0a4d5c 100%);
+  border: 1px solid rgba(56, 217, 216, 0.36);
+  box-shadow: 0 18px 42px rgba(4, 21, 34, 0.42);
+  color: #ffffff;
+  animation: sfnMenuIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sfn-mobile-menu-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 10px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #99f6e4;
+}
+
+.sfn-mobile-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sfn-mobile-item {
+  width: 100%;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(241, 245, 249, 0.9);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sfn-mobile-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.sfn-mobile-item.is-active {
+  background: linear-gradient(135deg, #0b7286 0%, #0fa3b1 100%);
+  border-color: rgba(109, 199, 211, 0.45);
+  color: #ffffff;
+}
+
+@keyframes sfnMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Tablet (768px - 1023px): Compact horizontal dock */
+@media (max-width: 1023px) and (min-width: 768px) {
+  .sfn-brand,
+  .sfn-divider {
+    display: none;
+  }
+
+  .sfn-capsule--expanded {
+    min-height: 54px;
+    padding: 6px 8px;
+    gap: 8px;
+  }
+
+  .sfn-nav-list {
+    gap: 4px;
+  }
+
+  .sfn-nav-item {
+    height: 38px;
+    padding: 0 10px;
+    font-size: 12.5px;
+    gap: 5px;
+  }
+
+  .sfn-toggle-btn {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* Mobile (< 768px): Leave clearance for bottom-right chatbot */
+@media (max-width: 767px) {
+  .sfn-dock-wrap {
+    bottom: max(18px, env(safe-area-inset-bottom, 18px));
+    max-width: calc(100vw - 110px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sfn-dock-wrap,
+  .sfn-nav-item,
+  .sfn-toggle-btn,
+  .sfn-mobile-item {
+    transition: none !important;
+  }
+
+  .sfn-mobile-menu {
+    animation: none !important;
+  }
+}

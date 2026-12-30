@@ -36,6 +36,7 @@ import {
   UIUX_SHOWCASE_ITEMS,
   UIUX_TOOLS,
 } from "./ui-ux-design/uiUxDesignData.js";
+import ServiceFloatingNav from "./shared/ServiceFloatingNav";
 import "./shared/ServiceOverviewCommon.css";
 import "./ui-ux-design/UiUxDesignPage.css";
 
@@ -79,7 +80,7 @@ export default function UiUxDesign() {
 
   const [navbarHeight, setNavbarHeight] = useState(64);
   const [subnavHeight, setSubnavHeight] = useState(54);
-  const [isSubnavFixed, setIsSubnavFixed] = useState(false);
+  const [, setIsSubnavFixed] = useState(false);
   const [activeSection, setActiveSection] = useState(UIUX_SECTION_NAV[0].id);
   const [openFaqId, setOpenFaqId] = useState(null);
 
@@ -274,42 +275,6 @@ export default function UiUxDesign() {
           </div>
         </div>
       </section>
-
-      {/* 2. STICKY SECTION NAVIGATION */}
-      <div ref={sentinelRef} className="ux-subnav-sentinel" aria-hidden="true" />
-      {isSubnavFixed && (
-        <div
-          className="ux-subnav-spacer"
-          style={{ height: `${subnavHeight}px` }}
-          aria-hidden="true"
-        />
-      )}
-      <nav
-        ref={subnavRef}
-        className={`ux-subnav ${isSubnavFixed ? "ux-subnav--fixed" : ""}`}
-        aria-label="UI/UX Design page sections"
-      >
-        <div className="ux-container">
-          <div className="ux-subnav__list">
-            {UIUX_SECTION_NAV.map((item) => {
-              const Icon = NAV_ICON_MAP[item.iconKey] || Layers;
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`ux-subnav__item ${isActive ? "is-active" : ""}`}
-                  onClick={() => scrollToSection(item.id)}
-                  aria-current={isActive ? "true" : undefined}
-                >
-                  <Icon size={16} aria-hidden="true" />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </nav>
 
       {/* 3. SERVICE INTRODUCTION */}
       <section
@@ -604,6 +569,15 @@ export default function UiUxDesign() {
           </div>
         </div>
       </section>
+
+      <ServiceFloatingNav
+        sections={UIUX_SECTION_NAV.map((item) => ({
+          ...item,
+          icon: NAV_ICON_MAP[item.iconKey] || Layers,
+        }))}
+        activeSection={activeSection}
+        onSelectSection={scrollToSection}
+      />
     </div>
   );
 }

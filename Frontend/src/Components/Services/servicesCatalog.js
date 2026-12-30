@@ -99,8 +99,8 @@ export const SERVICES_CATALOG = [
     id: 4,
     slug: "software-testing-qa",
     title: "Software Testing & QA",
-    category: "training-support",
-    categoryLabel: "Training & Support",
+    category: "development",
+    categoryLabel: "Development",
     description: "Manual testing, automation testing, performance testing.",
     subServices: [
       "Manual testing",
@@ -122,8 +122,8 @@ export const SERVICES_CATALOG = [
     id: 5,
     slug: "sap-solutions",
     title: "SAP Solutions",
-    category: "cloud-enterprise",
-    categoryLabel: "Cloud & Enterprise",
+    category: "enterprise-cloud",
+    categoryLabel: "Enterprise & Cloud",
     description: "SAP S/4HANA implementation, Fiori modernization, BTP integration.",
     subServices: [
       "SAP S/4HANA implementation",
@@ -146,8 +146,8 @@ export const SERVICES_CATALOG = [
     id: 6,
     slug: "cloud-solutions",
     title: "Cloud Solutions",
-    category: "cloud-enterprise",
-    categoryLabel: "Cloud & Enterprise",
+    category: "enterprise-cloud",
+    categoryLabel: "Enterprise & Cloud",
     description: "Cloud migration, deployment, hosting and management.",
     subServices: [
       "Cloud migration",
@@ -215,8 +215,8 @@ export const SERVICES_CATALOG = [
     id: 9,
     slug: "digital-marketing",
     title: "Digital Marketing",
-    category: "business-ops",
-    categoryLabel: "Business & Operations",
+    category: "business-solutions",
+    categoryLabel: "Business Solutions",
     description: "SEO, social media management, online advertising.",
     subServices: [
       "SEO",
@@ -238,8 +238,8 @@ export const SERVICES_CATALOG = [
     id: 10,
     slug: "hr-payroll-solutions",
     title: "HR & Payroll Solutions",
-    category: "business-ops",
-    categoryLabel: "Business & Operations",
+    category: "business-solutions",
+    categoryLabel: "Business Solutions",
     description: "Employee management, payroll processing, attendance management.",
     subServices: [
       "Employee management",
@@ -330,8 +330,8 @@ export const SERVICES_CATALOG = [
     id: 14,
     slug: "oracle-solutions",
     title: "Oracle Solutions",
-    category: "cloud-enterprise",
-    categoryLabel: "Cloud & Enterprise",
+    category: "enterprise-cloud",
+    categoryLabel: "Enterprise & Cloud",
     description:
       "Oracle ERP, Fusion applications, database management, cloud migration and enterprise system integration.",
     subServices: [
@@ -357,8 +357,8 @@ export const SERVICES_CATALOG = [
     id: 15,
     slug: "microsoft-solutions",
     title: "Microsoft Solutions",
-    category: "cloud-enterprise",
-    categoryLabel: "Cloud & Enterprise",
+    category: "enterprise-cloud",
+    categoryLabel: "Enterprise & Cloud",
     description: "Azure cloud, .NET enterprise apps, Microsoft 365 & Power Platform.",
     subServices: [
       "Azure cloud architecture",
@@ -380,8 +380,8 @@ export const SERVICES_CATALOG = [
     id: 16,
     slug: "cyber-security",
     title: "Cyber Security",
-    category: "cloud-enterprise",
-    categoryLabel: "Cloud & Enterprise",
+    category: "enterprise-cloud",
+    categoryLabel: "Enterprise & Cloud",
     description: "Vulnerability assessments, penetration testing, compliance & SOC.",
     subServices: [
       "VAPT & security audits",
@@ -403,8 +403,8 @@ export const SERVICES_CATALOG = [
     id: 17,
     slug: "ai-ml",
     title: "AI & ML",
-    category: "development",
-    categoryLabel: "Development",
+    category: "ai-data",
+    categoryLabel: "AI & Data",
     description: "Custom AI models, intelligent automation, NLP & computer vision.",
     subServices: [
       "Generative AI & LLM apps",
@@ -426,8 +426,8 @@ export const SERVICES_CATALOG = [
     id: 18,
     slug: "data-science",
     title: "Data Science",
-    category: "consulting-mgmt",
-    categoryLabel: "Consulting & Management",
+    category: "ai-data",
+    categoryLabel: "AI & Data",
     description: "Data engineering, BI dashboards, predictive analytics & insights.",
     subServices: [
       "Data pipelines & ETL",
@@ -473,9 +473,10 @@ export const SERVICES_CATALOG = [
 const CATEGORY_DEFINITIONS = [
   { id: "all", label: "All Services", iconName: "LayoutGrid" },
   { id: "development", label: "Development", iconName: "Code2" },
-  { id: "cloud-enterprise", label: "Cloud & Enterprise", iconName: "Cloud" },
-  { id: "business-ops", label: "Business & Operations", iconName: "Users" },
-  { id: "consulting-mgmt", label: "Consulting & Management", iconName: "BarChart3" },
+  { id: "enterprise-cloud", label: "Enterprise & Cloud", iconName: "Cloud" },
+  { id: "ai-data", label: "AI & Data", iconName: "BrainCircuit" },
+  { id: "business-solutions", label: "Business Solutions", iconName: "Users" },
+  { id: "consulting-mgmt", label: "Consulting & Management", iconName: "Briefcase" },
   { id: "training-support", label: "Training & Support", iconName: "GraduationCap" },
 ];
 

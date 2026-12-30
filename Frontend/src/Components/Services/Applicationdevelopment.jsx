@@ -45,6 +45,7 @@ import {
   SD_SECTION_NAV,
   SD_TECHNOLOGIES,
 } from "./software-development/softwareDevelopmentData";
+import ServiceFloatingNav from "./shared/ServiceFloatingNav";
 import "./software-development/SoftwareDevelopmentPage.css";
 
 const NAV_ICON_MAP = {
@@ -100,7 +101,7 @@ function Application() {
 
   const [navbarHeight, setNavbarHeight] = useState(64);
   const [subnavHeight, setSubnavHeight] = useState(54);
-  const [isSubnavFixed, setIsSubnavFixed] = useState(false);
+  const [, setIsSubnavFixed] = useState(false);
   const [activeSection, setActiveSection] = useState(SD_SECTION_NAV[0].id);
   const [openFaqId, setOpenFaqId] = useState(null);
 
@@ -336,42 +337,6 @@ function Application() {
           </div>
         </div>
       </section>
-
-      {/* 2. STICKY SECTION NAVIGATION */}
-      <div ref={sentinelRef} className="sd-subnav-sentinel" aria-hidden="true" />
-      {isSubnavFixed && (
-        <div
-          className="sd-subnav-spacer"
-          style={{ height: `${subnavHeight}px` }}
-          aria-hidden="true"
-        />
-      )}
-      <nav
-        ref={subnavRef}
-        className={`sd-subnav ${isSubnavFixed ? "sd-subnav--fixed" : ""}`}
-        aria-label="Software Development page sections"
-      >
-        <div className="sd-container">
-          <div className="sd-subnav__list">
-            {SD_SECTION_NAV.map((item) => {
-              const Icon = NAV_ICON_MAP[item.iconKey] || Layers;
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`sd-subnav__item ${isActive ? "is-active" : ""}`}
-                  onClick={() => scrollToSection(item.id)}
-                  aria-current={isActive ? "true" : undefined}
-                >
-                  <Icon size={16} aria-hidden="true" />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </nav>
 
       {/* 3. SERVICE OVERVIEW SECTION */}
       <section
@@ -694,6 +659,15 @@ function Application() {
           </div>
         </div>
       </section>
+
+      <ServiceFloatingNav
+        sections={SD_SECTION_NAV.map((item) => ({
+          ...item,
+          icon: NAV_ICON_MAP[item.iconKey] || Layers,
+        }))}
+        activeSection={activeSection}
+        onSelectSection={scrollToSection}
+      />
     </div>
   );
 }

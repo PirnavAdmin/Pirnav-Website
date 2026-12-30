@@ -39,6 +39,7 @@ import {
   EC_TECHNOLOGIES,
   EC_WORKFLOW_STEPS,
 } from "./ecommerce-solutions/ecommerceSolutionsData.js";
+import ServiceFloatingNav from "./shared/ServiceFloatingNav";
 import "./shared/ServiceOverviewCommon.css";
 import "./ecommerce-solutions/EcommerceSolutionsPage.css";
 
@@ -82,7 +83,7 @@ export default function EcommerceSolutions() {
 
   const [navbarHeight, setNavbarHeight] = useState(64);
   const [subnavHeight, setSubnavHeight] = useState(54);
-  const [isSubnavFixed, setIsSubnavFixed] = useState(false);
+  const [, setIsSubnavFixed] = useState(false);
   const [activeSection, setActiveSection] = useState(EC_SECTION_NAV[0].id);
   const [activeShowcaseId, setActiveShowcaseId] = useState(EC_SHOWCASE_TABS[0].id);
   const [openFaqId, setOpenFaqId] = useState(null);
@@ -289,42 +290,6 @@ export default function EcommerceSolutions() {
           </div>
         </div>
       </section>
-
-      {/* 2. STICKY SECTION NAVIGATION */}
-      <div ref={sentinelRef} className="ec-subnav-sentinel" aria-hidden="true" />
-      {isSubnavFixed && (
-        <div
-          className="ec-subnav-spacer"
-          style={{ height: `${subnavHeight}px` }}
-          aria-hidden="true"
-        />
-      )}
-      <nav
-        ref={subnavRef}
-        className={`ec-subnav ${isSubnavFixed ? "ec-subnav--fixed" : ""}`}
-        aria-label="E-Commerce Solutions page sections"
-      >
-        <div className="ec-container">
-          <div className="ec-subnav__list">
-            {EC_SECTION_NAV.map((item) => {
-              const Icon = NAV_ICON_MAP[item.iconKey] || Layers;
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`ec-subnav__item ${isActive ? "is-active" : ""}`}
-                  onClick={() => scrollToSection(item.id)}
-                  aria-current={isActive ? "true" : undefined}
-                >
-                  <Icon size={16} aria-hidden="true" />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </nav>
 
       {/* 3. SERVICE INTRODUCTION */}
       <section
@@ -646,6 +611,15 @@ export default function EcommerceSolutions() {
           </div>
         </div>
       </section>
+
+      <ServiceFloatingNav
+        sections={EC_SECTION_NAV.map((item) => ({
+          ...item,
+          icon: NAV_ICON_MAP[item.iconKey] || Layers,
+        }))}
+        activeSection={activeSection}
+        onSelectSection={scrollToSection}
+      />
     </div>
   );
 }

@@ -1,8 +1,9 @@
-import React from "react";
+import React, { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const MotionSpan = motion.span;
+const PRESET_PAGE_SIZES = [4, 8, 12];
 
 export default function ProductPagination({
   currentPage,
@@ -13,7 +14,47 @@ export default function ProductPagination({
   onPageSizeChange,
 }) {
   const prefersReducedMotion = useReducedMotion();
+  const [isCustomSelected, setIsCustomSelected] = useState(
+    () => !PRESET_PAGE_SIZES.includes(pageSize)
+  );
+  const [customValue, setCustomValue] = useState(() => String(pageSize));
+
   if (totalItems === 0) return null;
+
+  const isCustomActive = isCustomSelected || !PRESET_PAGE_SIZES.includes(pageSize);
+  const selectValue = isCustomActive ? "custom" : String(pageSize);
+
+  const handleSelectChange = (e) => {
+    const val = e.target.value;
+    if (val === "custom") {
+      setIsCustomSelected(true);
+      setCustomValue(String(pageSize));
+      return;
+    }
+    setIsCustomSelected(false);
+    const num = Number(val);
+    setCustomValue(String(num));
+    onPageSizeChange(num);
+  };
+
+  const handleCustomInputChange = (e) => {
+    const raw = e.target.value;
+    setCustomValue(raw);
+    const parsed = Math.floor(Number(raw));
+    if (raw.trim() !== "" && Number.isFinite(parsed) && parsed >= 1) {
+      onPageSizeChange(Math.min(100, parsed));
+    }
+  };
+
+  const handleCustomInputBlur = () => {
+    const parsed = Math.floor(Number(customValue));
+    if (customValue.trim() === "" || !Number.isFinite(parsed) || parsed < 1) {
+      setCustomValue(String(pageSize));
+    } else {
+      const clamped = Math.min(100, parsed);
+      setCustomValue(String(clamped));
+    }
+  };
 
   const startItem = (currentPage - 1) * pageSize + 1;
   const endItem = Math.min(totalItems, currentPage * pageSize);
@@ -77,19 +118,34 @@ export default function ProductPagination({
         </nav>
       )}
 
-      <label className="prod-pagesize-box">
-        <span>Products per page:</span>
+      <div className="prod-pagesize-box">
+        <label htmlFor="prod-pagesize-select">Products per page:</label>
         <select
-          value={pageSize}
-          onChange={(e) => onPageSizeChange(Number(e.target.value))}
+          id="prod-pagesize-select"
+          value={selectValue}
+          onChange={handleSelectChange}
           aria-label="Products per page"
           className="prod-pagesize-select"
         >
-          <option value={6}>6</option>
-          <option value={9}>9</option>
-          <option value={12}>12</option>
+          <option value="4">4</option>
+          <option value="8">8</option>
+          <option value="12">12</option>
+          <option value="custom">Custom</option>
         </select>
-      </label>
+
+        {isCustomActive && (
+          <input
+            type="number"
+            min={1}
+            max={100}
+            value={customValue}
+            onChange={handleCustomInputChange}
+            onBlur={handleCustomInputBlur}
+            aria-label="Custom products per page"
+            className="prod-pagesize-custom-input"
+          />
+        )}
+      </div>
     </div>
   );
 }

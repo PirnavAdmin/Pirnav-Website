@@ -9,6 +9,10 @@ import {
   Users,
   Utensils,
 } from "lucide-react";
+import peoplehrsyncLogo from "../../assets/products/logos/peoplehrsync.png";
+import pulseleefLogo from "../../assets/products/logos/pulseleef.svg";
+import pluxcodeLogo from "../../assets/products/logos/pluxcode.svg";
+import pickAndBookLogo from "../../assets/products/logos/pick-and-book.png";
 
 export const productCatalog = [
   {
@@ -21,6 +25,7 @@ export const productCatalog = [
     shortLabel: "HRMS SaaS",
     statusLabel: "Live SaaS",
     logoText: "SYNC",
+    logoSrc: peoplehrsyncLogo,
     accentColor: "#0D9488",
     accentSoft: "rgba(16, 185, 129, 0.16)",
     accentGlow: "rgba(13, 148, 136, 0.34)",
@@ -62,6 +67,7 @@ export const productCatalog = [
     shortLabel: "Healthcare Suite",
     statusLabel: "Live Platform",
     logoText: "PULSE",
+    logoSrc: pulseleefLogo,
     accentColor: "#0284C7",
     accentSoft: "rgba(56, 189, 248, 0.18)",
     accentGlow: "rgba(2, 132, 199, 0.34)",
@@ -194,6 +200,7 @@ export const productCatalog = [
     shortLabel: "PluxCode",
     statusLabel: "Live SaaS",
     logoText: "PLUX",
+    logoSrc: pluxcodeLogo,
     accentColor: "#4F46E5",
     accentSoft: "rgba(99, 102, 241, 0.17)",
     accentGlow: "rgba(79, 70, 229, 0.32)",
@@ -235,6 +242,7 @@ export const productCatalog = [
     shortLabel: "Pick&Book",
     statusLabel: "Live Platform",
     logoText: "P&B",
+    logoSrc: pickAndBookLogo,
     accentColor: "#0D9488",
     accentSoft: "rgba(45, 212, 191, 0.17)",
     accentGlow: "rgba(13, 148, 136, 0.32)",

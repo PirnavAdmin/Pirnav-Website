@@ -38,6 +38,7 @@ import {
   DM_SHOWCASE_TABS,
   DM_WHY_ITEMS,
 } from "./digital-marketing/digitalMarketingData.js";
+import ServiceFloatingNav from "./shared/ServiceFloatingNav";
 import "./shared/ServiceOverviewCommon.css";
 import "./digital-marketing/DigitalMarketingPage.css";
 
@@ -79,7 +80,7 @@ export default function DigitalMarketing() {
 
   const [navbarHeight, setNavbarHeight] = useState(64);
   const [subnavHeight, setSubnavHeight] = useState(54);
-  const [isSubnavFixed, setIsSubnavFixed] = useState(false);
+  const [, setIsSubnavFixed] = useState(false);
   const [activeSection, setActiveSection] = useState(DM_SECTION_NAV[0].id);
   const [activeShowcaseId, setActiveShowcaseId] = useState(DM_SHOWCASE_TABS[0].id);
   const [openFaqId, setOpenFaqId] = useState(null);
@@ -289,42 +290,6 @@ export default function DigitalMarketing() {
           </div>
         </div>
       </section>
-
-      {/* 2. STICKY SECTION NAVIGATION */}
-      <div ref={sentinelRef} className="dm-subnav-sentinel" aria-hidden="true" />
-      {isSubnavFixed && (
-        <div
-          className="dm-subnav-spacer"
-          style={{ height: `${subnavHeight}px` }}
-          aria-hidden="true"
-        />
-      )}
-      <nav
-        ref={subnavRef}
-        className={`dm-subnav ${isSubnavFixed ? "dm-subnav--fixed" : ""}`}
-        aria-label="Digital Marketing page sections"
-      >
-        <div className="dm-container">
-          <div className="dm-subnav__list">
-            {DM_SECTION_NAV.map((item) => {
-              const Icon = NAV_ICON_MAP[item.iconKey] || Layers;
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`dm-subnav__item ${isActive ? "is-active" : ""}`}
-                  onClick={() => scrollToSection(item.id)}
-                  aria-current={isActive ? "true" : undefined}
-                >
-                  <Icon size={16} aria-hidden="true" />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </nav>
 
       {/* 3. ABOUT OUR DIGITAL MARKETING SERVICES */}
       <section
@@ -672,6 +637,15 @@ export default function DigitalMarketing() {
           </div>
         </div>
       </section>
+
+      <ServiceFloatingNav
+        sections={DM_SECTION_NAV.map((item) => ({
+          ...item,
+          icon: NAV_ICON_MAP[item.iconKey] || Layers,
+        }))}
+        activeSection={activeSection}
+        onSelectSection={scrollToSection}
+      />
     </div>
   );
 }

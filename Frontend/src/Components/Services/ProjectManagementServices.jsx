@@ -51,6 +51,7 @@ import {
   PM_TOOLS,
   PM_WHY_ITEMS,
 } from "./project-management/projectManagementData.js";
+import ServiceFloatingNav from "./shared/ServiceFloatingNav";
 import "./shared/ServiceOverviewCommon.css";
 import "./project-management/ProjectManagementPage.css";
 
@@ -91,7 +92,7 @@ export default function ProjectManagementServices() {
   const navigate = useNavigate();
   const [activeNav, setActiveNav] = useState("overview");
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
-  const [isSubnavFixed, setIsSubnavFixed] = useState(false);
+  const [, setIsSubnavFixed] = useState(false);
   const [activeShowcaseId, setActiveShowcaseId] = useState(PM_SHOWCASE_TABS[0].id);
   const [activeStageIdx, setActiveStageIdx] = useState(0);
   const [activeMethodId, setActiveMethodId] = useState(PM_METHODOLOGIES[0].id);
@@ -259,35 +260,6 @@ export default function ProjectManagementServices() {
           </div>
         </div>
       </section>
-
-      {/* 2. Sticky Section Navigation */}
-      <div ref={subnavSentinelRef} className="pm-subnav-sentinel" aria-hidden="true" />
-      {isSubnavFixed && <div className="pm-subnav-spacer" aria-hidden="true" />}
-      <nav
-        className={`pm-subnav${isSubnavFixed ? " pm-subnav--fixed" : ""}`}
-        aria-label="Project Management page sections"
-      >
-        <div className="pm-container">
-          <div className="pm-subnav__list">
-            {PM_SECTION_NAV.map((item) => {
-              const NavIcon = NAV_ICON_MAP[item.id] || Layers;
-              const isActive = activeNav === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => scrollToSection(item.id)}
-                  className={`pm-subnav__item${isActive ? " is-active" : ""}`}
-                  aria-current={isActive ? "location" : undefined}
-                >
-                  <NavIcon size={14} aria-hidden="true" />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </nav>
 
       {/* 3. About Our Project Management Services */}
       <section id="overview" className="pm-section">
@@ -872,6 +844,15 @@ export default function ProjectManagementServices() {
           </div>
         </div>
       </section>
+
+      <ServiceFloatingNav
+        sections={PM_SECTION_NAV.map((item) => ({
+          ...item,
+          icon: NAV_ICON_MAP[item.id] || Layers,
+        }))}
+        activeSection={activeNav}
+        onSelectSection={scrollToSection}
+      />
     </div>
   );
 }

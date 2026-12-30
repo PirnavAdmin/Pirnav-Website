@@ -1,6 +1,7 @@
 import React, { useCallback, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Check, Layers } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
+import ProductBrandMark from "./ProductBrandMark";
 
 const MotionArticle = motion.article;
 const MotionSpan = motion.span;
@@ -11,7 +12,6 @@ export default function ProductCard({
   index = 0,
   onSelect,
 }) {
-  const Icon = product.icon || Layers;
   const tags = (product.tags || product.features || []).slice(0, 3);
   const gradId = `prod-wave-${product.id}`;
   const cardRef = useRef(null);
@@ -89,13 +89,11 @@ export default function ProductCard({
         aria-label={`Preview ${product.name} — ${product.subtitle}`}
       >
         <div className="prod-card-top">
-          <span
+          <ProductBrandMark
+            product={product}
             className="prod-card-icon-tile"
-            style={{ background: product.accentGradient }}
-            aria-hidden="true"
-          >
-            <Icon size={27} color="#ffffff" strokeWidth={2} />
-          </span>
+            iconSize={27}
+          />
 
           <AnimatePresence>
             {isSelected && (

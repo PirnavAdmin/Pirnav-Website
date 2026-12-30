@@ -73,6 +73,7 @@ import {
   SiSap,
   SiTypescript,
 } from "react-icons/si";
+import ServiceFloatingNav from "./ServiceFloatingNav";
 import "./ServiceDetailLayout.css";
 
 const SECTION_NAV = [
@@ -154,29 +155,21 @@ function renderIcon(key, size = 20) {
 export default function ServiceDetailLayout({ config }) {
   const navigate = useNavigate();
   const pageRef = useRef(null);
-  const subnavRef = useRef(null);
-  const sentinelRef = useRef(null);
 
   const [navbarHeight, setNavbarHeight] = useState(64);
-  const [subnavHeight, setSubnavHeight] = useState(54);
-  const [isSubnavFixed, setIsSubnavFixed] = useState(false);
   const [activeSection, setActiveSection] = useState(SECTION_NAV[0].id);
   const [openFaqId, setOpenFaqId] = useState(null);
   const [activeEngagementId, setActiveEngagementId] = useState(
     config.engagementModels?.models?.[0]?.id || null
   );
 
-  // Measure fixed website navbar & section subnav heights dynamically
+  // Measure fixed website navbar height dynamically
   useEffect(() => {
     const updateHeights = () => {
       const navbarEl = document.querySelector(".navbar");
       if (navbarEl) {
         const nextNavH = Math.round(navbarEl.getBoundingClientRect().height);
         if (nextNavH > 0) setNavbarHeight(nextNavH);
-      }
-      if (subnavRef.current) {
-        const nextSubH = Math.round(subnavRef.current.getBoundingClientRect().height);
-        if (nextSubH > 0) setSubnavHeight(nextSubH);
       }
     };
 
@@ -187,7 +180,6 @@ export default function ServiceDetailLayout({ config }) {
       resizeObserver = new ResizeObserver(updateHeights);
       const navbarEl = document.querySelector(".navbar");
       if (navbarEl) resizeObserver.observe(navbarEl);
-      if (subnavRef.current) resizeObserver.observe(subnavRef.current);
     }
 
     window.addEventListener("resize", updateHeights);
@@ -197,23 +189,10 @@ export default function ServiceDetailLayout({ config }) {
     };
   }, []);
 
-  // Pin subnav below navbar once sentinel scrolls above navbar
-  useEffect(() => {
-    const handleSubnavPin = () => {
-      if (!sentinelRef.current) return;
-      const top = sentinelRef.current.getBoundingClientRect().top;
-      setIsSubnavFixed(top <= navbarHeight);
-    };
-
-    handleSubnavPin();
-    window.addEventListener("scroll", handleSubnavPin, { passive: true });
-    return () => window.removeEventListener("scroll", handleSubnavPin);
-  }, [navbarHeight]);
-
   // Highlight active section while scrolling
   useEffect(() => {
     const updateActiveSection = () => {
-      const offset = navbarHeight + subnavHeight + 36;
+      const offset = navbarHeight + 36;
       const nearBottom =
         window.innerHeight + window.scrollY >=
         document.documentElement.scrollHeight - 40;
@@ -237,7 +216,7 @@ export default function ServiceDetailLayout({ config }) {
     updateActiveSection();
     window.addEventListener("scroll", updateActiveSection, { passive: true });
     return () => window.removeEventListener("scroll", updateActiveSection);
-  }, [navbarHeight, subnavHeight]);
+  }, [navbarHeight]);
 
   // Scroll-triggered reveal animations
   useEffect(() => {
@@ -273,12 +252,12 @@ export default function ServiceDetailLayout({ config }) {
     (sectionId) => {
       const target = document.getElementById(sectionId);
       if (!target) return;
-      const totalOffset = navbarHeight + subnavHeight + 12;
+      const totalOffset = navbarHeight + 16;
       const y = target.getBoundingClientRect().top + window.scrollY - totalOffset;
       window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
       setActiveSection(sectionId);
     },
-    [navbarHeight, subnavHeight]
+    [navbarHeight]
   );
 
   const handleDiscussProject = useCallback(() => {
@@ -307,7 +286,7 @@ export default function ServiceDetailLayout({ config }) {
       className={`sdl-page${config.themeAccent ? ` sdl-page--${config.themeAccent}` : ""}`}
       style={{
         "--sdl-navbar-h": `${navbarHeight}px`,
-        "--sdl-subnav-h": `${subnavHeight}px`,
+        "--sdl-subnav-h": "0px",
         "--sdl-tech-cols": techCols,
         "--sdl-cap-cols": capCols,
         "--sdl-usecases-cols": useCasesCols,
@@ -408,42 +387,6 @@ export default function ServiceDetailLayout({ config }) {
           </div>
         </div>
       </section>
-
-      {/* 2. STICKY SECTION NAVIGATION */}
-      <div ref={sentinelRef} className="sdl-subnav-sentinel" aria-hidden="true" />
-      {isSubnavFixed && (
-        <div
-          className="sdl-subnav-spacer"
-          style={{ height: `${subnavHeight}px` }}
-          aria-hidden="true"
-        />
-      )}
-      <nav
-        ref={subnavRef}
-        className={`sdl-subnav ${isSubnavFixed ? "sdl-subnav--fixed" : ""}`}
-        aria-label={`${config.serviceName} page sections`}
-      >
-        <div className="sdl-container">
-          <div className="sdl-subnav__list">
-            {SECTION_NAV.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`sdl-subnav__item ${isActive ? "is-active" : ""}`}
-                  onClick={() => scrollToSection(item.id)}
-                  aria-current={isActive ? "true" : undefined}
-                >
-                  <Icon size={16} aria-hidden="true" />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </nav>
 
       {/* 3. SERVICE OVERVIEW SECTION */}
       <section
@@ -992,6 +935,12 @@ export default function ServiceDetailLayout({ config }) {
           </div>
         </div>
       </section>
+
+      <ServiceFloatingNav
+        sections={SECTION_NAV}
+        activeSection={activeSection}
+        onSelectSection={scrollToSection}
+      />
     </div>
   );
 }

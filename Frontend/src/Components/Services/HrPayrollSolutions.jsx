@@ -52,6 +52,7 @@ import {
   HR_SHOWCASE_TABS,
   HR_WHY_ITEMS,
 } from "./hr-payroll/hrPayrollData.js";
+import ServiceFloatingNav from "./shared/ServiceFloatingNav";
 import "./shared/ServiceOverviewCommon.css";
 import "./hr-payroll/HrPayrollPage.css";
 
@@ -112,7 +113,7 @@ export default function HrPayrollSolutions() {
   const navigate = useNavigate();
   const [activeNav, setActiveNav] = useState("overview");
   const [openFaqIndex, setOpenFaqIndex] = useState(0);
-  const [isSubnavFixed, setIsSubnavFixed] = useState(false);
+  const [, setIsSubnavFixed] = useState(false);
   const [activeShowcaseId, setActiveShowcaseId] = useState(HR_SHOWCASE_TABS[0].id);
   const [activeEcoId, setActiveEcoId] = useState(HR_ECOSYSTEM_MODULES[0].id);
 
@@ -261,35 +262,6 @@ export default function HrPayrollSolutions() {
           </div>
         </div>
       </section>
-
-      {/* 2. Sticky Section Navigation */}
-      <div ref={subnavSentinelRef} className="hr-subnav-sentinel" aria-hidden="true" />
-      {isSubnavFixed && <div className="hr-subnav-spacer" aria-hidden="true" />}
-      <nav
-        className={`hr-subnav${isSubnavFixed ? " hr-subnav--fixed" : ""}`}
-        aria-label="HR & Payroll page sections"
-      >
-        <div className="hr-container">
-          <div className="hr-subnav__list">
-            {HR_SECTION_NAV.map((item) => {
-              const NavIcon = NAV_ICON_MAP[item.id] || Layers;
-              const isActive = activeNav === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => scrollToSection(item.id)}
-                  className={`hr-subnav__item${isActive ? " is-active" : ""}`}
-                  aria-current={isActive ? "location" : undefined}
-                >
-                  <NavIcon size={14} aria-hidden="true" />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </nav>
 
       {/* 3. About Our HR & Payroll Solutions */}
       <section id="overview" className="hr-section">
@@ -779,6 +751,15 @@ export default function HrPayrollSolutions() {
           </div>
         </div>
       </section>
+
+      <ServiceFloatingNav
+        sections={HR_SECTION_NAV.map((item) => ({
+          ...item,
+          icon: NAV_ICON_MAP[item.id] || Layers,
+        }))}
+        activeSection={activeNav}
+        onSelectSection={scrollToSection}
+      />
     </div>
   );
 }
