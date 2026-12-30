@@ -119,13 +119,16 @@ namespace Pirnav.API.Controllers
                 ?? "https://www.pirnav.com").TrimEnd('/');
             var senderEmail = _config["CareersEmailSettings:SenderEmail"]
                 ?? _config["EmailSettings:SenderEmail"];
-            var senderName = _config["CareersEmailSettings:SenderName"] ?? "PIRNAV Careers";
+            var confirmationSenderName = "PIRNAV Software Solutions";
+            var hrSenderName = EmailService.FormatViaPirnavDisplayName(application.Name);
             var replyToEmail = _config["CareersEmailSettings:ReplyToEmail"]
                 ?? _config["EmailSettings:CareersEmail"]
-                ?? _config["EmailSettings:ContactEmail"];
+                ?? _config["EmailSettings:ContactEmail"]
+                ?? "contact@pirnav.com";
             var hrRecipient = _config["CareersEmailSettings:InternalNotificationEmail"]
                 ?? _config["EmailSettings:CareersEmail"]
-                ?? "career@pirnav.com";
+                ?? _config["EmailSettings:ContactEmail"]
+                ?? "contact@pirnav.com";
 
             var webRoot = string.IsNullOrWhiteSpace(_environment.WebRootPath)
                 ? Path.Combine(_environment.ContentRootPath, "wwwroot")
@@ -150,11 +153,12 @@ namespace Pirnav.API.Controllers
                     hrMail.Subject,
                     hrMail.HtmlBody,
                     customSenderEmail: senderEmail,
-                    customSenderName: senderName,
+                    customSenderName: hrSenderName,
                     plainTextBody: hrMail.TextBody,
                     replyToEmail: application.Email,
                     attachmentFilePath: resumePhysicalPath,
-                    attachmentDisplayName: request.Resume.FileName);
+                    attachmentDisplayName: request.Resume.FileName,
+                    replyToName: application.Name);
             }
             catch (Exception ex)
             {
@@ -181,9 +185,10 @@ namespace Pirnav.API.Controllers
                         candidateMail.Subject,
                         candidateMail.HtmlBody,
                         customSenderEmail: senderEmail,
-                        customSenderName: senderName,
+                        customSenderName: confirmationSenderName,
                         plainTextBody: candidateMail.TextBody,
-                        replyToEmail: replyToEmail);
+                        replyToEmail: replyToEmail,
+                        replyToName: confirmationSenderName);
                 }
             }
             catch (Exception ex)

@@ -84,7 +84,7 @@ namespace Pirnav.API.Services
 <li><b>Meeting Link:</b> <a href='{meetingLink}'>Join Here</a></li>
 </ul>
  
-<p>Best Regards,<br/>Pirnav Team</p>";
+<p>Best regards,<br/>PIRNAV Software Solutions</p>";
 
                 await emailService.SendEmailAsync(
                     candidate.Email,
@@ -107,7 +107,7 @@ namespace Pirnav.API.Services
 <li><b>Meeting Link:</b> <a href='{meetingLink}'>Join Here</a></li>
 </ul>
  
-<p>Best Regards,<br/>Pirnav Team</p>";
+<p>Best regards,<br/>PIRNAV Software Solutions</p>";
 
                     await emailService.SendEmailAsync(
                         manager.Email,

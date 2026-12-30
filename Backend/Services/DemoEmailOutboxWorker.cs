@@ -99,15 +99,41 @@ namespace Pirnav.API.Services
                 item.AttemptCount += 1;
                 try
                 {
-                    var replyToEmail = _config["DemoEmailSettings:CustomerReplyToEmail"];
+                    var replyToEmail = _config["DemoEmailSettings:CustomerReplyToEmail"]
+                        ?? _config["EmailSettings:ContactEmail"]
+                        ?? "contact@pirnav.com";
+                    string? replyToName = "PIRNAV Software Solutions";
+                    var senderName = item.SenderName;
+
+                    if (string.Equals(item.EmailType, "InternalNotification", StringComparison.OrdinalIgnoreCase) &&
+                        item.RelatedDemoRequestId.HasValue)
+                    {
+                        var demoContact = await context.DemoRequests
+                            .AsNoTracking()
+                            .Where(d => d.Id == item.RelatedDemoRequestId.Value)
+                            .Select(d => new { d.Email, d.Name })
+                            .FirstOrDefaultAsync(cancellationToken);
+
+                        if (demoContact != null && !string.IsNullOrWhiteSpace(demoContact.Email))
+                        {
+                            replyToEmail = demoContact.Email;
+                            replyToName = demoContact.Name;
+                            if (string.IsNullOrWhiteSpace(senderName) || !senderName.Contains("via PIRNAV", StringComparison.OrdinalIgnoreCase))
+                            {
+                                senderName = EmailService.FormatViaPirnavDisplayName(demoContact.Name);
+                            }
+                        }
+                    }
+
                     await emailService.SendEmailAsync(
                         item.RecipientEmail,
                         item.Subject,
                         item.HtmlBody,
                         customSenderEmail: item.SenderEmail,
-                        customSenderName: item.SenderName,
+                        customSenderName: senderName,
                         plainTextBody: item.TextBody,
-                        replyToEmail: replyToEmail);
+                        replyToEmail: replyToEmail,
+                        replyToName: replyToName);
 
                     item.DeliveryStatus = "Sent";
                     item.SentAt = DateTime.UtcNow;

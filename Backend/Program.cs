@@ -12,7 +12,6 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Pirnav.API.Middleware;
 using Pirnav.API.Models;
-using Pirnav.API.Security;
 using Pirnav.API.Services;
 using Pirnav.API.Validation;
 using System.Text;
@@ -38,7 +37,6 @@ builder.Services.AddSingleton<AwsSecretService>();
 // =======================
 
 var rawConnectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? "";
-DatabaseIsolationGuard.ValidateForNonProduction(rawConnectionString, builder.Environment.EnvironmentName);
 
 var mysqlConnBuilder = new MySqlConnector.MySqlConnectionStringBuilder(rawConnectionString)
 {
@@ -211,11 +209,10 @@ if (builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Te
 else
 {
     builder.Services.AddScoped<IEmailService, EmailService>();
+    builder.Services.AddHostedService<DemoEmailOutboxWorker>();
 }
 
 builder.Services.AddScoped<DemoService>();
-
-builder.Services.AddHostedService<DemoEmailOutboxWorker>();
 
 builder.Services.AddSingleton<OutboundEmailGuard>();
 
@@ -367,7 +364,9 @@ app.MapGet("/health/live", () => Results.Ok(new { status = "healthy" }))
 
 app.MapControllers();
 
-if (!builder.Configuration.GetValue("Testing:SkipStartupDdl", false))
+if (!builder.Environment.IsDevelopment() &&
+    !builder.Environment.IsEnvironment("Testing") &&
+    !builder.Configuration.GetValue("Testing:SkipStartupDdl", false))
 {
     EnsureJobsSchemaColumns(app.Services, app.Logger);
     EnsureFeedbackSchemaColumns(app.Services, app.Logger);

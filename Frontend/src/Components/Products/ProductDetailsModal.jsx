@@ -1,11 +1,9 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   Calendar,
   Check,
-  ChevronDown,
-  ChevronUp,
   ExternalLink,
   X,
 } from "lucide-react";
@@ -27,13 +25,6 @@ export default function ProductDetailsModal({
   const modalRef = useRef(null);
   const closeBtnRef = useRef(null);
   const scrollBodyRef = useRef(null);
-  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
-  const [prevProductId, setPrevProductId] = useState(product?.id || null);
-
-  if ((product?.id || null) !== prevProductId) {
-    setPrevProductId(product?.id || null);
-    setIsDetailsOpen(false);
-  }
 
   useModalFocus({
     isOpen: Boolean(isOpen && product),
@@ -63,9 +54,6 @@ export default function ProductDetailsModal({
   const activeFeatures = activeEdition
     ? activeEdition.features
     : product?.features || [];
-  const activeStatusLabel = activeEdition
-    ? activeEdition.statusLabel
-    : product?.statusLabel;
   const activeDemoTarget = activeEdition
     ? {
         ...product,
@@ -217,67 +205,6 @@ export default function ProductDetailsModal({
                         <ExternalLink size={15} aria-hidden="true" />
                         <span>Visit Live Site</span>
                       </a>
-                    )}
-                  </div>
-
-                  {/* Expandable Project Details */}
-                  <div className="prod-modal-details-wrap">
-                    <button
-                      type="button"
-                      className={`prod-modal-details-toggle ${
-                        isDetailsOpen ? "is-open" : ""
-                      }`}
-                      aria-expanded={isDetailsOpen}
-                      aria-controls="prod-modal-details-panel"
-                      onClick={() => setIsDetailsOpen((prev) => !prev)}
-                    >
-                      {isDetailsOpen ? (
-                        <ChevronUp size={16} aria-hidden="true" />
-                      ) : (
-                        <ChevronDown size={16} aria-hidden="true" />
-                      )}
-                      <span>Project Details</span>
-                    </button>
-
-                    {isDetailsOpen && (
-                      <div
-                        id="prod-modal-details-panel"
-                        className="prod-modal-details-panel"
-                      >
-                        <div className="prod-modal-details-rows">
-                          {activeStatusLabel && (
-                            <div className="prod-modal-details-row">
-                              <span className="prod-modal-details-key">
-                                CURRENT STATUS
-                              </span>
-                              <span className="prod-modal-details-val">
-                                {activeStatusLabel}
-                              </span>
-                            </div>
-                          )}
-
-                          {activeFeatures.length > 0 && (
-                            <div className="prod-modal-details-row">
-                              <span className="prod-modal-details-key">
-                                KEY FEATURES
-                              </span>
-                              <span className="prod-modal-details-val">
-                                {activeFeatures.join(" • ")}
-                              </span>
-                            </div>
-                          )}
-                        </div>
-
-                        {Array.isArray(product.tags) && product.tags.length > 0 && (
-                          <div className="prod-modal-tags">
-                            {product.tags.map((tag) => (
-                              <span key={tag} className="prod-modal-tag">
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                      </div>
                     )}
                   </div>
                 </div>

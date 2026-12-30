@@ -14,13 +14,19 @@ public interface IEmailService
         string? plainTextBody = null,
         string? replyToEmail = null,
         string? attachmentFilePath = null,
-        string? attachmentDisplayName = null);
+        string? attachmentDisplayName = null,
+        string? replyToName = null);
 }
 
 public sealed record CapturedEmailRecord(
     string ToEmail,
     string Subject,
-    DateTime TimestampUtc);
+    string? CustomSenderName = null,
+    string? ReplyToEmail = null,
+    string? ReplyToName = null)
+{
+    public DateTime TimestampUtc { get; init; } = DateTime.UtcNow;
+}
 
 public sealed class FakeEmailCapture
 {
@@ -28,9 +34,14 @@ public sealed class FakeEmailCapture
 
     public IReadOnlyCollection<CapturedEmailRecord> Messages => _messages.ToArray();
 
-    public void Record(string toEmail, string subject)
+    public void Record(
+        string toEmail,
+        string subject,
+        string? customSenderName = null,
+        string? replyToEmail = null,
+        string? replyToName = null)
     {
-        _messages.Enqueue(new CapturedEmailRecord(toEmail, subject, DateTime.UtcNow));
+        _messages.Enqueue(new CapturedEmailRecord(toEmail, subject, customSenderName, replyToEmail, replyToName));
     }
 
     public void Clear()
@@ -58,9 +69,10 @@ public sealed class NoOpEmailService : IEmailService
         string? plainTextBody = null,
         string? replyToEmail = null,
         string? attachmentFilePath = null,
-        string? attachmentDisplayName = null)
+        string? attachmentDisplayName = null,
+        string? replyToName = null)
     {
-        _capture.Record(toEmail, subject);
+        _capture.Record(toEmail, subject, customSenderName, replyToEmail, replyToName);
         return Task.CompletedTask;
     }
 }

@@ -36,10 +36,4 @@ public class SchemaAndMySqlGateTests
             Assert.Contains(table, ddl);
         }
     }
-
-    [Fact(Skip = "BLOCKED: Isolated remote MySQL database (u819242402_Website_perf) not yet provisioned by server administrator.")]
-    [Trait("Category", "RequiresMySql")]
-    public void RealMySqlIntegration_BlockedUntilRemoteTestDbProvisioned()
-    {
-    }
 }

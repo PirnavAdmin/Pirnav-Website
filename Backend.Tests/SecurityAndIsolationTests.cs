@@ -4,7 +4,6 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
 using Pirnav.API.Models;
-using Pirnav.API.Security;
 using Pirnav.API.Services;
 using Xunit;
 
@@ -12,32 +11,6 @@ namespace Pirnav.API.Tests;
 
 public class SecurityAndIsolationTests
 {
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    [InlineData("   ")]
-    [InlineData("Server=localhost;Port=3306;Database=u819242402_Website;Uid=user;Pwd=SuperSecretPassword123;")]
-    [InlineData("Server=localhost;Port=3306;Database=some_other_db;Uid=user;Pwd=SuperSecretPassword123;")]
-    public void DatabaseIsolationGuard_RejectsUnsafeOrMissingConnections_WithoutLeakingSecrets(string? conn)
-    {
-        var ex = Assert.Throws<InvalidOperationException>(() =>
-            DatabaseIsolationGuard.ValidateForNonProduction(conn, "Development"));
-
-        Assert.DoesNotContain("SuperSecretPassword123", ex.Message);
-        Assert.DoesNotContain("Uid=user", ex.Message);
-    }
-
-    [Theory]
-    [InlineData("u819242402_Website_perf")]
-    [InlineData("pirnav_perf_test")]
-    [InlineData("pirnav_test")]
-    public void DatabaseIsolationGuard_AllowsApprovedTestDatabases(string dbName)
-    {
-        var conn = $"Server=localhost;Port=3306;Database={dbName};Uid=test;Pwd=test;";
-        DatabaseIsolationGuard.ValidateForNonProduction(conn, "Development");
-        DatabaseIsolationGuard.ValidateForNonProduction(conn, "Testing");
-    }
-
     [Fact]
     public void OutboundEmailGuard_EnforcesHourlyPerRecipientLimit()
     {
