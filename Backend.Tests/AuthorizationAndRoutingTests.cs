@@ -194,7 +194,7 @@ public class AuthorizationAndRoutingTests : IClassFixture<PirnavTestWebAppFactor
     }
 
     [Fact]
-    public void DevelopmentStartup_AllowsConfiguredRemoteDatabase_WithNoOpExternalServices()
+    public void DevelopmentStartup_AllowsConfiguredRemoteDatabase_WithRealEmailServiceAndNoOutboxWorker()
     {
         using var devFactory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
         {
@@ -211,7 +211,7 @@ public class AuthorizationAndRoutingTests : IClassFixture<PirnavTestWebAppFactor
         var emsService = scope.ServiceProvider.GetRequiredService<IEmsService>();
         var hostedServices = scope.ServiceProvider.GetServices<Microsoft.Extensions.Hosting.IHostedService>();
 
-        Assert.IsType<Pirnav.API.Services.NoOpEmailService>(emailService);
+        Assert.IsType<Pirnav.API.Services.EmailService>(emailService);
         Assert.IsType<NoOpEmsService>(emsService);
         Assert.DoesNotContain(hostedServices, s => s is Pirnav.API.Services.DemoEmailOutboxWorker);
     }

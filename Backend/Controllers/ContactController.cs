@@ -255,57 +255,17 @@ Regards,<br/>
             }
 
             // ================= USER EMAIL =================
-            var userSubject = "Thank you for contacting Pirnav";
-
-            var userBody = $@"
-<div style='background:#f4f6f8;padding:30px;font-family:Segoe UI,Arial'>
-<div style='max-width:650px;margin:auto;background:#fff;border-radius:10px;border:1px solid #e5e7eb'>
-
-{header}
-
-<div style='background:#0A66C2;color:#fff;text-align:center;padding:15px;font-weight:600'>
-Thank You for Reaching Out
-</div>
-
-<div style='padding:25px;color:#333;font-size:15px;line-height:1.6'>
-
-<p>Dear <b>{formattedName}</b>,</p>
-
-<p>
-Thank you for contacting <b>Pirnav Software Solutions Pvt Ltd</b>.
-We have successfully received your enquiry regarding <b>{safeSubject}</b>.
-</p>
-
-<p>
-Our team will review your message and respond within <b>24–48 business hours</b>.
-</p>
-
-<div style='background:#f1f5f9;border-left:4px solid #0A66C2;padding:12px;margin:20px 0;border-radius:5px'>
-<b>Your Message:</b><br/>
-{System.Net.WebUtility.HtmlEncode(model.Message)}
-</div>
-
-<div style='text-align:center;margin-top:25px'>
-<a href='https://www.pirnav.com/careers'
-style='background:#0A66C2;color:white;padding:12px 25px;
-text-decoration:none;border-radius:6px;font-weight:600;display:inline-block'>
-Explore Careers
-</a>
-</div>
-
-<p style='margin-top:25px'>
-Best regards,<br/>
-<b>PIRNAV Software Solutions</b>
-</p>
-
-</div>
-
-<div style='border-top:1px solid #e5e7eb'></div>
-
-{footer}
-
-</div>
-</div>";
+            var baseUrl = (_config["DemoEmailSettings:PublicBaseUrl"]
+                ?? _config["CareersEmailSettings:PublicBaseUrl"]
+                ?? "https://www.pirnav.com").TrimEnd('/');
+            var supportEmail = _config["EmailSettings:ContactEmail"] ?? "contact@pirnav.com";
+            var userMail = ContactEmailTemplateService.BuildVisitorAcknowledgementEmail(
+                formattedName,
+                model.Email,
+                model.Subject,
+                model.Message,
+                baseUrl,
+                supportEmail);
 
             var sendAutoReplies = _config.GetValue("EmailSettings:SendAutoReplies", true);
 
@@ -315,10 +275,11 @@ Best regards,<br/>
                 {
                     await _emailService.SendEmailAsync(
                         model.Email,
-                        userSubject,
-                        userBody,
+                        userMail.Subject,
+                        userMail.HtmlBody,
                         customSenderName: "PIRNAV Software Solutions",
-                        replyToEmail: hrEmail ?? _config["EmailSettings:ContactEmail"] ?? "contact@pirnav.com",
+                        plainTextBody: userMail.TextBody,
+                        replyToEmail: hrEmail ?? supportEmail,
                         replyToName: "PIRNAV Software Solutions"
                     );
                 }
