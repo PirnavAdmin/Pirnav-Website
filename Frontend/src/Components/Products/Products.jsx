@@ -16,7 +16,11 @@ import ProductPagination from "./ProductPagination";
 import ProductDetailsModal from "./ProductDetailsModal";
 import "./Products.css";
 
-const KNOWN_CATEGORY_IDS = new Set(["enterprise", "health", "education", "hospitality"]);
+const KNOWN_CATEGORY_IDS = new Set(
+  filterCategories
+    .map((c) => c.id)
+    .filter((id) => id !== "all" && id !== "other")
+);
 
 function Products() {
   const navigate = useNavigate();
@@ -93,8 +97,6 @@ function Products() {
   }, []);
 
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState("featured");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(8);
 
@@ -109,55 +111,14 @@ function Products() {
     []
   );
 
-  // Filter + search + sort applied together from single source of truth
+  // Filter by selected category from single source of truth
   const filteredAndSortedProducts = useMemo(() => {
-    const query = searchQuery.trim().toLowerCase();
-
-    const filtered = productCatalog.filter((product) => {
-      const categoryMatch =
-        selectedCategory === "all"
-          ? true
-          : selectedCategory === "other"
-          ? !KNOWN_CATEGORY_IDS.has(product.filterCategory)
-          : product.filterCategory === selectedCategory;
-
-      if (!categoryMatch) return false;
-      if (!query) return true;
-
-      const editionText = Array.isArray(product.editions)
-        ? product.editions
-            .map(
-              (ed) =>
-                `${ed.label} ${ed.tagline} ${ed.description} ${(ed.features || []).join(" ")}`
-            )
-            .join(" ")
-        : "";
-
-      const haystack = [
-        product.name,
-        product.title,
-        product.subtitle,
-        product.category,
-        product.shortLabel,
-        product.description,
-        ...(product.features || []),
-        ...(product.tags || []),
-        editionText,
-      ]
-        .join(" ")
-        .toLowerCase();
-
-      return haystack.includes(query);
-    });
-
-    if (sortBy === "az") {
-      return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+    if (selectedCategory === "all") return productCatalog;
+    if (selectedCategory === "other") {
+      return productCatalog.filter((p) => !KNOWN_CATEGORY_IDS.has(p.filterCategory));
     }
-    if (sortBy === "za") {
-      return [...filtered].sort((a, b) => b.name.localeCompare(a.name));
-    }
-    return filtered;
-  }, [selectedCategory, searchQuery, sortBy]);
+    return productCatalog.filter((p) => p.filterCategory === selectedCategory);
+  }, [selectedCategory]);
 
   const totalPages = Math.max(
     1,
@@ -180,16 +141,6 @@ function Products() {
     setCurrentPage(1);
   };
 
-  const handleSearchChange = (value) => {
-    setSearchQuery(value);
-    setCurrentPage(1);
-  };
-
-  const handleSortChange = (nextSort) => {
-    setSortBy(nextSort);
-    setCurrentPage(1);
-  };
-
   const handlePageSizeChange = (nextSize) => {
     const parsed = Math.floor(Number(nextSize));
     if (!Number.isFinite(parsed) || parsed < 1) return;
@@ -199,8 +150,6 @@ function Products() {
 
   const handleClearFilters = () => {
     setSelectedCategory("all");
-    setSearchQuery("");
-    setSortBy("featured");
     setCurrentPage(1);
   };
 
@@ -211,8 +160,6 @@ function Products() {
   const handleExploreFromHero = (product) => {
     if (!product) return;
     setSelectedCategory("all");
-    setSearchQuery("");
-    setSortBy("featured");
 
     const indexInCatalog = productCatalog.findIndex((p) => p.id === product.id);
     const targetPage =
@@ -280,10 +227,6 @@ function Products() {
             categories={filterCategories}
             selectedCategory={selectedCategory}
             onSelectCategory={handleCategoryChange}
-            searchQuery={searchQuery}
-            onSearchChange={handleSearchChange}
-            sortBy={sortBy}
-            onSortChange={handleSortChange}
           />
 
           <div className="prod-directory-layout is-preview-closed">

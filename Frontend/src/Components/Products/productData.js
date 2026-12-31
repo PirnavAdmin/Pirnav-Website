@@ -195,7 +195,7 @@ export const productCatalog = [
     name: "PluxCode",
     subtitle: "Connected Software Lifecycle Workspace",
     category: "Developer Tools & QA",
-    filterCategory: "enterprise",
+    filterCategory: "developer-tools",
     title: "PluxCode — Connected Software Lifecycle Workspace",
     shortLabel: "PluxCode",
     statusLabel: "Live SaaS",
@@ -237,7 +237,7 @@ export const productCatalog = [
     name: "Pick&Book",
     subtitle: "Travel & Reservation Platform",
     category: "Booking Platform",
-    filterCategory: "hospitality",
+    filterCategory: "travel-booking",
     title: "Pick&Book — Travel & Reservation Platform",
     shortLabel: "Pick&Book",
     statusLabel: "Live Platform",
@@ -319,7 +319,7 @@ export const productCatalog = [
     name: "Canteen Management",
     subtitle: "Multi-Outlet Order & Menu Suite",
     category: "Campus & Canteen",
-    filterCategory: "hospitality",
+    filterCategory: "food-hospitality",
     title: "Canteen Management — Multi-Outlet Order & Menu Suite",
     shortLabel: "Canteen Suite",
     statusLabel: "Book Demo",
@@ -399,7 +399,7 @@ export const productCatalog = [
     name: "Hotel Management",
     subtitle: "Restaurant Table Billing & POS",
     category: "Hospitality & POS",
-    filterCategory: "hospitality",
+    filterCategory: "food-hospitality",
     title: "Hotel Management — Restaurant Table Billing & POS",
     shortLabel: "Restaurant POS",
     statusLabel: "Book Demo",
@@ -438,10 +438,12 @@ export const productCatalog = [
 
 const CATEGORY_METADATA = [
   { id: "all", label: "All Products", iconName: "LayoutGrid" },
-  { id: "enterprise", label: "Enterprise & HRMS", iconName: "Building2" },
+  { id: "enterprise", label: "Enterprise & Business", iconName: "Building2" },
   { id: "health", label: "Healthcare", iconName: "HeartPulse" },
   { id: "education", label: "Education & EdTech", iconName: "GraduationCap" },
-  { id: "hospitality", label: "Travel & Hospitality", iconName: "Compass" },
+  { id: "developer-tools", label: "Developer Tools", iconName: "Code2" },
+  { id: "travel-booking", label: "Travel & Booking", iconName: "Plane" },
+  { id: "food-hospitality", label: "Food & Hospitality", iconName: "Utensils" },
 ];
 
 // Derive category tabs and counts dynamically from productCatalog; include fallback "other" only if uncategorized products exist.

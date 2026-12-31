@@ -1,15 +1,14 @@
 import React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
-  ArrowUpDown,
   Building2,
-  Compass,
+  Code2,
   GraduationCap,
   HeartPulse,
   Layers,
   LayoutGrid,
-  Search,
-  X,
+  Plane,
+  Utensils,
 } from "lucide-react";
 
 const CATEGORY_ICONS = {
@@ -17,7 +16,9 @@ const CATEGORY_ICONS = {
   Building2,
   HeartPulse,
   GraduationCap,
-  Compass,
+  Code2,
+  Plane,
+  Utensils,
   Layers,
 };
 
@@ -25,10 +26,6 @@ export default function ProductFilterBar({
   categories = [],
   selectedCategory,
   onSelectCategory,
-  searchQuery,
-  onSearchChange,
-  sortBy,
-  onSortChange,
 }) {
   const prefersReducedMotion = useReducedMotion();
   const MotionSpan = motion.span;
@@ -67,45 +64,6 @@ export default function ProductFilterBar({
             </button>
           );
         })}
-      </div>
-
-      <div className="prod-toolbar-controls">
-        <div className="prod-search-box">
-          <Search size={16} className="prod-search-icon" aria-hidden="true" />
-          <input
-            type="search"
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search products..."
-            aria-label="Search products"
-            className="prod-search-input"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              className="prod-search-clear"
-              onClick={() => onSearchChange("")}
-              aria-label="Clear search query"
-            >
-              <X size={14} aria-hidden="true" />
-            </button>
-          )}
-        </div>
-
-        <label className="prod-sort-box">
-          <ArrowUpDown size={15} className="prod-sort-icon" aria-hidden="true" />
-          <span className="prod-sort-label">Sort:</span>
-          <select
-            value={sortBy}
-            onChange={(e) => onSortChange(e.target.value)}
-            aria-label="Sort products"
-            className="prod-sort-select"
-          >
-            <option value="featured">Featured</option>
-            <option value="az">Name: A–Z</option>
-            <option value="za">Name: Z–A</option>
-          </select>
-        </label>
       </div>
     </div>
   );
