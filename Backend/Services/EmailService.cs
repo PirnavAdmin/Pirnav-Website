@@ -114,7 +114,7 @@ namespace Pirnav.API.Services
                 }
                 message.Body = bodyBuilder.ToMessageBody();
 
-                using var client = new SmtpClient();
+                using var client = new SmtpClient { Timeout = 15000 };
 
                 await client.ConnectAsync(
                     smtp.SMTP_SERVER,
@@ -127,16 +127,19 @@ namespace Pirnav.API.Services
                     authPassword
                 );
 
-                await client.SendAsync(message);
+                var smtpResponse = await client.SendAsync(message);
 
                 await client.DisconnectAsync(true);
 
                 _logger.LogInformation(
-                    "Email delivered to {Recipient} via {SmtpHost} (From={From}, LinkedResources={CidCount})",
+                    "SMTP server accepted message for {Recipient} via {SmtpHost} (MessageId={MessageId}, From={From}, ReplyToCount={ReplyToCount}, LinkedResources={CidCount}, Response={SmtpResponse})",
                     toEmail,
                     smtp.SMTP_SERVER,
+                    message.MessageId,
                     resolvedFromEmail,
-                    bodyBuilder.LinkedResources.Count);
+                    message.ReplyTo.Count,
+                    bodyBuilder.LinkedResources.Count,
+                    smtpResponse);
             }
             catch (Exception ex)
             {

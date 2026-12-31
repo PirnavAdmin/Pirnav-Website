@@ -202,13 +202,17 @@ builder.Services.AddValidatorsFromAssemblyContaining<ContactValidator>();
 builder.Services.AddScoped<ChatService>();
 
 builder.Services.AddSingleton<FakeEmailCapture>();
-if (builder.Environment.IsDevelopment() || builder.Environment.IsEnvironment("Testing"))
+if (builder.Environment.IsEnvironment("Testing"))
 {
     builder.Services.AddScoped<IEmailService, NoOpEmailService>();
 }
 else
 {
     builder.Services.AddScoped<IEmailService, EmailService>();
+}
+
+if (!builder.Environment.IsDevelopment() && !builder.Environment.IsEnvironment("Testing"))
+{
     builder.Services.AddHostedService<DemoEmailOutboxWorker>();
 }
 

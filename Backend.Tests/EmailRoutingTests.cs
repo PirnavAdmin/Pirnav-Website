@@ -216,4 +216,28 @@ public class EmailRoutingTests
         Assert.Equal("PIRNAV Software Solutions", customerSent.CustomSenderName);
         Assert.Equal("contact@pirnav.com", customerSent.ReplyToEmail);
     }
+
+    [Fact]
+    public void ContactEmailTemplateService_RendersDynamicValuesAndOfficialBranding_WithHtmlEncoding()
+    {
+        var rendered = ContactEmailTemplateService.BuildVisitorAcknowledgementEmail(
+            visitorName: "Arun Kumar",
+            visitorEmail: "arun@example.com",
+            subjectText: "Software Development <script>alert(1)</script>",
+            messageText: "I would like to discuss a custom software solution.\nLine 2.",
+            baseUrl: "http://localhost:5173");
+
+        Assert.Equal("Thank you for contacting PIRNAV Software Solutions", rendered.Subject);
+        Assert.Contains("Enquiry Received!", rendered.HtmlBody);
+        Assert.Contains("Hi Arun Kumar,", rendered.HtmlBody);
+        Assert.Contains("arun@example.com", rendered.HtmlBody);
+        Assert.Contains("https://www.pirnav.com/services", rendered.HtmlBody);
+        Assert.Contains("contact@pirnav.com", rendered.HtmlBody);
+        Assert.Contains("040-35339312", rendered.HtmlBody);
+        Assert.Contains("cid:pirnav-logo-white", rendered.HtmlBody);
+        Assert.Contains("cid:pirnav-customer-wave", rendered.HtmlBody);
+        Assert.DoesNotContain("<script>", rendered.HtmlBody);
+        Assert.DoesNotContain("localhost", rendered.HtmlBody);
+        Assert.Contains("Best regards,\nPIRNAV Software Solutions", rendered.TextBody);
+    }
 }
